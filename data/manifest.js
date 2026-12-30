@@ -10,9 +10,9 @@
  * 只需把下方 NHSH_DATA_VERSION 的文字改掉（例如 '2026-02-16-v2'）即可清除瀏覽器快取。
  */
 
-window.NHSH_DATA_VERSION = '2026-01-26-v1';
+window.NHSH_DATA_VERSION = '2026-01-26-v3';
 
 window.NHSH_ISSUE_FILES = [
   // 未來新增第一週（2/16）時，直接把 'data/w01.js', 貼在這一行上方：
-  'data/w00.js' // 測試版（Issue #1 範例：AI Agents Wedding & AI Music Ethics）
+  'data/w00.js' // 測試版（Issue #1：Jan 26, 2026）
 ];
