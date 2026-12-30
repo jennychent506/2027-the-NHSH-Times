@@ -338,7 +338,7 @@
       <form onsubmit="submitTeacherUnlock(event)" class="space-y-3">
         <div>
           <label for="teacher-password-input" class="mb-1.5 block text-xs font-bold text-stone-700">
-            請輸入教師密碼以直接開啟第二關內容：
+            請輸入教師密碼以直接開啟第二關內容與解答：
           </label>
           <div class="relative flex items-center">
             <input id="teacher-password-input"
@@ -1542,7 +1542,7 @@
       `;
     }
 
-    // ==================== 學測型 5 題閱讀測驗引擎 ====================
+    // ==================== 學測型 5 題閱讀測驗引擎（答錯隱藏標準答案） ====================
     function ensureQuizBucket(pollKey) {
       if (!userQuizAnswers[pollKey]) userQuizAnswers[pollKey] = {};
       return userQuizAnswers[pollKey];
@@ -1616,6 +1616,41 @@
       return false;
     }
 
+    /**
+     * 取得答錯時的「安全解析提示」（絕不使用可能洩漏正解的 explanation）
+     */
+    function getSafeWrongHint(q, userVal) {
+      let blankStatusNote = '';
+      if (q.type === 'fill' && Array.isArray(q.blanks)) {
+        const arr = Array.isArray(userVal) ? userVal : [];
+        const wrongBlankNums = [];
+        q.blanks.forEach((b, i) => {
+          const typed = String(arr[i] || '').trim().toLowerCase();
+          const bOk = (b.accepted || []).some(acc => String(acc).trim().toLowerCase() === typed);
+          if (!bOk) wrongBlankNums.push(`(${i + 1})`);
+        });
+        if (wrongBlankNums.length > 0 && wrongBlankNums.length < q.blanks.length) {
+          blankStatusNote = `目前第 ${wrongBlankNums.join('、')} 格有誤（其餘空格答對囉！）。`;
+        } else if (wrongBlankNums.length === q.blanks.length && q.blanks.length > 1) {
+          blankStatusNote = `第 ${wrongBlankNums.join('、')} 格皆需再確認。`;
+        }
+      }
+
+      if (q.hint && String(q.hint).trim()) {
+        return blankStatusNote + String(q.hint).trim();
+      }
+      if (q.type === 'short' && q.hintText) {
+        return String(q.hintText).replace(/^提示[：:]\s*/, '').trim();
+      }
+      if (q.type === 'fill') {
+        return (blankStatusNote || '請再檢查空格答案。') + '請回到原文找字源並依句法調整詞性、時態或分詞形式。';
+      }
+      if (q.type === 'multi') {
+        return '此為複選題（須全對才給分），請逐一核對每個選項是否與原文事實完全相符。';
+      }
+      return '請重讀文章相關段落與題幹關鍵字，再選出最符合的答案。';
+    }
+
     function submitReadingQuiz() {
       const issue = ISSUES_DATA[currentIssueIndex];
       if (!issue || !issue.articles || !issue.articles[currentArticleKey]) return;
@@ -1624,22 +1659,24 @@
       const bucket = ensureQuizBucket(pollKey);
 
       let correctCount = 0;
+      const wrongNumbers = [];
       quiz.forEach((q, idx) => {
         if (isQuestionCorrect(q, bucket[idx])) correctCount++;
+        else wrongNumbers.push(idx + 1);
       });
 
       quizChecked[pollKey] = true;
       if (correctCount === quiz.length && quiz.length > 0) {
         unlockedArticles[pollKey] = true;
         renderNewspaperBody();
-        showToast(`恭喜全對（${correctCount}/${quiz.length}）！第二關已解鎖！`, '🎉');
+        showToast(`恭喜全對（${correctCount}/${quiz.length}）！完整解答已公開，第二關已解鎖！`, '🎉');
         setTimeout(() => {
           const target = document.getElementById('stage-2-section');
           if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 120);
       } else {
         renderNewspaperBody();
-        showToast(`目前答對 ${correctCount} / ${quiz.length} 題，看看紅字解析再試一次！`, '📝');
+        showToast(`目前答對 ${correctCount} / ${quiz.length} 題（第 ${wrongNumbers.join('、')} 題答錯），請看解析提示再試一次！`, '📝');
       }
     }
 
@@ -1748,7 +1785,7 @@
           unlockedArticles[pollKey] = true;
           closeTeacherModal();
           renderNewspaperBody();
-          showToast('教師密碼驗證成功，已解鎖第二關！', '🔓');
+          showToast('教師密碼驗證成功，已公開完整解答並解鎖第二關！', '🔓');
           setTimeout(() => {
             const target = document.getElementById('stage-2-section');
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2001,14 +2038,26 @@
       const isUnlocked = Boolean(unlockedArticles[pollKey]);
 
       let correctCount = 0;
-      const itemsHtml = quiz.map((q, qIdx) => {
+      const wrongNumbers = [];
+      const questionResults = quiz.map((q, qIdx) => {
         const userVal = bucket[qIdx];
-        const ok = checked ? isQuestionCorrect(q, userVal) : false;
-        if (ok) correctCount++;
+        const ok = (checked || isUnlocked) ? isQuestionCorrect(q, userVal) : false;
+        if (checked) {
+          if (ok) correctCount++;
+          else wrongNumbers.push(qIdx + 1);
+        }
+        return { q, userVal, ok };
+      });
+
+      const allCorrectNow = checked && quiz.length > 0 && correctCount === quiz.length;
+      // 唯有全對或教師密碼解鎖後，才公開完整標準答案與詳細解析
+      const revealFullAnswers = isUnlocked || allCorrectNow;
+
+      const itemsHtml = questionResults.map(({ q, userVal, ok }, qIdx) => {
         const cardBorder = !checked ? 'border-stone-200 bg-white' : (ok ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40');
         const statusBadge = !checked ? '' : (ok
           ? '<span class="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">✓ 答對</span>'
-          : '<span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold text-white">✗ 再檢查看看</span>');
+          : '<span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold text-white">✗ 答錯</span>');
 
         let bodyHtml = '';
         if (q.type === 'single') {
@@ -2072,17 +2121,27 @@
         }
 
         let answerReveal = '';
-        if (checked) {
+        if (revealFullAnswers) {
           let ansText = '';
           if (q.type === 'single') ansText = (q.options && q.options[q.answer]) ? q.options[q.answer].slice(0, 2) : '';
           else if (q.type === 'multi') ansText = (q.answer || []).map(i => (q.options && q.options[i]) ? q.options[i].slice(0, 1) : String(i)).join(', ');
           else if (q.type === 'fill') ansText = (q.blanks || []).map((b, i) => `(${i + 1}) ${b.displayAnswer}`).join('；');
           else if (q.type === 'short') ansText = q.displayAnswer || '';
 
+          const boxTone = (!checked || ok)
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+            : 'border-rose-200 bg-rose-50 text-rose-900';
+
           answerReveal = `
-            <div class="mt-3 rounded-lg border ${ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-rose-200 bg-rose-50 text-rose-900'} px-3 py-2 text-xs leading-relaxed">
+            <div class="mt-3 rounded-lg border ${boxTone} px-3 py-2 text-xs leading-relaxed">
               <span class="font-bold">標準答案：</span>${escapeHtml(ansText)}<br/>
-              <span class="font-bold">解析：</span>${escapeHtml(q.explanation || '')}
+              <span class="font-bold">完整解析：</span>${escapeHtml(q.explanation || '')}
+            </div>
+          `;
+        } else if (checked && !ok) {
+          answerReveal = `
+            <div class="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-900">
+              <span class="font-bold">💡 解析提示：</span>${escapeHtml(getSafeWrongHint(q, userVal))}
             </div>
           `;
         }
@@ -2100,13 +2159,20 @@
         `;
       }).join('');
 
+      let footerSummary = '';
+      if (checked && !revealFullAnswers) {
+        footerSummary = `<p class="mt-3 text-xs font-bold text-accentRed">目前答對 ${correctCount} / ${quiz.length} 題（第 ${wrongNumbers.join('、')} 題答錯）。標準答案暫時隱藏，請依上方解析提示修正後重送；全部答對即公開完整解答並解鎖第二關！</p>`;
+      } else if (revealFullAnswers) {
+        footerSummary = `<p class="mt-3 text-xs font-bold text-emerald-800">🎉 ${allCorrectNow ? '恭喜全部答對！完整解答與解析已公開，第二關也已解鎖囉！' : '已解鎖第二關，完整解答與解析已顯示於上方。'}</p>`;
+      }
+
       return `
         <section class="mt-8 rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
           <div class="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-stone-300 pb-3">
             <div>
               <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Stage 1 Checkpoint</span>
               <h3 class="mt-1 font-serifZh text-xl font-black text-ink">第一關通關測驗（學測型 5 題全對解鎖第二關）</h3>
-              <p class="mt-0.5 text-xs text-stone-600">包含主旨推論單選、細節複選、詞性變化填空與六級詞彙簡答</p>
+              <p class="mt-0.5 text-xs text-stone-600">答錯時僅標示錯題與解析提示；5 題全對後即公開完整解答並解鎖第二關</p>
             </div>
             ${isUnlocked ? `<span class="rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">🔓 已解鎖第二關</span>` : ''}
           </div>
@@ -2129,7 +2195,7 @@
               🔑 教師密碼解鎖
             </button>
           </div>
-          ${checked && !isUnlocked ? `<p class="mt-3 text-xs font-bold text-accentRed">目前答對 ${correctCount} / ${quiz.length} 題，全部答對就能解鎖下方單字遊戲、觀點對談與校園短劇喔！</p>` : ''}
+          ${footerSummary}
         </section>
       `;
     }
@@ -2140,7 +2206,7 @@
           <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink text-xl text-newsprint">🔒</div>
           <h3 class="mt-3 font-serifZh text-xl font-black text-ink">第二關進階互動區（T3–T5）尚未解鎖</h3>
           <p class="mx-auto mt-2 max-w-md text-xs leading-relaxed text-stone-600">
-            完成上方 <strong>學測型 5 題閱讀理解測驗（全對）</strong>，即可開啟本篇的 <strong>15 字配對小遊戲（T3）</strong>、<strong>觀點對談與投票（T4）</strong> 及 <strong>60 秒校園短劇（T5）</strong>！
+            完成上方 <strong>學測型 5 題閱讀理解測驗（全對）</strong>，即可公開完整解答並開啟本篇的 <strong>15 字配對小遊戲（T3）</strong>、<strong>觀點對談與投票（T4）</strong> 及 <strong>60 秒校園短劇（T5）</strong>！
           </p>
           <button type="button" onclick="openTeacherModal()"
                   class="mt-4 rounded-xl border border-ink bg-white px-4 py-2 text-xs font-bold text-ink hover:bg-ink hover:text-newsprint">
