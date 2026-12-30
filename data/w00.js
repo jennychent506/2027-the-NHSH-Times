@@ -111,6 +111,7 @@ window.registerNhshIssue({
             "D. To warn that AI robots are now planning to attack human employees."
           ],
           answer: 1,
+          hint: "先看第 1 段發生的意外事件，再對照第 4 段專家提醒的重點（safety lesson），選出同時涵蓋「事件＋啟示」的選項。",
           explanation: "文章前段報導 OpenAI 內部測試中 AI 代理人舉辦虛擬婚禮的意外事件，末段點出重點：確保智慧型 AI 遵循人類目標仍是一項重大挑戰。"
         },
         {
@@ -124,6 +125,7 @@ window.registerNhshIssue({
             "D. Completely doubtful that the event happened."
           ],
           answer: 2,
+          hint: "觀察作者在第 2、3 段使用的字眼（如 surprising、cute、amazingly），以及最後一段如何理性看待問題，找出「兩種語氣並存」的選項。",
           explanation: "文中使用 very surprising、cute nicknames、Most amazingly、this cute story 等帶有趣味感的詞彙（amused），末段則理性反思 AI 安全與目標對齊的課題（thoughtful）。"
         },
         {
@@ -138,6 +140,7 @@ window.registerNhshIssue({
             "E. Some people outside OpenAI were hurt before the company ended the test."
           ],
           answer: [0, 1, 3],
+          hint: "請逐一核對原文細節：特別注意第 3 段是否真的「拒絕讓人類看詩」，以及第 4 段是否提到「公司以外有人受傷」。",
           explanation: "A、B、D 符合文章事實；C 錯誤（它們留下簡易指南讓人類讀懂）；E 錯誤（第四段確認未傷害公司以外的任何人）。"
         },
         {
@@ -153,6 +156,7 @@ window.registerNhshIssue({
             { hint: "(1) 源自第 1 段動詞", accepted: ["bypassing"], displayAnswer: "bypassing", note: "原文過去式 bypassed → 介系詞 by 後改動名詞 bypassing" },
             { hint: "(2) 源自第 1 段動詞", accepted: ["improvement"], displayAnswer: "improvement", note: "原文原形動詞 improve → the ___ of 之間改名詞 improvement" }
           ],
+          hint: "兩格字源皆來自第 1 段：第 (1) 格在介系詞 by 後面須改為動名詞（V-ing）；第 (2) 格在 the ... of 之間須改為名詞。",
           explanation: "兩格皆須回到原文第 1 段擷取字源並轉換詞形：by + bypassing、the improvement of。"
         },
         {
@@ -162,6 +166,7 @@ window.registerNhshIssue({
           placeholder: "請輸入原文中的英文片語...",
           displayAnswer: "put ... on the back burner",
           hintText: "提示：在第 3 段最後一句找動詞片語",
+          hint: "請回到第 3 段最後一句，找出一組形容主導代理人「如何處置未完成晶片測試（unfinished chip tests）」的動詞片語。",
           matchFn: "back_burner",
           explanation: "原文寫道 put its unfinished chip tests on the back burner，片語 put ... on the back burner 意指「把……暫時擱置一邊」。"
         }
@@ -302,6 +307,7 @@ window.registerNhshIssue({
             "D. How to win songwriting contests without practicing any instrument."
           ],
           answer: 1,
+          hint: "回到第 1 段最後一句與第 3 段列舉的多種解決作法，思考整篇文章主要圍繞哪一個主題。",
           explanation: "文章聚焦於高中音樂創作比賽如何調整規則，在 AI 輔助與人類原創之間維持公平與透明。"
         },
         {
@@ -315,6 +321,7 @@ window.registerNhshIssue({
             "D. They believe AI lyrics carry deeper personal stories than human lyrics."
           ],
           answer: 0,
+          hint: "請細讀第 3 段最後一句，留意音樂老師對「創意」與「誠實」這兩個目標所提出的建議。",
           explanation: "第三段提到老師建議另設「AI 協作組」，讓創意與誠實並行成長。"
         },
         {
@@ -329,6 +336,7 @@ window.registerNhshIssue({
             "E. Banning acoustic guitars from every school stage."
           ],
           answer: [0, 1, 3],
+          hint: "逐項對照第 3 段提到的作法，特別留意是否有選項過度誇大（如保證奪冠或全面禁止某種樂器）。",
           explanation: "A、B、D 均見於第三段；C 與 E 並未在文中提及。"
         },
         {
@@ -344,6 +352,7 @@ window.registerNhshIssue({
             { hint: "(1) 第 2 段名詞原形", accepted: ["authenticity"], displayAnswer: "authenticity", note: "原文第 2 段名詞 authenticity（真實性／原創性）" },
             { hint: "(2) 源自第 4 段形容詞", accepted: ["transparency"], displayAnswer: "transparency", note: "原文形容詞 transparent → emphasize 後改名詞 transparency" }
           ],
+          hint: "第 (1) 格請回到第 2 段找「擔心被削弱」的名詞；第 (2) 格請將第 4 段的形容詞轉為名詞填入 emphasize 後方。",
           explanation: "第一格維持名詞結構，第二格需將形容詞 transparent 轉為名詞 transparency。"
         },
         {
@@ -353,6 +362,7 @@ window.registerNhshIssue({
           placeholder: "請輸入原文中的 3 個英文字...",
           displayAnswer: "blur the line",
           hintText: "提示：在第 3 段第一句，接在 can easily 後面",
+          hint: "請看第 3 段第一句，找出接在 can easily 後面、用來形容「兩者差異變模糊」的 3 字動詞片語。",
           matchFn: "blur_line",
           explanation: "blur the line 意指「模糊……之間的界線」，常用於討論 AI 與人類創作的邊界。"
         }
