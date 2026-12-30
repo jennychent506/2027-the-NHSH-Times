@@ -177,23 +177,32 @@
       </div>
     </div>
 
-    <!-- 當期發行資訊列 -->
+    <!-- 當期發行資訊列 ＋ 留言牆快速跳轉 -->
     <div class="newspaper-double-border flex flex-wrap items-center justify-between gap-2 py-2.5">
       <div class="text-xs font-medium text-inkMuted" id="current-issue-meta"></div>
-      <button
-        type="button"
-        onclick="toggleMobileSidebar()"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-stone-400 bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-newsprint lg:hidden">
-        <span>☰</span>
-        <span>切換週次與創刊理念</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="scrollToGuestbook()"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-accentRed px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-ink">
+          <span>💬 讀者留言牆</span>
+          <span id="header-comment-count" class="rounded-full bg-white/20 px-1.5 py-0.5 font-mono text-[10px] leading-none">0</span>
+        </button>
+        <button
+          type="button"
+          onclick="toggleMobileSidebar()"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-stone-400 bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-newsprint lg:hidden">
+          <span>☰</span>
+          <span>週次與創刊初衷</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- ==================== 雙欄主架構：左側週次 Sidebar + 右側主內容 ==================== -->
   <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 lg:flex-row lg:items-start lg:px-8">
 
-    <!-- 左側邊欄：各週期數目錄 ＋ 創刊理念 -->
+    <!-- 左側邊欄：各週期數目錄 ＋ 中英雙語創刊初衷（國際交流版） -->
     <aside id="left-sidebar" class="hidden w-full shrink-0 space-y-6 lg:sticky lg:top-6 lg:block lg:w-64">
       <div class="rounded-2xl border border-stone-300 bg-white/80 p-4 shadow-sm">
         <div class="mb-3 flex items-center justify-between border-b border-stone-300 pb-2">
@@ -206,6 +215,7 @@
         <nav id="issue-sidebar-list" class="space-y-2" aria-label="各週期數切換"></nav>
       </div>
 
+      <!-- 中英雙語創刊初衷（面向台灣師生與全球國際交流夥伴） -->
       <div class="rounded-2xl border-2 border-ink bg-newsprintDark/80 p-4 shadow-sm">
         <span class="inline-block rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">
           Our Mission
@@ -214,13 +224,21 @@
         <p class="mt-2 text-xs leading-relaxed text-stone-700">
           <strong>The NHSH Times</strong> 由內湖高中高二 AI 專班學生每週共同採編出版。我們希望透過雙語新聞、影音短劇、白話科普與互動小遊戲，<strong>分享最新 AI 趨勢</strong>，並帶著大家一起<strong>建立正確的 AI 素養與思辨能力</strong>，搭建多元觀點交流的橋樑。
         </p>
+
+        <div class="mt-3 border-t border-stone-300 pt-3">
+          <h3 class="font-serifEn text-xs font-bold tracking-wider text-ink uppercase">About &amp; Vision (EN)</h3>
+          <p class="mt-1.5 text-[11.5px] leading-relaxed text-stone-700">
+            <strong>The NHSH Times</strong> is a weekly bilingual student newspaper created by 11th-grade AI Program students at Taipei Municipal Neihu High School (NHSH). Through student-written news, short skits, plain-language tech explainers, and vocabulary games, we share the latest <strong>AI trends</strong>, build responsible <strong>AI literacy and critical thinking</strong>, and welcome partner students and readers from around the world!
+          </p>
+        </div>
+
         <div class="mt-3 border-t border-stone-300 pt-2.5 text-[11px] font-medium text-accentBlue">
           ✦ Read AI • Speak Global • Think Critically
         </div>
       </div>
     </aside>
 
-    <!-- 右側主內容區：5 + 5 + 1 三分頁切換列 + 渲染區 -->
+    <!-- 右側主內容區：5 + 5 + 1 三分頁切換列 + 主文章 + 永遠可見的國際讀者留言交流牆 -->
     <div class="min-w-0 flex-1">
       <div class="mb-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div class="grid w-full grid-cols-1 gap-1.5 rounded-xl border border-stone-300 bg-newsprintDark p-1 sm:grid-cols-3 xl:w-auto" role="tablist">
@@ -242,6 +260,9 @@
       </div>
 
       <main id="newspaper-content" class="fade-in"></main>
+
+      <!-- ==================== 國際讀者留言交流牆（永遠可見、免解鎖、顯示最新 5 則） ==================== -->
+      <section id="global-comments-section" class="mt-10 scroll-mt-6" aria-label="讀者留言交流牆"></section>
     </div>
   </div>
 
@@ -268,7 +289,7 @@
       </svg>
       <div>
         <p class="font-serifEn text-base font-bold text-ink">The NHSH Times — Taipei Municipal Neihu High School</p>
-        <p class="mt-1 text-stone-700">本電子報由內湖高中高二 AI 專班學生每週共同採編錄製，歡迎交流留言指教！</p>
+        <p class="mt-1 text-stone-700">本電子報由內湖高中高二 AI 專班學生每週共同採編錄製，歡迎世界各地的學伴與讀者交流指教！</p>
       </div>
     </div>
   </footer>
@@ -362,13 +383,9 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxIPl7Xq-Aj4LuRuuMWntqyMMmQ-sndY8-3mWmAEw2qAOtv7Qjn2d62DKfSKuDmZOKd6g/exec";
 
     // ==================== 獨立資料檔註冊區 ====================
-    // 各週期數資料由 data/manifest.js 與 data/w00.js、data/w01.js... 動態註冊進本陣列
     const ISSUES_DATA = [];
     window.ISSUES_DATA = ISSUES_DATA;
 
-    /**
-     * 供各週獨立資料檔呼叫註冊（避免重複 id 並保留載入順序）
-     */
     window.registerNhshIssue = function (issueObj) {
       if (!issueObj || typeof issueObj !== 'object' || !issueObj.id) return;
       const existingIdx = ISSUES_DATA.findIndex(item => item.id === issueObj.id);
@@ -380,10 +397,6 @@
     };
 
     // ==================== 15 字三回合單字配對小遊戲產生器 ====================
-    /**
-     * 產生可嵌入 sandbox iframe 的單檔 HTML 遊戲（每回合 5 組配對，共 3 回合）
-     * @param {Array<{id:number, en:string, zh:string}>} words
-     */
     function buildFifteenWordMatchGame(words) {
       const safeWords = Array.isArray(words) ? words : [];
       const encodedWords = JSON.stringify(safeWords).replace(/</g, '\\u003c');
@@ -456,6 +469,10 @@
     let localAddedComments = {};    // 離線時的本機備援留言
     let userVotedOptions = {};      // { [pollKey]: optionId }
 
+    // 留言交流牆顯示狀態：預設顯示全站最新 5 則
+    let commentsScope = 'all';      // 'all' | 'current'
+    let showAllComments = false;
+
     // 追蹤與裝置識別狀態
     let readerCountry = 'Unknown';
     let viewStartTime = 0;
@@ -466,7 +483,7 @@
     // 純聲音迷你朗讀播放器狀態
     let currentAudioRate = 1.0;
     let audioEl = null;
-    let activeAudioId = null;       // 例如 'issue-1-A-t2' | 'issue-1-TECH'
+    let activeAudioId = null;
     let activeAudioUrl = '';
     let isAudioPlaying = false;
     let audioCurrentSec = 0;
@@ -518,7 +535,7 @@
       try {
         localStorage.setItem('nhsh_voted_map', JSON.stringify(userVotedOptions));
       } catch (err) {
-        // 忽略無痕視窗或受限環境儲存失敗
+        // 忽略受限環境
       }
     }
 
@@ -583,10 +600,57 @@
       sidebar.classList.toggle('hidden');
     }
 
+    function scrollToGuestbook() {
+      const el = document.getElementById('global-comments-section');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     function getCurrentPollKey() {
       const issue = ISSUES_DATA[currentIssueIndex];
       if (!issue) return '';
       return `${issue.id}-${currentArticleKey}`;
+    }
+
+    function getCurrentSectionLabel() {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue) return '';
+      const secName = currentArticleKey === 'TECH' ? 'Tech Corner' : `Section ${currentArticleKey}`;
+      return `${issue.issueNumber} · ${secName}`;
+    }
+
+    function formatPollKeyBadge(pollKey) {
+      const key = String(pollKey || '');
+      for (const item of ISSUES_DATA) {
+        const prefix = item.id + '-';
+        if (key.startsWith(prefix)) {
+          const sec = key.slice(prefix.length);
+          const secLabel = sec === 'TECH' ? 'Tech Corner' : `Section ${sec}`;
+          return `${item.issueNumber} · ${secLabel}`;
+        }
+      }
+      return key || 'Guestbook';
+    }
+
+    function parseCommentSortTs(item) {
+      if (item && Number.isFinite(item.sortTs) && item.sortTs > 0) return item.sortTs;
+      const str = String((item && item.time) || '').trim();
+      const m = str.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+      if (m) {
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])).getTime();
+      }
+      return 0;
+    }
+
+    function formatNowTimestamp() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${d} ${hh}:${mm}`;
     }
 
     function extractYouTubeEmbedUrl(rawUrl) {
@@ -642,7 +706,7 @@
       return 'Unknown';
     }
 
-    // ==================== 內建插圖與組別頭像備援 ====================
+    // ==================== 內建插圖與醒目編輯群照片元件 ====================
     function renderEditorialSvg(theme) {
       if (theme === 'wedding') {
         return `
@@ -716,34 +780,58 @@
       `;
     }
 
-    function renderAvatarChip(author, compact = false) {
-      const group = escapeHtml(author.group || 'G?');
-      const role = escapeHtml(author.role || '');
-      const names = escapeHtml(author.names || '');
+    function getGroupBadgeColor(groupStr) {
       const colors = ['bg-accentBlue', 'bg-accentRed', 'bg-ink', 'bg-amber-700', 'bg-emerald-800', 'bg-slate-700'];
-      const numMatch = String(author.group || '').match(/\d+/);
-      const colorClass = colors[(numMatch ? Number(numMatch[0]) : 0) % colors.length];
+      const numMatch = String(groupStr || '').match(/\d+/);
+      return colors[(numMatch ? Number(numMatch[0]) : 0) % colors.length];
+    }
+
+    function renderAvatarCircle(author, sizeClass = 'h-14 w-14', textSizeClass = 'text-sm') {
+      const group = escapeHtml(author.group || 'G?');
+      const colorClass = getGroupBadgeColor(author.group);
       const avatarUrl = String(author.avatarUrl || '').trim();
 
-      const circleContent = avatarUrl
-        ? `<img src="${safeHref(avatarUrl)}" alt="${group}" class="h-full w-full rounded-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden flex h-full w-full items-center justify-center rounded-full ${colorClass} text-[10px] font-bold text-white">${group}</span>`
-        : `<span class="flex h-full w-full items-center justify-center rounded-full ${colorClass} text-[10px] font-bold text-white">${group}</span>`;
-
-      if (compact) {
+      if (avatarUrl) {
         return `
-          <div class="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-2.5 py-1 text-xs">
-            <span class="h-6 w-6 shrink-0 overflow-hidden rounded-full">${circleContent}</span>
-            <span class="font-bold text-ink">${group}</span>
-            <span class="text-stone-500">${role}</span>
+          <div class="relative ${sizeClass} shrink-0 overflow-hidden rounded-full border-2 border-ink bg-white shadow-sm">
+            <img src="${safeHref(avatarUrl)}" alt="${group} 編輯群照片"
+                 class="h-full w-full object-cover"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden flex h-full w-full items-center justify-center ${colorClass} ${textSizeClass} font-black text-white">${group}</span>
           </div>
         `;
       }
       return `
-        <div class="flex items-center gap-2.5 rounded-xl border border-stone-300 bg-white px-3 py-2">
-          <span class="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-stone-200">${circleContent}</span>
-          <div class="min-w-0">
-            <div class="truncate text-xs font-bold text-ink">${group}｜${names}</div>
-            <div class="truncate text-[11px] text-stone-500">${role}</div>
+        <div class="relative ${sizeClass} shrink-0 overflow-hidden rounded-full border-2 border-dashed border-stone-400 bg-white p-0.5 shadow-sm">
+          <div class="flex h-full w-full flex-col items-center justify-center rounded-full ${colorClass} text-white">
+            <span class="${textSizeClass} font-black leading-none">${group}</span>
+            <span class="mt-0.5 text-[8px] font-medium tracking-wider opacity-85">PHOTO</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditorialTeamSection(authors, sectionLabel) {
+      if (!Array.isArray(authors) || authors.length === 0) return '';
+      return `
+        <div class="mt-5 rounded-xl border border-stone-300 bg-newsprint p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+            <div>
+              <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Editorial Team • Meet the Editors</span>
+              <h3 class="font-serifZh text-sm font-black text-ink">本期編輯群照片牆（${escapeHtml(sectionLabel)}）</h3>
+            </div>
+            <span class="rounded bg-white px-2 py-0.5 font-mono text-[10px] text-stone-500 border border-stone-200">
+              images/avatars/g01–g11.png
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            ${authors.map(a => `
+              <div class="flex flex-col items-center rounded-xl border border-stone-200 bg-white px-2 py-3 text-center shadow-xs transition hover:border-ink">
+                ${renderAvatarCircle(a, 'h-14 w-14', 'text-sm')}
+                <div class="mt-2 text-xs font-bold text-ink">${escapeHtml(a.group || '')}｜${escapeHtml(a.names || '')}</div>
+                <div class="mt-0.5 text-[10px] leading-snug text-stone-500">${escapeHtml(a.role || '')}</div>
+              </div>
+            `).join('')}
           </div>
         </div>
       `;
@@ -868,14 +956,10 @@
           if (typeof data.totalViews === 'number') updateViewCountDisplay(data.totalViews);
           if (data.votes && typeof data.votes === 'object') cloudVotes = data.votes;
           if (data.comments && typeof data.comments === 'object') cloudComments = data.comments;
-          // 僅在第二關已解鎖時更新互動區塊，避免干擾作答中狀態
-          const key = getCurrentPollKey();
-          if (unlockedArticles[key]) {
-            updatePollAndCommentsDOM();
-          }
+          updatePollAndCommentsDOM();
         }
       } catch (err) {
-        // 離線或預覽受限時靜默降級
+        // 離線時靜默降級
       }
     }
 
@@ -888,14 +972,75 @@
       return counts;
     }
 
-    function getMergedComments(pollKey, initialComments) {
-      const list = [];
-      const fromCloud = Array.isArray(cloudComments[pollKey]) ? cloudComments[pollKey] : [];
-      const fromLocal = Array.isArray(localAddedComments[pollKey]) ? localAddedComments[pollKey] : [];
-      fromCloud.forEach(c => list.push(c));
-      fromLocal.forEach(c => list.push(c));
-      (initialComments || []).forEach(c => list.push(c));
-      return list;
+    /**
+     * 彙整留言清單（支援「全站最新」與「僅看本區」）
+     */
+    function getCollectedComments(scope) {
+      const result = [];
+      const pushFromList = (list, pollKey) => {
+        (Array.isArray(list) ? list : []).forEach((c, idx) => {
+          if (!c || !c.text) return;
+          result.push({
+            author: c.author || 'Anonymous Reader',
+            text: c.text,
+            time: c.time || '',
+            pollKey: pollKey,
+            sortTs: parseCommentSortTs(c),
+            origOrder: idx
+          });
+        });
+      };
+
+      const targetKeys = new Set();
+      if (scope === 'current') {
+        const cur = getCurrentPollKey();
+        if (cur) targetKeys.add(cur);
+      } else {
+        Object.keys(cloudComments || {}).forEach(k => targetKeys.add(k));
+        Object.keys(localAddedComments || {}).forEach(k => targetKeys.add(k));
+        ISSUES_DATA.forEach(issue => {
+          ['A', 'B'].forEach(sec => {
+            if (issue.articles && issue.articles[sec]) {
+              targetKeys.add(`${issue.id}-${sec}`);
+            }
+          });
+          if (issue.techCorner) targetKeys.add(`${issue.id}-TECH`);
+        });
+      }
+
+      targetKeys.forEach(pk => {
+        pushFromList(localAddedComments[pk], pk);
+        pushFromList(cloudComments[pk], pk);
+        // 併入預設示範留言
+        for (const issue of ISSUES_DATA) {
+          const prefix = issue.id + '-';
+          if (pk.startsWith(prefix)) {
+            const sec = pk.slice(prefix.length);
+            const art = issue.articles && issue.articles[sec];
+            if (art && art.t4 && Array.isArray(art.t4.initialComments)) {
+              pushFromList(art.t4.initialComments, pk);
+            }
+          }
+        }
+      });
+
+      // 最新留言永遠排最前（有真實時間戳的留言優先，示範留言依原本順序排在後方）
+      result.sort((a, b) => {
+        if (b.sortTs !== a.sortTs) return b.sortTs - a.sortTs;
+        return a.origOrder - b.origOrder;
+      });
+      return result;
+    }
+
+    function setCommentsScope(scope) {
+      commentsScope = scope === 'current' ? 'current' : 'all';
+      showAllComments = false;
+      renderGlobalCommentsSection();
+    }
+
+    function toggleShowAllComments() {
+      showAllComments = !showAllComments;
+      renderGlobalCommentsSection();
     }
 
     async function submitVote(optionId) {
@@ -961,8 +1106,14 @@
 
       if (!GAS_WEB_APP_URL) {
         if (!localAddedComments[pollKey]) localAddedComments[pollKey] = [];
-        localAddedComments[pollKey].unshift({ author, text, time: '剛剛' });
-        updatePollAndCommentsDOM();
+        localAddedComments[pollKey].unshift({
+          author,
+          text,
+          time: formatNowTimestamp(),
+          sortTs: Date.now()
+        });
+        showAllComments = false;
+        renderGlobalCommentsSection();
         showToast('留言已張貼（本機示範模式）！', '💬');
         if (btn) btn.disabled = false;
         return;
@@ -983,15 +1134,21 @@
         const data = await res.json();
         if (data && data.status === 'ok' && data.comments) {
           cloudComments = data.comments;
-          updatePollAndCommentsDOM();
+          showAllComments = false;
+          renderGlobalCommentsSection();
           showToast('留言已成功同步至 Google 試算表！', '💬');
         } else {
           throw new Error((data && data.message) || '留言寫入失敗');
         }
       } catch (err) {
         if (!localAddedComments[pollKey]) localAddedComments[pollKey] = [];
-        localAddedComments[pollKey].unshift({ author, text, time: '剛剛（待同步）' });
-        updatePollAndCommentsDOM();
+        localAddedComments[pollKey].unshift({
+          author,
+          text,
+          time: formatNowTimestamp() + '（待同步）',
+          sortTs: Date.now()
+        });
+        renderGlobalCommentsSection();
         showToast('暫時無法連線試算表，已先於本機顯示留言', '⚠️');
       } finally {
         if (btn) btn.disabled = false;
@@ -1001,10 +1158,120 @@
     function updatePollAndCommentsDOM() {
       const container = document.getElementById('t4-interactive-area');
       const issue = ISSUES_DATA[currentIssueIndex];
-      if (!container || !issue || !issue.articles || !issue.articles[currentArticleKey]) return;
-      const t4 = issue.articles[currentArticleKey].t4;
-      if (!t4) return;
-      container.innerHTML = buildPollAndCommentsHtml(getCurrentPollKey(), t4);
+      if (container && issue && issue.articles && issue.articles[currentArticleKey]) {
+        const t4 = issue.articles[currentArticleKey].t4;
+        if (t4) {
+          container.innerHTML = buildPollOnlyHtml(getCurrentPollKey(), t4);
+        }
+      }
+      renderGlobalCommentsSection();
+    }
+
+    /**
+     * 渲染永遠可見、免解鎖的「國際讀者留言交流牆」（預設顯示最新 5 則）
+     */
+    function renderGlobalCommentsSection() {
+      const section = document.getElementById('global-comments-section');
+      const countBadge = document.getElementById('header-comment-count');
+      if (!section) return;
+
+      const allSiteComments = getCollectedComments('all');
+      if (countBadge) countBadge.textContent = String(allSiteComments.length);
+
+      if (!ISSUES_DATA.length) {
+        section.innerHTML = `
+          <div class="rounded-2xl border border-stone-300 bg-white/80 p-5 text-center text-xs text-stone-500">
+            💬 國際讀者留言交流牆將在載入 <code>data/manifest.js</code> 後自動啟用。
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = commentsScope === 'current' ? getCollectedComments('current') : allSiteComments;
+      const visibleList = showAllComments ? filtered : filtered.slice(0, 5);
+      const hasMore = filtered.length > 5;
+      const currentLabel = getCurrentSectionLabel();
+
+      const cardsHtml = visibleList.length > 0
+        ? visibleList.map((c, idx) => `
+            <div class="rounded-xl border ${idx === 0 ? 'border-accentRed/40 bg-amber-50/50' : 'border-stone-200 bg-newsprint/80'} p-3.5 transition hover:border-stone-400">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-ink">${escapeHtml(c.author)}</span>
+                  <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accentBlue border border-stone-200">${escapeHtml(formatPollKeyBadge(c.pollKey))}</span>
+                  ${idx === 0 ? '<span class="rounded bg-accentRed px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">NEW</span>' : ''}
+                </div>
+                <span class="font-mono text-stone-500">${escapeHtml(c.time)}</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-stone-800">${escapeHtml(c.text)}</p>
+            </div>
+          `).join('')
+        : `<p class="rounded-xl border border-dashed border-stone-300 p-6 text-center text-xs text-stone-500">還沒有人留言，搶先分享你的想法或跟世界各地的同學打聲招呼吧！</p>`;
+
+      section.innerHTML = `
+        <div class="rounded-2xl border-2 border-ink bg-white p-5 shadow-md sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-stone-300 pb-4">
+            <div>
+              <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Global Guestbook • Open to All</span>
+              <h2 class="mt-1 font-serifZh text-xl font-black text-ink sm:text-2xl">
+                國際讀者留言交流牆 <span class="font-serifEn text-base font-bold text-accentBlue sm:text-lg">| Latest 5 Comments</span>
+              </h2>
+              <p class="mt-1 text-xs leading-relaxed text-stone-600">
+                免闖關即可交流！歡迎內湖高中同學與世界各地的學伴及讀者用中／英文打招呼或分享觀點。
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1 rounded-xl border border-stone-300 bg-newsprintDark p-1 text-xs font-bold">
+              <button type="button" onclick="setCommentsScope('all')"
+                      class="rounded-lg px-3 py-1.5 transition ${commentsScope === 'all' ? 'bg-ink text-newsprint shadow-xs' : 'text-stone-600 hover:text-ink'}">
+                全站最新
+              </button>
+              <button type="button" onclick="setCommentsScope('current')"
+                      class="rounded-lg px-3 py-1.5 transition ${commentsScope === 'current' ? 'bg-ink text-newsprint shadow-xs' : 'text-stone-600 hover:text-ink'}">
+                僅看本區
+              </button>
+            </div>
+          </div>
+
+          <!-- 留言輸入表單（永遠可用） -->
+          <form onsubmit="submitComment(event)" class="mt-4 rounded-xl border border-stone-300 bg-newsprint/70 p-4">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-stone-600">
+              <span>✍️ 留言發表至：<strong class="text-accentBlue">${escapeHtml(currentLabel)}</strong></span>
+              <span>中／英文皆歡迎 • Chinese &amp; English welcome</span>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-12">
+              <input id="comment-author-input" type="text" maxlength="40"
+                     placeholder="暱稱／國家（例：Alex / US）"
+                     class="sm:col-span-4 rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs text-ink focus:border-ink focus:outline-none sm:text-sm" />
+              <div class="flex gap-2 sm:col-span-8">
+                <input id="comment-text-input" type="text" maxlength="500"
+                       placeholder="Say hi or share your thoughts on AI! 留下一句你的想法..."
+                       class="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs text-ink focus:border-ink focus:outline-none sm:text-sm" />
+                <button type="submit" id="comment-submit-btn"
+                        class="shrink-0 rounded-xl bg-ink px-5 py-2.5 text-xs font-bold text-newsprint shadow-xs transition hover:bg-accentRed disabled:opacity-50 sm:text-sm">
+                  送出
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- 最新 5 則留言列表 -->
+          <div class="mt-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-ink">
+                ${showAllComments ? `顯示全部 ${filtered.length} 則留言` : `顯示最新 ${visibleList.length} 則留言（共 ${filtered.length} 則）`}
+              </span>
+              ${hasMore ? `
+                <button type="button" onclick="toggleShowAllComments()"
+                        class="rounded-lg border border-stone-300 bg-newsprint px-3 py-1 font-bold text-accentBlue transition hover:border-ink hover:text-accentRed">
+                  ${showAllComments ? '收合為最新 5 則 ↑' : `展開查看全部 ${filtered.length} 則 ↓`}
+                </button>
+              ` : ''}
+            </div>
+            <div class="space-y-2.5">${cardsHtml}</div>
+          </div>
+        </div>
+      `;
     }
 
     // ==================== 迷你純聲音朗讀播放器（MP3 / M4A ＋ DEMO 語音示範） ====================
@@ -1068,7 +1335,6 @@
         durLabel = issue.articles[currentArticleKey].t2.audioDuration || '01:30';
       }
 
-      // 若正在播放同一條，切換暫停
       if (activeAudioId === playerId && isAudioPlaying) {
         if (url.startsWith('DEMO_')) {
           stopAllAudio();
@@ -1082,7 +1348,6 @@
         return;
       }
 
-      // 若原本是同一條真實音檔但處於暫停狀態，從原地繼續播
       if (activeAudioId === playerId && audioEl && !url.startsWith('DEMO_')) {
         audioEl.playbackRate = currentAudioRate;
         audioEl.play().then(() => {
@@ -1099,7 +1364,6 @@
       activeAudioUrl = url;
       demoSpeechTargetSec = parseDurationToSeconds(durLabel, 60);
 
-      // 示範模式：使用瀏覽器英文語音合成，讓老師先體驗語速調整
       if (!url || url.startsWith('DEMO_')) {
         isAudioPlaying = true;
         audioCurrentSec = 0;
@@ -1131,7 +1395,6 @@
         return;
       }
 
-      // 正式模式：播放 GitHub 同專案資料夾的 MP3 / M4A
       audioEl = new Audio(url);
       audioEl.preload = 'metadata';
       audioEl.playbackRate = currentAudioRate;
@@ -1170,9 +1433,7 @@
 
     function setAudioRate(rate) {
       currentAudioRate = Number(rate) || 1.0;
-      if (audioEl) {
-        audioEl.playbackRate = currentAudioRate;
-      }
+      if (audioEl) audioEl.playbackRate = currentAudioRate;
       if (activeAudioUrl && activeAudioUrl.startsWith('DEMO_') && isAudioPlaying && activeAudioId) {
         const currentId = activeAudioId;
         stopAllAudio();
@@ -1326,12 +1587,8 @@
     function isShortAnswerCorrect(q, rawValue) {
       const val = String(rawValue || '').trim().toLowerCase().replace(/\s+/g, ' ');
       if (!val) return false;
-      if (q.matchFn === 'back_burner') {
-        return val.includes('back burner');
-      }
-      if (q.matchFn === 'blur_line') {
-        return /\bblur(?:s|red|ring)?\s+the\s+lines?\b/.test(val);
-      }
+      if (q.matchFn === 'back_burner') return val.includes('back burner');
+      if (q.matchFn === 'blur_line') return /\bblur(?:s|red|ring)?\s+the\s+lines?\b/.test(val);
       if (Array.isArray(q.accepted) && q.accepted.length > 0) {
         return q.accepted.some(ans => val === String(ans).trim().toLowerCase());
       }
@@ -1340,9 +1597,7 @@
     }
 
     function isQuestionCorrect(q, userVal) {
-      if (q.type === 'single') {
-        return userVal === q.answer;
-      }
+      if (q.type === 'single') return userVal === q.answer;
       if (q.type === 'multi') {
         const expected = Array.isArray(q.answer) ? q.answer.slice().sort((a, b) => a - b) : [];
         const actual = Array.isArray(userVal) ? userVal.slice().sort((a, b) => a - b) : [];
@@ -1357,9 +1612,7 @@
           return (b.accepted || []).some(acc => String(acc).trim().toLowerCase() === typed);
         });
       }
-      if (q.type === 'short') {
-        return isShortAnswerCorrect(q, userVal);
-      }
+      if (q.type === 'short') return isShortAnswerCorrect(q, userVal);
       return false;
     }
 
@@ -1557,6 +1810,7 @@
       flushDwellTime(false);
       currentIssueIndex = idx;
       currentArticleKey = 'A';
+      showAllComments = false;
       renderAll();
       startTrackingCurrentView();
       if (window.innerWidth < 1024) {
@@ -1571,6 +1825,7 @@
       stopAllAudio();
       flushDwellTime(false);
       currentArticleKey = key;
+      showAllComments = false;
       renderAll();
       startTrackingCurrentView();
     }
@@ -1581,6 +1836,7 @@
       flushDwellTime(false);
       currentIssueIndex = issueIdx;
       currentArticleKey = 'TECH';
+      showAllComments = false;
       renderAll();
       startTrackingCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1686,12 +1942,14 @@
       `;
     }
 
-    function buildPollAndCommentsHtml(pollKey, t4) {
+    /**
+     * T4 專用互動投票區（留言已移至主欄下方永遠可見的 Global Guestbook）
+     */
+    function buildPollOnlyHtml(pollKey, t4) {
       const options = Array.isArray(t4.pollOptions) ? t4.pollOptions : [];
       const counts = getMergedPollCounts(pollKey, options);
       const totalVotes = Object.values(counts).reduce((sum, n) => sum + n, 0);
       const myChoice = userVotedOptions[pollKey] || '';
-      const comments = getMergedComments(pollKey, t4.initialComments);
 
       const optionsHtml = options.map(opt => {
         const count = counts[opt.id] || 0;
@@ -1709,22 +1967,9 @@
         `;
       }).join('');
 
-      const commentsHtml = comments.length > 0
-        ? comments.map(c => `
-            <div class="rounded-xl border border-stone-200 bg-newsprint/80 p-3">
-              <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-bold text-ink">${escapeHtml(c.author || 'Anonymous Reader')}</span>
-                <span class="font-mono text-stone-500">${escapeHtml(c.time || '')}</span>
-              </div>
-              <p class="mt-1 text-xs leading-relaxed text-stone-700">${escapeHtml(c.text || '')}</p>
-            </div>
-          `).join('')
-        : `<p class="rounded-xl border border-dashed border-stone-300 p-4 text-center text-xs text-stone-500">還沒有人留言，搶先分享你的想法吧！</p>`;
-
       return `
-        <div class="mt-5 grid gap-6 lg:grid-cols-2">
-          <!-- 雙語讀者投票區 -->
-          <div class="rounded-xl border border-stone-300 bg-newsprint/60 p-4">
+        <div class="mt-5 grid gap-4 lg:grid-cols-12 lg:items-stretch">
+          <div class="rounded-xl border border-stone-300 bg-newsprint/60 p-4 lg:col-span-8">
             <div class="mb-3 flex items-center justify-between gap-2">
               <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">Reader Poll</span>
               <span class="font-mono text-[11px] text-stone-600">總票數：${totalVotes}</span>
@@ -1734,25 +1979,16 @@
             <div class="mt-3 space-y-2">${optionsHtml}</div>
           </div>
 
-          <!-- 跨國讀者留言板 -->
-          <div class="rounded-xl border border-stone-300 bg-white p-4">
-            <div class="mb-3 flex items-center justify-between">
-              <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-wider text-newsprint uppercase">Global Comments</span>
-              <span class="text-[11px] text-stone-500">共 ${comments.length} 則公開留言</span>
-            </div>
-            <form onsubmit="submitComment(event)" class="mb-3 space-y-2">
-              <input id="comment-author-input" type="text" maxlength="40" placeholder="你的暱稱（選填，例：Yuki / Tokyo）"
-                     class="w-full rounded-lg border border-stone-300 bg-newsprint px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none" />
-              <div class="flex gap-2">
-                <input id="comment-text-input" type="text" maxlength="500" placeholder="用中或英文留下一句你的想法..."
-                       class="min-w-0 flex-1 rounded-lg border border-stone-300 bg-newsprint px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none" />
-                <button type="submit" id="comment-submit-btn"
-                        class="shrink-0 rounded-lg bg-ink px-4 py-2 text-xs font-bold text-newsprint hover:bg-accentBlue disabled:opacity-50">
-                  送出
-                </button>
-              </div>
-            </form>
-            <div class="max-h-60 space-y-2 overflow-y-auto pr-1">${commentsHtml}</div>
+          <div class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-amber-50/60 p-5 text-center lg:col-span-4">
+            <span class="text-2xl">💬</span>
+            <h4 class="mt-2 font-serifZh text-sm font-black text-ink">想分享更完整的想法？</h4>
+            <p class="mt-1 text-xs leading-relaxed text-stone-600">
+              留言交流牆已移至下方公開版面，免解鎖就能看到最新 5 則全球讀者留言！
+            </p>
+            <button type="button" onclick="scrollToGuestbook()"
+                    class="mt-3 rounded-xl bg-accentRed px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-ink">
+              前往下方留言牆 ↓
+            </button>
           </div>
         </div>
       `;
@@ -1904,7 +2140,7 @@
           <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink text-xl text-newsprint">🔒</div>
           <h3 class="mt-3 font-serifZh text-xl font-black text-ink">第二關進階互動區（T3–T5）尚未解鎖</h3>
           <p class="mx-auto mt-2 max-w-md text-xs leading-relaxed text-stone-600">
-            完成上方 <strong>學測型 5 題閱讀理解測驗（全對）</strong>，即可開啟本篇的 <strong>15 字配對小遊戲（T3）</strong>、<strong>觀點對談與全球投票留言（T4）</strong> 及 <strong>60 秒校園短劇（T5）</strong>！
+            完成上方 <strong>學測型 5 題閱讀理解測驗（全對）</strong>，即可開啟本篇的 <strong>15 字配對小遊戲（T3）</strong>、<strong>觀點對談與投票（T4）</strong> 及 <strong>60 秒校園短劇（T5）</strong>！
           </p>
           <button type="button" onclick="openTeacherModal()"
                   class="mt-4 rounded-xl border border-ink bg-white px-4 py-2 text-xs font-bold text-ink hover:bg-ink hover:text-newsprint">
@@ -1978,18 +2214,18 @@
             </div>
           </section>
 
-          <!-- T4：觀點對談 & 全球投票留言板 -->
+          <!-- T4：觀點對談 & 雙語投票（公開留言牆移至下方免解鎖區） -->
           <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-3 border-b border-stone-300 pb-3">
               <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 4 • ${escapeHtml(t4.group || 'T4')}</span>
-              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">觀點對談 ＆ 讀者互動區</h3>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">觀點對談 ＆ 讀者投票</h3>
               ${t4.assignedTopic ? `<p class="mt-1 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950">${escapeHtml(t4.assignedTopic)}</p>` : ''}
             </div>
 
             ${renderVideoEmbedCard(t4.youtubeUrl, false, '觀點對談影片', t4.videoCaption)}
             ${t4.videoCaption ? `<p class="mt-2 text-xs text-stone-600">🎬 ${escapeHtml(t4.videoCaption)}</p>` : ''}
 
-            <div id="t4-interactive-area">${buildPollAndCommentsHtml(pollKey, t4)}</div>
+            <div id="t4-interactive-area">${buildPollOnlyHtml(pollKey, t4)}</div>
           </section>
 
           <!-- T5：60 秒校園情境短劇 -->
@@ -2055,7 +2291,16 @@
                 <h2 class="font-serifEn text-3xl font-black text-ink sm:text-4xl">${escapeHtml(tc.term || '')}</h2>
                 <p class="mt-2 font-serifZh text-lg font-bold text-accentRed sm:text-xl">${escapeHtml(tc.metaphorTitle || '')}</p>
               </div>
-              ${tc.author ? `<div class="shrink-0">${renderAvatarChip(tc.author, true)}</div>` : ''}
+              ${tc.author ? `
+                <div class="flex shrink-0 items-center gap-3 rounded-2xl border border-stone-300 bg-newsprint px-4 py-3">
+                  ${renderAvatarCircle(tc.author, 'h-14 w-14', 'text-sm')}
+                  <div>
+                    <div class="text-[10px] font-bold tracking-wider text-accentRed uppercase">T6 Editor</div>
+                    <div class="text-xs font-bold text-ink">${escapeHtml(tc.author.group || '')}｜${escapeHtml(tc.author.names || '')}</div>
+                    <div class="text-[10px] text-stone-500">${escapeHtml(tc.author.role || '')}</div>
+                  </div>
+                </div>
+              ` : ''}
             </div>
 
             <div class="mt-4">
@@ -2163,12 +2408,8 @@
               ${escapeHtml(art.headlineZh || '')}
             </p>
 
-            <!-- 本期分工組別 -->
-            ${Array.isArray(art.authors) && art.authors.length ? `
-              <div class="mt-4 flex flex-wrap gap-2 border-t border-stone-200 pt-3">
-                ${art.authors.map(a => renderAvatarChip(a, true)).join('')}
-              </div>
-            ` : ''}
+            <!-- 本期編輯群照片牆（醒目 5 欄大頭照展示） -->
+            ${renderEditorialTeamSection(art.authors, `Section ${currentArticleKey}`)}
 
             <!-- 迷你純聲音朗讀條（放在閱讀主文正上方） -->
             <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -2299,6 +2540,7 @@
     function renderAll() {
       renderHeaderControls();
       renderNewspaperBody();
+      renderGlobalCommentsSection();
     }
 
     // ==================== 獨立資料檔動態載入器 ====================
@@ -2324,7 +2566,6 @@
         dataLoadState.error = '';
         dataLoadState.failedFiles = [];
 
-        // manifest.js 加上時間戳，確保教師新增週次後讀者重整立刻看到最新期數
         const manifestRes = await loadScriptTag(`data/manifest.js?t=${Date.now()}`);
         if (!manifestRes.ok || !Array.isArray(window.NHSH_ISSUE_FILES)) {
           dataLoadState.status = 'error';
@@ -2332,7 +2573,6 @@
           return;
         }
 
-        // 僅允許安全的相對路徑 .js 檔案
         const rawList = window.NHSH_ISSUE_FILES
           .map(p => String(p || '').trim())
           .filter(p => p && p.endsWith('.js') && !/^(https?:)?\/\//i.test(p));
@@ -2408,7 +2648,7 @@
           </p>
           ${failedHtml}
           <pre class="mt-4 overflow-x-auto rounded-xl border border-stone-300 bg-newsprintDark p-4 font-mono text-xs leading-relaxed text-ink">你的 GitHub 專案根目錄/
-├── index.html            ← 貼上這份完整修正後的程式碼
+├── index.html            ← 貼上這份完整更新後的程式碼
 ├── nhsh-logo.png         ← 內湖高中校徽原圖
 ├── data/
 │   ├── manifest.js       ← 週次清單（最新一週寫在最前面）
@@ -2430,9 +2670,7 @@
 
     // ==================== 全域事件監聽與啟動 ====================
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        flushDwellTime(true);
-      }
+      if (document.visibilityState === 'hidden') flushDwellTime(true);
     });
 
     window.addEventListener('pagehide', () => {
