@@ -75,9 +75,40 @@
       border-radius: 3px;
       font-weight: 600;
     }
+
+    /* 迷你音訊條滑桿樣式 */
+    input[type="range"].nhsh-audio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: #D6D3D1;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].nhsh-audio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: #991B1B;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].nhsh-audio-range::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: #991B1B;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-amber-200 selection:text-ink">
+<body class="font-sans antialiased selection:bg-amber-200 selection:text-ink overflow-x-hidden">
 
   <!-- ==================== 頂部 Toast 通知列 ==================== -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-medium text-newsprint shadow-xl transition-all">
@@ -96,11 +127,11 @@
         <span id="view-counter-badge" class="inline-flex items-center gap-1 rounded bg-newsprintDark px-2 py-0.5 font-mono text-[11px] font-bold text-ink" title="累積瀏覽人次">
           👁️ <span id="view-count-num">--</span> 人次
         </span>
-        <span>AI Literacy & Bilingual Edition</span>
+        <span class="hidden sm:inline">AI Literacy &amp; Bilingual Edition</span>
       </div>
     </div>
 
-    <!-- 主報頭標題（含內湖高中校徽原圖） -->
+    <!-- 主報頭標題（含內湖高中校徽原圖與向量備援） -->
     <div class="flex flex-col items-center justify-center gap-4 py-5 text-center sm:flex-row sm:gap-6 sm:py-7">
       <div class="shrink-0">
         <img
@@ -111,24 +142,24 @@
         />
         <svg viewBox="0 0 200 200" class="hidden h-20 w-20 sm:h-24 sm:w-24" role="img" aria-label="臺北市立內湖高級中學校徽">
           <defs>
-            <path id="nhsh-top-arc" d="M 28,100 A 72,72 0 1,1 172,100" />
-            <path id="nhsh-bottom-arc" d="M 24,104 A 76,76 0 0,0 176,104" />
+            <path id="nhsh-top-arc" d="M 22,100 A 78,78 0 1,1 178,100" />
+            <path id="nhsh-bottom-arc" d="M 19,104 A 81,81 0 0,0 181,104" />
           </defs>
-          <circle cx="100" cy="100" r="88" fill="#FFFFFF" stroke="#6B3A15" stroke-width="19" />
-          <text fill="#FFFFFF" font-size="16" font-weight="700" font-family="'Noto Sans TC', sans-serif" letter-spacing="2.5">
+          <circle cx="100" cy="100" r="88" fill="#FFFFFF" stroke="#6B3A15" stroke-width="20" />
+          <text fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="'Noto Sans TC', sans-serif" letter-spacing="1.6">
             <textPath href="#nhsh-top-arc" startOffset="50%" text-anchor="middle">臺北市立內湖高級中學</textPath>
           </text>
-          <text fill="#FFFFFF" font-size="11.2" font-weight="600" font-family="'Inter', sans-serif" letter-spacing="0.4">
+          <text fill="#FFFFFF" font-size="9.2" font-weight="600" font-family="'Inter', sans-serif" letter-spacing="0.2">
             <textPath href="#nhsh-bottom-arc" startOffset="50%" text-anchor="middle">Taipei Municipal Neihu High School</textPath>
           </text>
           <g fill="none" stroke="#6B3A15" stroke-linecap="butt" stroke-linejoin="miter">
-            <path d="M 100,20 L 100,136" stroke-width="12" />
-            <path d="M 100,132 L 82,163" stroke-width="11" />
-            <path d="M 100,132 L 118,163" stroke-width="11" />
-            <circle cx="100" cy="79" r="24" fill="#FFFFFF" stroke="#6B3A15" stroke-width="12" />
-            <path d="M 100,54 L 100,104" stroke-width="12" />
-            <path d="M 76,78 L 60,86 L 60,141 L 47,158" stroke-width="11" />
-            <path d="M 124,78 L 140,86 L 140,141 L 153,158" stroke-width="11" />
+            <path d="M 100,26 L 100,134" stroke-width="11" />
+            <path d="M 100,130 L 83,160" stroke-width="10" />
+            <path d="M 100,130 L 117,160" stroke-width="10" />
+            <circle cx="100" cy="80" r="23" fill="#FFFFFF" stroke="#6B3A15" stroke-width="11" />
+            <path d="M 100,56 L 100,104" stroke-width="11" />
+            <path d="M 77,79 L 62,87 L 62,139 L 49,155" stroke-width="10" />
+            <path d="M 123,79 L 138,87 L 138,139 L 151,155" stroke-width="10" />
           </g>
         </svg>
       </div>
@@ -150,6 +181,7 @@
     <div class="newspaper-double-border flex flex-wrap items-center justify-between gap-2 py-2.5">
       <div class="text-xs font-medium text-inkMuted" id="current-issue-meta"></div>
       <button
+        type="button"
         onclick="toggleMobileSidebar()"
         class="inline-flex items-center gap-1.5 rounded-lg border border-stone-400 bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-newsprint lg:hidden">
         <span>☰</span>
@@ -163,7 +195,7 @@
 
     <!-- 左側邊欄：各週期數目錄 ＋ 創刊理念 -->
     <aside id="left-sidebar" class="hidden w-full shrink-0 space-y-6 lg:sticky lg:top-6 lg:block lg:w-64">
-      <div class="rounded-2xl border border-stone-300 bg-white/80 p-4 shadow-xs">
+      <div class="rounded-2xl border border-stone-300 bg-white/80 p-4 shadow-sm">
         <div class="mb-3 flex items-center justify-between border-b border-stone-300 pb-2">
           <div>
             <span class="block text-[10px] font-bold tracking-widest text-accentRed uppercase">Weekly Archive</span>
@@ -174,7 +206,7 @@
         <nav id="issue-sidebar-list" class="space-y-2" aria-label="各週期數切換"></nav>
       </div>
 
-      <div class="rounded-2xl border-2 border-ink bg-newsprintDark/80 p-4 shadow-xs">
+      <div class="rounded-2xl border-2 border-ink bg-newsprintDark/80 p-4 shadow-sm">
         <span class="inline-block rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">
           Our Mission
         </span>
@@ -192,15 +224,15 @@
     <div class="min-w-0 flex-1">
       <div class="mb-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div class="grid w-full grid-cols-1 gap-1.5 rounded-xl border border-stone-300 bg-newsprintDark p-1 sm:grid-cols-3 xl:w-auto" role="tablist">
-          <button id="tab-article-a" onclick="switchArticle('A')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
+          <button type="button" id="tab-article-a" onclick="switchArticle('A')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
             <span class="block text-[10px] tracking-widest uppercase opacity-75">Section A • Cover Story</span>
             <span>頭版頭條（T1–T5）</span>
           </button>
-          <button id="tab-article-b" onclick="switchArticle('B')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
+          <button type="button" id="tab-article-b" onclick="switchArticle('B')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
             <span class="block text-[10px] tracking-widest uppercase opacity-75">Section B • Focus Story</span>
             <span>焦點二條（T1–T5）</span>
           </button>
-          <button id="tab-article-tech" onclick="switchArticle('TECH')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
+          <button type="button" id="tab-article-tech" onclick="switchArticle('TECH')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
             <span class="block text-[10px] tracking-widest uppercase opacity-75">Tech Corner • Standalone</span>
             <span>AI 技術白話文（T6）</span>
           </button>
@@ -242,14 +274,16 @@
   </footer>
 
   <!-- ==================== 學生 Canvas 單字小遊戲放大彈窗 ==================== -->
-  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-3 backdrop-blur-xs sm:p-6">
+  <div id="game-modal"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-6"
+       onclick="if (event.target === this) closeGameModal()">
     <div class="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-newsprint shadow-2xl">
       <div class="flex items-center justify-between border-b border-stone-300 bg-newsprintDark px-5 py-3">
         <div>
           <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Gemini Canvas Game</span>
           <h2 id="game-modal-title" class="mt-0.5 font-serifZh text-lg font-bold text-ink">學生自製單字小遊戲</h2>
         </div>
-        <button onclick="closeGameModal()" class="rounded-lg border border-stone-400 bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white">
+        <button type="button" onclick="closeGameModal()" class="rounded-lg border border-stone-400 bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white">
           關閉視窗 ✕
         </button>
       </div>
@@ -262,9 +296,9 @@
     </div>
   </div>
 
-  <!-- ==================== 教師密碼解鎖彈窗 ==================== -->
+  <!-- ==================== 教師密碼解鎖彈窗（後端 GAS SHA-256 驗證） ==================== -->
   <div id="teacher-unlock-modal"
-       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
        onclick="if (event.target === this) closeTeacherModal()">
     <div class="fade-in w-full max-w-sm rounded-2xl border-2 border-ink bg-newsprint p-6 shadow-2xl">
       <div class="mb-4 flex items-start justify-between gap-3 border-b border-stone-300 pb-3">
@@ -312,7 +346,7 @@
           </button>
           <button type="submit"
                   id="teacher-unlock-submit-btn"
-                  class="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-newsprint shadow-xs hover:bg-accentBlue disabled:cursor-not-allowed disabled:opacity-60">
+                  class="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-newsprint shadow-sm hover:bg-accentBlue disabled:cursor-not-allowed disabled:opacity-60">
             確認解鎖 🔓
           </button>
         </div>
@@ -321,16 +355,14 @@
   </div>
 
   <!-- =========================================================================
-       核心資料區（5 + 5 + 1 對稱版）：
-       每週只要在 ISSUES_DATA 陣列最前面新增一筆物件，左側邊欄即自動置頂。
+       核心應用程式腳本（獨立資料檔架構：自動載入 data/manifest.js 與 data/wXX.js）
        ========================================================================= -->
   <script>
-    // 已串接 Google Apps Script 網頁應用程式網址（統計＋投票＋留言板＋教師後端加密驗證）
+    // Google Apps Script 網頁應用程式網址（統計＋投票＋留言板＋教師後端加密驗證）
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxIPl7Xq-Aj4LuRuuMWntqyMMmQ-sndY8-3mWmAEw2qAOtv7Qjn2d62DKfSKuDmZOKd6g/exec";
 
     // ==================== 獨立資料檔註冊區 ====================
-    // 實際各週內容改由 data/manifest.js 與 data/w00.js、data/w01.js... 動態載入，
-    // 未來每週出刊不需再改動本主網頁檔案。
+    // 各週期數資料由 data/manifest.js 與 data/w00.js、data/w01.js... 動態註冊進本陣列
     const ISSUES_DATA = [];
     window.ISSUES_DATA = ISSUES_DATA;
 
@@ -347,21 +379,68 @@
       }
     };
 
-    // 內建 15 字三回合配對小遊戲產生器（模擬學生 Gemini Canvas 單檔 HTML 產出）
+    // ==================== 15 字三回合單字配對小遊戲產生器 ====================
+    /**
+     * 產生可嵌入 sandbox iframe 的單檔 HTML 遊戲（每回合 5 組配對，共 3 回合）
+     * @param {Array<{id:number, en:string, zh:string}>} words
+     */
     function buildFifteenWordMatchGame(words) {
-// ... existing code ... -->
-        'render();' +
+      const safeWords = Array.isArray(words) ? words : [];
+      const encodedWords = JSON.stringify(safeWords).replace(/</g, '\\u003c');
+
+      return (
+        '<!DOCTYPE html>' +
+        '<html lang="zh-Hant"><head><meta charset="UTF-8">' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+        '<style>' +
+        '*{box-sizing:border-box;margin:0;padding:0;font-family:"Inter","Noto Sans TC",sans-serif;}' +
+        'body{background:#F9F6F0;color:#1A1918;padding:16px;min-height:100vh;display:flex;flex-direction:column;}' +
+        '.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:2px solid #1A1918;margin-bottom:14px;}' +
+        '.badge{background:#1E3A5F;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;}' +
+        '.stats{font-size:12px;font-weight:700;color:#57534E;}' +
+        '.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;}' +
+        '.col{display:flex;flex-direction:column;gap:8px;}' +
+        '.col-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#991B1B;margin-bottom:2px;}' +
+        '.card{padding:11px 12px;border:2px solid #D6D3D1;border-radius:12px;background:#fff;cursor:pointer;font-size:14px;font-weight:600;text-align:center;transition:all .15s;min-height:46px;display:flex;align-items:center;justify-content:center;}' +
+        '.card:hover:not(.matched){border-color:#1A1918;background:#EFEAE0;}' +
+        '.card.selected{border-color:#1E3A5F;background:#DBEAFE;color:#1E3A5F;transform:translateY(-1px);}' +
+        '.card.wrong{border-color:#991B1B;background:#FEE2E2;color:#991B1B;}' +
+        '.card.matched{border-color:#15803D;background:#DCFCE7;color:#166534;opacity:0.6;cursor:default;}' +
+        '.footer{margin-top:14px;text-align:center;}' +
+        '.btn{background:#1A1918;color:#F9F6F0;border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;}' +
+        '.btn:hover{background:#1E3A5F;}' +
+        '.done{margin:auto;text-align:center;padding:24px;background:#fff;border:2px solid #1A1918;border-radius:16px;max-width:420px;width:100%;}' +
+        '.done h2{font-size:22px;margin-bottom:8px;color:#166534;}' +
+        '.done p{font-size:14px;color:#57534E;margin-bottom:16px;line-height:1.5;}' +
+        '.msg{font-size:12px;font-weight:700;min-height:18px;margin-top:8px;color:#991B1B;}' +
+        '@media(max-width:480px){.card{font-size:12px;padding:9px 6px;}}' +
+        '</style></head><body>' +
+        '<div id="app"></div>' +
+        '<script>' +
+        'const WORDS = ' + encodedWords + ';' +
+        'const ROUND_SIZE = 5;' +
+        'const totalRounds = Math.max(1, Math.ceil(WORDS.length / ROUND_SIZE));' +
+        'let round = 0, selectedEn = null, selectedZh = null, matchedIds = new Set(), mistakes = 0, seconds = 0, timerId = null, lockClick = false, feedbackMsg = "";' +
+        'let roundEn = [], roundZh = [];' +
+        'function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}' +
+        'function startTimer(){if(timerId)clearInterval(timerId);timerId=setInterval(()=>{seconds++;const el=document.getElementById("tm");if(el)el.textContent=seconds+"s";},1000);}' +
+        'function setupRound(){const slice=WORDS.slice(round*ROUND_SIZE,(round+1)*ROUND_SIZE);roundEn=shuffle(slice);roundZh=shuffle(slice);selectedEn=null;selectedZh=null;matchedIds=new Set();feedbackMsg="";}' +
+        'function restartAll(){round=0;mistakes=0;seconds=0;setupRound();startTimer();render();}' +
+        'function pick(side,id){if(lockClick||matchedIds.has(id))return;if(side==="en")selectedEn=(selectedEn===id?null:id);else selectedZh=(selectedZh===id?null:id);if(selectedEn!==null&&selectedZh!==null){if(selectedEn===selectedZh){matchedIds.add(selectedEn);selectedEn=null;selectedZh=null;feedbackMsg="";const curSize=Math.min(ROUND_SIZE,WORDS.length-round*ROUND_SIZE);if(matchedIds.size===curSize){lockClick=true;setTimeout(()=>{lockClick=false;round++;if(round<totalRounds){setupRound();}else{clearInterval(timerId);timerId=null;}render();},380);}}else{mistakes++;feedbackMsg="再試一次，配對不正確喔！";lockClick=true;const eBtn=document.querySelector("[data-en=\\""+selectedEn+"\\"]");const zBtn=document.querySelector("[data-zh=\\""+selectedZh+"\\"]");if(eBtn)eBtn.classList.add("wrong");if(zBtn)zBtn.classList.add("wrong");setTimeout(()=>{selectedEn=null;selectedZh=null;lockClick=false;render();},420);return;}}render();}' +
+        'function render(){const app=document.getElementById("app");if(!WORDS.length){app.innerHTML="<div class=\\"done\\"><p>尚未填入單字資料</p></div>";return;}if(round>=totalRounds){app.innerHTML="<div class=\\"done\\"><h2>🎉 全部 "+WORDS.length+" 字通關完成！</h2><p>總耗時：<strong>"+seconds+" 秒</strong>｜誤配次數：<strong>"+mistakes+" 次</strong><br>你已經掌握本篇核心詞彙了！</p><button class=\\"btn\\" onclick=\\"restartAll()\\">🔄 再挑戰一次</button></div>";return;}const curSize=Math.min(ROUND_SIZE,WORDS.length-round*ROUND_SIZE);app.innerHTML="<div class=\\"top\\"><span class=\\"badge\\">Round "+(round+1)+" / "+totalRounds+"</span><span class=\\"stats\\">已配對 "+matchedIds.size+"/"+curSize+" • 誤配 "+mistakes+" • ⏱ <span id=\\"tm\\">"+seconds+"s</span></span></div><div class=\\"grid\\"><div class=\\"col\\"><div class=\\"col-title\\">English</div>"+roundEn.map(w=>"<button type=\\"button\\" data-en=\\""+w.id+"\\" class=\\"card "+(matchedIds.has(w.id)?"matched":selectedEn===w.id?"selected":"")+"\\" onclick=\\"pick(\x27en\x27,"+w.id+")\\">"+w.en+"</button>").join("")+"</div><div class=\\"col\\"><div class=\\"col-title\\">中文釋義</div>"+roundZh.map(w=>"<button type=\\"button\\" data-zh=\\""+w.id+"\\" class=\\"card "+(matchedIds.has(w.id)?"matched":selectedZh===w.id?"selected":"")+"\\" onclick=\\"pick(\x27zh\x27,"+w.id+")\\">"+w.zh+"</button>").join("")+"</div></div><div class=\\"footer\\"><div class=\\"msg\\">"+feedbackMsg+"</div></div>";}' +
+        'setupRound();startTimer();render();' +
         '<\/script></body></html>'
       );
     }
-    // 開放給外部獨立資料檔（data/wXX.js）直接呼叫使用
     window.buildFifteenWordMatchGame = buildFifteenWordMatchGame;
 
     // ==================== 應用程式狀態 ====================
     let currentIssueIndex = 0;
-// ... existing code ... -->
-    const unlockedArticles = {};    // { [`${issue.id}-${articleKey}`]: true }
-    const showVocabHints = {};      // 是否高亮顯示六級單字與片語
+    let currentArticleKey = 'A';    // 'A' | 'B' | 'TECH'
+    const userQuizAnswers = {};     // { [pollKey]: { [qIdx]: value } }
+    const quizChecked = {};         // { [pollKey]: boolean }
+    const unlockedArticles = {};    // { [pollKey]: true }
+    const showVocabHints = {};      // { [pollKey]: boolean }
 
     // 獨立資料檔載入狀態（'loading' | 'ready' | 'error'）
     const dataLoadState = {
@@ -370,33 +449,1108 @@
       failedFiles: []
     };
 
-    // 純聲音朗讀播放器狀態
+    // 雲端互動狀態（Google Sheets 即時同步）
+    let totalViewsCount = null;
+    let cloudVotes = {};            // { [pollKey]: { [optionId]: count } }
+    let cloudComments = {};         // { [pollKey]: Array<{author, text, time}> }
+    let localAddedComments = {};    // 離線時的本機備援留言
+    let userVotedOptions = {};      // { [pollKey]: optionId }
+
+    // 追蹤與裝置識別狀態
+    let readerCountry = 'Unknown';
+    let viewStartTime = 0;
+    let hasSentLeaveForCurrentView = false;
+    const clientId = getOrCreateStorageId('nhsh_client_id');
+    const sessionId = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+
+    // 純聲音迷你朗讀播放器狀態
     let currentAudioRate = 1.0;
-// ... existing code ... -->
+    let audioEl = null;
+    let activeAudioId = null;       // 例如 'issue-1-A-t2' | 'issue-1-TECH'
+    let activeAudioUrl = '';
+    let isAudioPlaying = false;
+    let audioCurrentSec = 0;
+    let audioTotalSec = 0;
+    let audioProgressTimer = null;
+    let demoSpeechSimTimer = null;
+    let demoSpeechTargetSec = 60;
+
+    // ==================== 通用工具函式 ====================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHref(url) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return '#';
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) return escapeHtml(trimmed);
+      return '#';
+    }
+
+    function getOrCreateStorageId(key) {
+      try {
+        let existing = localStorage.getItem(key);
+        if (!existing) {
+          existing = 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem(key, existing);
+        }
+        return existing;
+      } catch (err) {
+        return 'mem_' + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    function loadLocalVotedMap() {
+      try {
+        const raw = localStorage.getItem('nhsh_voted_map');
+        if (raw) userVotedOptions = JSON.parse(raw) || {};
+      } catch (err) {
+        userVotedOptions = {};
+      }
+    }
+
+    function saveLocalVotedMap() {
+      try {
+        localStorage.setItem('nhsh_voted_map', JSON.stringify(userVotedOptions));
+      } catch (err) {
+        // 忽略無痕視窗或受限環境儲存失敗
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = '✓') {
+      const toast = document.getElementById('toast');
+      const iconEl = document.getElementById('toast-icon');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !iconEl || !msgEl) return;
+
+      iconEl.textContent = icon;
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text || '');
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function copyPromptByTarget(target) {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue) return;
+      let promptText = '';
+      if (target === 't6' && issue.techCorner && issue.techCorner.imagePrompt) {
+        promptText = issue.techCorner.imagePrompt;
+      } else if (target === 't2' && issue.articles && issue.articles[currentArticleKey] && issue.articles[currentArticleKey].t2) {
+        promptText = issue.articles[currentArticleKey].t2.illustrationPrompt || '';
+      }
+      if (!promptText) {
+        showToast('目前沒有可複製的生圖提示詞', '⚠️');
+        return;
+      }
+      if (copyTextToClipboard(promptText)) {
+        showToast('已複製 AI 生圖 Prompt！', '📋');
+      } else {
+        showToast('複製失敗，請手動選取文字複製', '⚠️');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('left-sidebar');
+      if (!sidebar) return;
+      sidebar.classList.toggle('hidden');
+    }
+
+    function getCurrentPollKey() {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue) return '';
+      return `${issue.id}-${currentArticleKey}`;
+    }
+
+    function extractYouTubeEmbedUrl(rawUrl) {
+      const str = String(rawUrl || '').trim();
+      if (!str || str.startsWith('DEMO_')) return null;
+      const patterns = [
+        /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const match = str.match(re);
+        if (match && match[1]) {
+          return `https://www.youtube.com/embed/${match[1]}?rel=0`;
+        }
+      }
+      return null;
+    }
+
+    function parseDurationToSeconds(durStr, fallbackSec = 90) {
+      const parts = String(durStr || '').split(':').map(Number);
+      if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+        return Math.max(10, parts[0] * 60 + parts[1]);
+      }
+      return fallbackSec;
+    }
+
+    function formatAudioTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function getTimeZoneSafe() {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown';
+      } catch (err) {
+        return 'Unknown';
+      }
+    }
+
+    function inferCountryFromTimeZone(tz) {
+      const t = String(tz || '');
+      if (t.includes('Taipei')) return 'TW';
+      if (t.includes('Tokyo')) return 'JP';
+      if (t.includes('Seoul')) return 'KR';
+      if (t.includes('Hong_Kong')) return 'HK';
+      if (t.includes('Singapore')) return 'SG';
+      if (t.startsWith('America/')) return 'US';
+      if (t.startsWith('Europe/London')) return 'GB';
+      return 'Unknown';
+    }
+
+    // ==================== 內建插圖與組別頭像備援 ====================
+    function renderEditorialSvg(theme) {
+      if (theme === 'wedding') {
+        return `
+          <svg viewBox="0 0 640 340" class="h-full w-full" role="img" aria-label="AI 代理人虛擬婚禮示意插圖">
+            <rect width="640" height="340" fill="#EFEAE0" />
+            <circle cx="320" cy="175" r="128" fill="#F9F6F0" stroke="#1E3A5F" stroke-width="3" stroke-dasharray="8 6" />
+            <path d="M195 255 A125 125 0 0 1 445 255" fill="none" stroke="#991B1B" stroke-width="10" stroke-linecap="round" />
+            <rect x="235" y="170" width="58" height="72" rx="14" fill="#1E3A5F" />
+            <circle cx="264" cy="150" r="18" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="4" />
+            <circle cx="258" cy="148" r="2.5" fill="#1A1918" /><circle cx="270" cy="148" r="2.5" fill="#1A1918" />
+            <rect x="347" y="170" width="58" height="72" rx="14" fill="#991B1B" />
+            <circle cx="376" cy="150" r="18" fill="#FFFFFF" stroke="#991B1B" stroke-width="4" />
+            <circle cx="370" cy="148" r="2.5" fill="#1A1918" /><circle cx="382" cy="148" r="2.5" fill="#1A1918" />
+            <path d="M320 132 C312 118, 294 124, 320 148 C346 124, 328 118, 320 132 Z" fill="#991B1B" />
+            <rect x="112" y="218" width="60" height="44" rx="6" fill="#FFFFFF" stroke="#1A1918" stroke-width="2.5" transform="rotate(-10 142 240)" />
+            <path d="M126 232 h32 M126 242 h24 M126 252 h18" stroke="#1E3A5F" stroke-width="2.5" transform="rotate(-10 142 240)" />
+            <rect x="468" y="212" width="64" height="48" rx="6" fill="#1A1918" opacity="0.9" transform="rotate(8 500 236)" />
+            <path d="M482 228 h36 M482 239 h28" stroke="#FEF3C7" stroke-width="3" transform="rotate(8 500 236)" />
+            <g fill="#D97706" opacity="0.85">
+              <circle cx="155" cy="110" r="6" /><circle cx="480" cy="96" r="8" /><circle cx="205" cy="82" r="4" /><circle cx="430" cy="128" r="5" />
+            </g>
+            <text x="320" y="302" text-anchor="middle" fill="#1A1918" font-family="'Playfair Display', serif" font-weight="700" font-size="16" letter-spacing="2">EDITORIAL AI ILLUSTRATION</text>
+          </svg>
+        `;
+      }
+      if (theme === 'music') {
+        return `
+          <svg viewBox="0 0 640 340" class="h-full w-full" role="img" aria-label="AI 與高中音樂創作示意插圖">
+            <rect width="640" height="340" fill="#EFEAE0" />
+            <circle cx="185" cy="175" r="95" fill="#1E3A5F" opacity="0.12" />
+            <circle cx="445" cy="165" r="105" fill="#991B1B" opacity="0.12" />
+            <path d="M85 180 Q135 100 185 180 T285 180 T385 180 T485 180 T565 160" fill="none" stroke="#1E3A5F" stroke-width="5" stroke-linecap="round" />
+            <path d="M85 198 Q135 250 185 198 T285 198 T385 198 T485 198 T565 190" fill="none" stroke="#991B1B" stroke-width="3.5" stroke-linecap="round" opacity="0.8" />
+            <circle cx="235" cy="165" r="44" fill="#F9F6F0" stroke="#1A1918" stroke-width="4" />
+            <circle cx="235" cy="165" r="14" fill="#1A1918" />
+            <rect x="365" y="128" width="110" height="76" rx="10" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
+            <rect x="382" y="146" width="12" height="40" rx="4" fill="#991B1B" />
+            <rect x="404" y="156" width="12" height="30" rx="4" fill="#1E3A5F" />
+            <rect x="426" y="140" width="12" height="46" rx="4" fill="#D97706" />
+            <rect x="448" y="152" width="12" height="34" rx="4" fill="#1E3A5F" />
+            <text x="320" y="302" text-anchor="middle" fill="#1A1918" font-family="'Playfair Display', serif" font-weight="700" font-size="16" letter-spacing="2">HUMAN MELODY × AI TOOL</text>
+          </svg>
+        `;
+      }
+      if (theme === 'chef') {
+        return `
+          <svg viewBox="0 0 640 340" class="h-full w-full" role="img" aria-label="AI 代理人主廚比喻插圖">
+            <rect width="640" height="340" fill="#EFEAE0" />
+            <circle cx="320" cy="170" r="118" fill="#F9F6F0" stroke="#1A1918" stroke-width="3" />
+            <path d="M270 118 C258 84, 305 70, 320 96 C335 70, 382 84, 370 118 Z" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
+            <rect x="276" y="116" width="88" height="16" rx="4" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
+            <rect x="270" y="138" width="100" height="72" rx="18" fill="#1E3A5F" />
+            <circle cx="300" cy="170" r="10" fill="#FEF3C7" /><circle cx="340" cy="170" r="10" fill="#FEF3C7" />
+            <path d="M300 192 Q320 202 340 192" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+            <rect x="130" y="146" width="88" height="106" rx="10" fill="#FFFFFF" stroke="#991B1B" stroke-width="3" />
+            <path d="M148 172 h52 M148 192 h42 M148 212 h48 M148 232 h34" stroke="#991B1B" stroke-width="3" stroke-linecap="round" />
+            <ellipse cx="470" cy="196" rx="52" ry="18" fill="#1A1918" />
+            <rect x="488" y="191" width="60" height="9" rx="4" fill="#1A1918" />
+            <circle cx="465" cy="164" r="11" fill="#D97706" /><circle cx="484" cy="150" r="8" fill="#991B1B" />
+            <text x="320" y="302" text-anchor="middle" fill="#1A1918" font-family="'Playfair Display', serif" font-weight="700" font-size="16" letter-spacing="2">PLAN • ACT • CHECK • FIX</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 640 340" class="h-full w-full" role="img" aria-label="AI 專欄插圖">
+          <rect width="640" height="340" fill="#EFEAE0" />
+          <rect x="90" y="60" width="460" height="220" rx="18" fill="#FFFFFF" stroke="#1A1918" stroke-width="3" stroke-dasharray="10 8" />
+          <text x="320" y="168" text-anchor="middle" fill="#1E3A5F" font-family="'Playfair Display', serif" font-weight="900" font-size="28">The NHSH Times</text>
+          <text x="320" y="205" text-anchor="middle" fill="#57534E" font-family="'Noto Sans TC', sans-serif" font-size="14">AI 原創文章插圖預留區</text>
+        </svg>
+      `;
+    }
+
+    function renderAvatarChip(author, compact = false) {
+      const group = escapeHtml(author.group || 'G?');
+      const role = escapeHtml(author.role || '');
+      const names = escapeHtml(author.names || '');
+      const colors = ['bg-accentBlue', 'bg-accentRed', 'bg-ink', 'bg-amber-700', 'bg-emerald-800', 'bg-slate-700'];
+      const numMatch = String(author.group || '').match(/\d+/);
+      const colorClass = colors[(numMatch ? Number(numMatch[0]) : 0) % colors.length];
+      const avatarUrl = String(author.avatarUrl || '').trim();
+
+      const circleContent = avatarUrl
+        ? `<img src="${safeHref(avatarUrl)}" alt="${group}" class="h-full w-full rounded-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden flex h-full w-full items-center justify-center rounded-full ${colorClass} text-[10px] font-bold text-white">${group}</span>`
+        : `<span class="flex h-full w-full items-center justify-center rounded-full ${colorClass} text-[10px] font-bold text-white">${group}</span>`;
+
+      if (compact) {
+        return `
+          <div class="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-2.5 py-1 text-xs">
+            <span class="h-6 w-6 shrink-0 overflow-hidden rounded-full">${circleContent}</span>
+            <span class="font-bold text-ink">${group}</span>
+            <span class="text-stone-500">${role}</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="flex items-center gap-2.5 rounded-xl border border-stone-300 bg-white px-3 py-2">
+          <span class="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-stone-200">${circleContent}</span>
+          <div class="min-w-0">
+            <div class="truncate text-xs font-bold text-ink">${group}｜${names}</div>
+            <div class="truncate text-[11px] text-stone-500">${role}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== GAS 數據統計、投票與留言串接 ====================
+    async function detectReaderCountry() {
+      const tz = getTimeZoneSafe();
+      readerCountry = inferCountryFromTimeZone(tz);
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch('https://api.country.is/', { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.country) readerCountry = String(data.country).toUpperCase();
+        }
+      } catch (err) {
+        // 偵測失敗時自動維持時區推估結果
+      }
+    }
+
+    function updateViewCountDisplay(num) {
+      const el = document.getElementById('view-count-num');
+      if (!el) return;
+      if (Number.isFinite(num) && num >= 0) {
+        totalViewsCount = Math.floor(num);
+        el.textContent = totalViewsCount.toLocaleString('en-US');
+      } else {
+        el.textContent = '--';
+      }
+    }
+
+    function bumpLocalDemoViews() {
+      try {
+        const current = Number(localStorage.getItem('nhsh_demo_views') || '128');
+        const next = current + 1;
+        localStorage.setItem('nhsh_demo_views', String(next));
+        updateViewCountDisplay(next);
+      } catch (err) {
+        updateViewCountDisplay(1);
+      }
+    }
+
     function sendAnalyticsEvent(eventType, durationSec = 0, useBeacon = false) {
       const issue = ISSUES_DATA[currentIssueIndex];
       if (!issue) return;
+
       const payload = {
         action: 'analytics',
-// ... existing code ... -->
+        issue: `${issue.issueNumber} (${issue.weekLabel})`,
+        article: currentArticleKey,
+        country: readerCountry,
+        timeZone: getTimeZoneSafe(),
+        eventType: eventType,
+        durationSec: Math.round(Math.max(0, Number(durationSec) || 0)),
+        sessionId: sessionId
+      };
+
+      if (!GAS_WEB_APP_URL) {
+        if (eventType === 'view') bumpLocalDemoViews();
+        return;
+      }
+
+      const bodyStr = JSON.stringify(payload);
+      if (useBeacon && navigator.sendBeacon) {
+        try {
+          const blob = new Blob([bodyStr], { type: 'text/plain;charset=UTF-8' });
+          navigator.sendBeacon(GAS_WEB_APP_URL, blob);
+          return;
+        } catch (err) {
+          // 退回下方 fetch keepalive
+        }
+      }
+
+      fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: bodyStr,
+        keepalive: Boolean(useBeacon)
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.status === 'ok' && typeof data.totalViews === 'number') {
+            updateViewCountDisplay(data.totalViews);
+          }
+        })
+        .catch(() => {
+          if (eventType === 'view' && totalViewsCount === null) {
+            bumpLocalDemoViews();
+          }
+        });
+    }
+
     function startTrackingCurrentView() {
       if (!ISSUES_DATA[currentIssueIndex]) return;
       viewStartTime = Date.now();
       hasSentLeaveForCurrentView = false;
       sendAnalyticsEvent('view', 0, false);
     }
-// ... existing code ... -->
-    function copyPromptByTarget(target) {
+
+    function flushDwellTime(useBeacon = false) {
+      if (!viewStartTime || hasSentLeaveForCurrentView || !ISSUES_DATA[currentIssueIndex]) return;
+      const elapsedSec = Math.round((Date.now() - viewStartTime) / 1000);
+      if (elapsedSec >= 2) {
+        hasSentLeaveForCurrentView = true;
+        sendAnalyticsEvent('leave', elapsedSec, useBeacon);
+      }
+    }
+
+    async function loadCloudInteractions() {
+      if (!GAS_WEB_APP_URL) {
+        bumpLocalDemoViews();
+        return;
+      }
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          if (typeof data.totalViews === 'number') updateViewCountDisplay(data.totalViews);
+          if (data.votes && typeof data.votes === 'object') cloudVotes = data.votes;
+          if (data.comments && typeof data.comments === 'object') cloudComments = data.comments;
+          // 僅在第二關已解鎖時更新互動區塊，避免干擾作答中狀態
+          const key = getCurrentPollKey();
+          if (unlockedArticles[key]) {
+            updatePollAndCommentsDOM();
+          }
+        }
+      } catch (err) {
+        // 離線或預覽受限時靜默降級
+      }
+    }
+
+    function getMergedPollCounts(pollKey, options) {
+      const counts = {};
+      const cloudMap = cloudVotes[pollKey] || {};
+      (options || []).forEach(opt => {
+        counts[opt.id] = (Number(opt.votes) || 0) + (Number(cloudMap[opt.id]) || 0);
+      });
+      return counts;
+    }
+
+    function getMergedComments(pollKey, initialComments) {
+      const list = [];
+      const fromCloud = Array.isArray(cloudComments[pollKey]) ? cloudComments[pollKey] : [];
+      const fromLocal = Array.isArray(localAddedComments[pollKey]) ? localAddedComments[pollKey] : [];
+      fromCloud.forEach(c => list.push(c));
+      fromLocal.forEach(c => list.push(c));
+      (initialComments || []).forEach(c => list.push(c));
+      return list;
+    }
+
+    async function submitVote(optionId) {
+      const pollKey = getCurrentPollKey();
+      if (!pollKey || userVotedOptions[pollKey]) {
+        showToast('你已經投過這一題囉！', 'ℹ️');
+        return;
+      }
+
+      userVotedOptions[pollKey] = optionId;
+      saveLocalVotedMap();
+
+      if (!cloudVotes[pollKey]) cloudVotes[pollKey] = {};
+      cloudVotes[pollKey][optionId] = (cloudVotes[pollKey][optionId] || 0) + 1;
+      updatePollAndCommentsDOM();
+      showToast('已送出投票，謝謝你的參與！', '🗳️');
+
+      if (!GAS_WEB_APP_URL) return;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({
+            action: 'vote',
+            pollKey: pollKey,
+            optionId: optionId,
+            country: readerCountry,
+            clientId: clientId
+          })
+        });
+        const data = await res.json();
+        if (data && data.votes) {
+          cloudVotes = data.votes;
+          if (data.status === 'duplicate') {
+            showToast('你的裝置先前已完成本題投票！', 'ℹ️');
+          }
+          updatePollAndCommentsDOM();
+        }
+      } catch (err) {
+        // 保留本機投票結果顯示
+      }
+    }
+
+    async function submitComment(event) {
+      event.preventDefault();
+      const pollKey = getCurrentPollKey();
+      const authorInput = document.getElementById('comment-author-input');
+      const textInput = document.getElementById('comment-text-input');
+      const btn = document.getElementById('comment-submit-btn');
+      if (!pollKey || !textInput) return;
+
+      const author = (authorInput ? authorInput.value.trim() : '') || 'Anonymous Reader';
+      const text = textInput.value.trim();
+      if (!text) {
+        showToast('請先輸入留言內容喔！', '⚠️');
+        textInput.focus();
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      textInput.value = '';
+      if (authorInput) authorInput.value = '';
+
+      if (!GAS_WEB_APP_URL) {
+        if (!localAddedComments[pollKey]) localAddedComments[pollKey] = [];
+        localAddedComments[pollKey].unshift({ author, text, time: '剛剛' });
+        updatePollAndCommentsDOM();
+        showToast('留言已張貼（本機示範模式）！', '💬');
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({
+            action: 'comment',
+            pollKey: pollKey,
+            author: author,
+            text: text,
+            country: readerCountry
+          })
+        });
+        const data = await res.json();
+        if (data && data.status === 'ok' && data.comments) {
+          cloudComments = data.comments;
+          updatePollAndCommentsDOM();
+          showToast('留言已成功同步至 Google 試算表！', '💬');
+        } else {
+          throw new Error((data && data.message) || '留言寫入失敗');
+        }
+      } catch (err) {
+        if (!localAddedComments[pollKey]) localAddedComments[pollKey] = [];
+        localAddedComments[pollKey].unshift({ author, text, time: '剛剛（待同步）' });
+        updatePollAndCommentsDOM();
+        showToast('暫時無法連線試算表，已先於本機顯示留言', '⚠️');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function updatePollAndCommentsDOM() {
+      const container = document.getElementById('t4-interactive-area');
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!container || !issue || !issue.articles || !issue.articles[currentArticleKey]) return;
+      const t4 = issue.articles[currentArticleKey].t4;
+      if (!t4) return;
+      container.innerHTML = buildPollAndCommentsHtml(getCurrentPollKey(), t4);
+    }
+
+    // ==================== 迷你純聲音朗讀播放器（MP3 / M4A ＋ DEMO 語音示範） ====================
+    function stopAllAudio() {
+      if (audioProgressTimer) {
+        clearInterval(audioProgressTimer);
+        audioProgressTimer = null;
+      }
+      if (demoSpeechSimTimer) {
+        clearInterval(demoSpeechSimTimer);
+        demoSpeechSimTimer = null;
+      }
+      if (audioEl) {
+        try {
+          audioEl.pause();
+          audioEl.currentTime = 0;
+        } catch (err) {
+          // 忽略
+        }
+        audioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (err) {
+          // 忽略
+        }
+      }
+      isAudioPlaying = false;
+      audioCurrentSec = 0;
+      activeAudioId = null;
+      activeAudioUrl = '';
+      updateAudioBarDOM();
+    }
+
+    function getDemoReadingScript(playerId) {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue) return 'Welcome to The NHSH Times.';
+      if (playerId.endsWith('-TECH') && issue.techCorner) {
+        const tc = issue.techCorner;
+        return [tc.term, ...(tc.bullets || []).map(b => b.en)].join('. ');
+      }
+      const art = issue.articles && issue.articles[currentArticleKey];
+      if (art && art.featuredArticle && Array.isArray(art.featuredArticle.paragraphs)) {
+        return art.featuredArticle.paragraphs.join(' ');
+      }
+      return 'Welcome to The NHSH Times bilingual audio edition.';
+    }
+
+    function toggleAudioPlay(playerId) {
       const issue = ISSUES_DATA[currentIssueIndex];
       if (!issue) return;
-      if (target === 't6' && issue.techCorner && issue.techCorner.imagePrompt) {
-// ... existing code ... -->
+
+      let url = '';
+      let durLabel = '01:30';
+      if (currentArticleKey === 'TECH' && issue.techCorner) {
+        url = String(issue.techCorner.audioUrl || '').trim();
+        durLabel = issue.techCorner.audioDuration || '00:55';
+      } else if (issue.articles && issue.articles[currentArticleKey] && issue.articles[currentArticleKey].t2) {
+        url = String(issue.articles[currentArticleKey].t2.audioUrl || '').trim();
+        durLabel = issue.articles[currentArticleKey].t2.audioDuration || '01:30';
+      }
+
+      // 若正在播放同一條，切換暫停
+      if (activeAudioId === playerId && isAudioPlaying) {
+        if (url.startsWith('DEMO_')) {
+          stopAllAudio();
+          return;
+        }
+        if (audioEl) {
+          audioEl.pause();
+          isAudioPlaying = false;
+          updateAudioBarDOM();
+        }
+        return;
+      }
+
+      // 若原本是同一條真實音檔但處於暫停狀態，從原地繼續播
+      if (activeAudioId === playerId && audioEl && !url.startsWith('DEMO_')) {
+        audioEl.playbackRate = currentAudioRate;
+        audioEl.play().then(() => {
+          isAudioPlaying = true;
+          updateAudioBarDOM();
+        }).catch(() => {
+          showToast('無法播放音檔，請確認瀏覽器音訊權限或檔案路徑', '⚠️');
+        });
+        return;
+      }
+
+      stopAllAudio();
+      activeAudioId = playerId;
+      activeAudioUrl = url;
+      demoSpeechTargetSec = parseDurationToSeconds(durLabel, 60);
+
+      // 示範模式：使用瀏覽器英文語音合成，讓老師先體驗語速調整
+      if (!url || url.startsWith('DEMO_')) {
+        isAudioPlaying = true;
+        audioCurrentSec = 0;
+        audioTotalSec = demoSpeechTargetSec;
+        if ('speechSynthesis' in window) {
+          try {
+            const utter = new SpeechSynthesisUtterance(getDemoReadingScript(playerId));
+            utter.lang = 'en-US';
+            utter.rate = currentAudioRate;
+            utter.onend = () => {
+              if (activeAudioId === playerId) stopAllAudio();
+            };
+            utter.onerror = () => {
+              if (activeAudioId === playerId) stopAllAudio();
+            };
+            window.speechSynthesis.speak(utter);
+          } catch (err) {
+            showToast('此瀏覽器不支援語音示範，正式上線放上 MP3 即可播放', 'ℹ️');
+          }
+        }
+        demoSpeechSimTimer = setInterval(() => {
+          if (!isAudioPlaying || activeAudioId !== playerId) return;
+          audioCurrentSec = Math.min(audioTotalSec, audioCurrentSec + currentAudioRate * 0.5);
+          updateAudioBarDOM();
+          if (audioCurrentSec >= audioTotalSec) stopAllAudio();
+        }, 500);
+        updateAudioBarDOM();
+        showToast(`示範語音播放中（${currentAudioRate}x）`, '🎧');
+        return;
+      }
+
+      // 正式模式：播放 GitHub 同專案資料夾的 MP3 / M4A
+      audioEl = new Audio(url);
+      audioEl.preload = 'metadata';
+      audioEl.playbackRate = currentAudioRate;
+      audioEl.onloadedmetadata = () => {
+        if (audioEl && Number.isFinite(audioEl.duration)) {
+          audioTotalSec = audioEl.duration;
+          updateAudioBarDOM();
+        }
+      };
+      audioEl.onended = () => {
+        isAudioPlaying = false;
+        audioCurrentSec = 0;
+        if (audioEl) audioEl.currentTime = 0;
+        updateAudioBarDOM();
+      };
+      audioEl.onerror = () => {
+        stopAllAudio();
+        showToast(`找不到音檔：${url}（請確認已上傳至 GitHub）`, '⚠️');
+      };
+
+      audioTotalSec = demoSpeechTargetSec;
+      audioEl.play().then(() => {
+        isAudioPlaying = true;
+        audioProgressTimer = setInterval(() => {
+          if (!audioEl || !isAudioPlaying) return;
+          audioCurrentSec = audioEl.currentTime || 0;
+          if (Number.isFinite(audioEl.duration)) audioTotalSec = audioEl.duration;
+          updateAudioBarDOM();
+        }, 250);
+        updateAudioBarDOM();
+      }).catch(() => {
+        stopAllAudio();
+        showToast(`無法載入音檔：${url}`, '⚠️');
+      });
+    }
+
+    function setAudioRate(rate) {
+      currentAudioRate = Number(rate) || 1.0;
+      if (audioEl) {
+        audioEl.playbackRate = currentAudioRate;
+      }
+      if (activeAudioUrl && activeAudioUrl.startsWith('DEMO_') && isAudioPlaying && activeAudioId) {
+        const currentId = activeAudioId;
+        stopAllAudio();
+        toggleAudioPlay(currentId);
+        return;
+      }
+      updateAudioBarDOM();
+      showToast(`已切換朗讀語速為 ${currentAudioRate}x`, '⏩');
+    }
+
+    function seekAudioBy(deltaSec) {
+      if (audioEl) {
+        const next = Math.max(0, Math.min(audioEl.duration || audioTotalSec || 0, (audioEl.currentTime || 0) + deltaSec));
+        audioEl.currentTime = next;
+        audioCurrentSec = next;
+        updateAudioBarDOM();
+      } else if (activeAudioUrl && activeAudioUrl.startsWith('DEMO_') && isAudioPlaying) {
+        showToast('示範語音不支援快轉；上傳真人 MP3 後即可 ±5s 跳轉', 'ℹ️');
+      } else {
+        showToast('請先按下播放鍵啟動朗讀', 'ℹ️');
+      }
+    }
+
+    function scrubAudioTo(percentValue) {
+      const pct = Math.max(0, Math.min(100, Number(percentValue) || 0));
+      if (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+        const next = (pct / 100) * audioEl.duration;
+        audioEl.currentTime = next;
+        audioCurrentSec = next;
+        updateAudioBarDOM();
+      }
+    }
+
+    function updateAudioBarDOM() {
+      const bar = document.getElementById('mini-audio-bar');
+      if (!bar) return;
+      const playBtn = document.getElementById('mini-audio-play-btn');
+      const timeEl = document.getElementById('mini-audio-time');
+      const rangeEl = document.getElementById('mini-audio-range');
+      const total = audioTotalSec || parseDurationToSeconds(bar.dataset.duration || '01:30', 90);
+      const isThisActive = activeAudioId === bar.dataset.playerId;
+
+      if (playBtn) playBtn.innerHTML = (isThisActive && isAudioPlaying) ? '❚❚' : '▶';
+      if (timeEl) {
+        timeEl.textContent = `${formatAudioTime(isThisActive ? audioCurrentSec : 0)} / ${formatAudioTime(total)}`;
+      }
+      if (rangeEl && isThisActive && total > 0) {
+        rangeEl.value = String(Math.round((audioCurrentSec / total) * 100));
+      } else if (rangeEl && !isThisActive) {
+        rangeEl.value = '0';
+      }
+
+      bar.querySelectorAll('[data-rate-btn]').forEach(btn => {
+        const r = Number(btn.dataset.rateBtn);
+        if (Math.abs(r - currentAudioRate) < 0.01) {
+          btn.className = 'rounded bg-ink px-1.5 py-0.5 text-[10px] font-bold text-newsprint';
+        } else {
+          btn.className = 'rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-stone-600 border border-stone-300 hover:border-ink';
+        }
+      });
+    }
+
+    function renderMiniAudioBar(playerId, audioUrl, durationLabel, labelText) {
+      const isDemo = !audioUrl || String(audioUrl).startsWith('DEMO_');
+      const rates = [0.75, 1, 1.25, 1.5];
+      const safeId = escapeHtml(playerId);
+      const safeDur = escapeHtml(durationLabel || '01:30');
+      const isThisPlaying = activeAudioId === playerId && isAudioPlaying;
+      return `
+        <div id="mini-audio-bar" data-player-id="${safeId}" data-duration="${safeDur}"
+             class="flex flex-wrap items-center gap-2 rounded-xl border border-stone-300 bg-newsprintDark px-3 py-2 shadow-xs">
+          <button type="button" id="mini-audio-play-btn"
+                  onclick="toggleAudioPlay('${safeId}')"
+                  aria-label="播放或暫停朗讀"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accentRed text-xs font-bold text-white shadow-sm transition hover:bg-ink">
+            ${isThisPlaying ? '❚❚' : '▶'}
+          </button>
+
+          <div class="min-w-[140px] flex-1">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-stone-600">
+              <span class="truncate">${escapeHtml(labelText)}${isDemo ? '（示範）' : ''}</span>
+              <span id="mini-audio-time" class="font-mono shrink-0">00:00 / ${safeDur}</span>
+            </div>
+            <input id="mini-audio-range" type="range" min="0" max="100" value="0"
+                   oninput="scrubAudioTo(this.value)"
+                   aria-label="音檔播放進度"
+                   class="nhsh-audio-range mt-1 w-full" />
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="seekAudioBy(-5)"
+                    class="rounded border border-stone-300 bg-white px-1.5 py-0.5 text-[10px] font-bold text-stone-600 hover:border-ink" title="倒退 5 秒">-5s</button>
+            <button type="button" onclick="seekAudioBy(5)"
+                    class="rounded border border-stone-300 bg-white px-1.5 py-0.5 text-[10px] font-bold text-stone-600 hover:border-ink" title="快轉 5 秒">+5s</button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            ${rates.map(r => `
+              <button type="button" data-rate-btn="${r}" onclick="setAudioRate(${r})"
+                      class="${Math.abs(r - currentAudioRate) < 0.01 ? 'rounded bg-ink px-1.5 py-0.5 text-[10px] font-bold text-newsprint' : 'rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-stone-600 border border-stone-300 hover:border-ink'}">
+                ${r}x
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 學測型 5 題閱讀測驗引擎 ====================
+    function ensureQuizBucket(pollKey) {
+      if (!userQuizAnswers[pollKey]) userQuizAnswers[pollKey] = {};
+      return userQuizAnswers[pollKey];
+    }
+
+    function selectSingleAnswer(qIdx, optIdx) {
+      const pollKey = getCurrentPollKey();
+      const bucket = ensureQuizBucket(pollKey);
+      bucket[qIdx] = optIdx;
+      quizChecked[pollKey] = false;
+      renderNewspaperBody();
+    }
+
+    function toggleMultiAnswer(qIdx, optIdx) {
+      const pollKey = getCurrentPollKey();
+      const bucket = ensureQuizBucket(pollKey);
+      const current = Array.isArray(bucket[qIdx]) ? bucket[qIdx].slice() : [];
+      const pos = current.indexOf(optIdx);
+      if (pos >= 0) current.splice(pos, 1);
+      else current.push(optIdx);
+      current.sort((a, b) => a - b);
+      bucket[qIdx] = current;
+      quizChecked[pollKey] = false;
+      renderNewspaperBody();
+    }
+
+    function updateFillAnswer(qIdx, blankIdx, value) {
+      const pollKey = getCurrentPollKey();
+      const bucket = ensureQuizBucket(pollKey);
+      if (!Array.isArray(bucket[qIdx])) bucket[qIdx] = [];
+      bucket[qIdx][blankIdx] = value;
+      quizChecked[pollKey] = false;
+    }
+
+    function updateShortAnswer(qIdx, value) {
+      const pollKey = getCurrentPollKey();
+      const bucket = ensureQuizBucket(pollKey);
+      bucket[qIdx] = value;
+      quizChecked[pollKey] = false;
+    }
+
+    function isShortAnswerCorrect(q, rawValue) {
+      const val = String(rawValue || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!val) return false;
+      if (q.matchFn === 'back_burner') {
+        return val.includes('back burner');
+      }
+      if (q.matchFn === 'blur_line') {
+        return /\bblur(?:s|red|ring)?\s+the\s+lines?\b/.test(val);
+      }
+      if (Array.isArray(q.accepted) && q.accepted.length > 0) {
+        return q.accepted.some(ans => val === String(ans).trim().toLowerCase());
+      }
+      const target = String(q.displayAnswer || '').trim().toLowerCase();
+      return Boolean(target && (val === target || (target.length >= 4 && val.includes(target))));
+    }
+
+    function isQuestionCorrect(q, userVal) {
+      if (q.type === 'single') {
+        return userVal === q.answer;
+      }
+      if (q.type === 'multi') {
+        const expected = Array.isArray(q.answer) ? q.answer.slice().sort((a, b) => a - b) : [];
+        const actual = Array.isArray(userVal) ? userVal.slice().sort((a, b) => a - b) : [];
+        return expected.length === actual.length && expected.every((v, i) => v === actual[i]);
+      }
+      if (q.type === 'fill') {
+        const blanks = Array.isArray(q.blanks) ? q.blanks : [];
+        const arr = Array.isArray(userVal) ? userVal : [];
+        if (blanks.length === 0) return false;
+        return blanks.every((b, i) => {
+          const typed = String(arr[i] || '').trim().toLowerCase();
+          return (b.accepted || []).some(acc => String(acc).trim().toLowerCase() === typed);
+        });
+      }
+      if (q.type === 'short') {
+        return isShortAnswerCorrect(q, userVal);
+      }
+      return false;
+    }
+
+    function submitReadingQuiz() {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue || !issue.articles || !issue.articles[currentArticleKey]) return;
+      const quiz = issue.articles[currentArticleKey].readingQuiz || [];
+      const pollKey = getCurrentPollKey();
+      const bucket = ensureQuizBucket(pollKey);
+
+      let correctCount = 0;
+      quiz.forEach((q, idx) => {
+        if (isQuestionCorrect(q, bucket[idx])) correctCount++;
+      });
+
+      quizChecked[pollKey] = true;
+      if (correctCount === quiz.length && quiz.length > 0) {
+        unlockedArticles[pollKey] = true;
+        renderNewspaperBody();
+        showToast(`恭喜全對（${correctCount}/${quiz.length}）！第二關已解鎖！`, '🎉');
+        setTimeout(() => {
+          const target = document.getElementById('stage-2-section');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      } else {
+        renderNewspaperBody();
+        showToast(`目前答對 ${correctCount} / ${quiz.length} 題，看看紅字解析再試一次！`, '📝');
+      }
+    }
+
+    function resetReadingQuiz() {
+      const pollKey = getCurrentPollKey();
+      userQuizAnswers[pollKey] = {};
+      quizChecked[pollKey] = false;
+      renderNewspaperBody();
+      showToast('已重設本區作答內容', '🔄');
+    }
+
+    function toggleVocabHighlights() {
+      const pollKey = getCurrentPollKey();
+      showVocabHints[pollKey] = !showVocabHints[pollKey];
+      renderNewspaperBody();
+    }
+
+    // ==================== 教師密碼彈窗（GAS SHA-256 後端加密驗證） ====================
+    function clearTeacherPasswordError() {
+      const errEl = document.getElementById('teacher-password-error');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function setTeacherPasswordError(msg) {
+      const errEl = document.getElementById('teacher-password-error');
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function openTeacherModal() {
+      const modal = document.getElementById('teacher-unlock-modal');
+      const input = document.getElementById('teacher-password-input');
+      const toggleBtn = document.getElementById('teacher-pw-toggle-btn');
+      if (!modal || !input) return;
+
+      clearTeacherPasswordError();
+      input.value = '';
+      input.type = 'password';
+      if (toggleBtn) toggleBtn.textContent = '顯示';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById('teacher-unlock-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      clearTeacherPasswordError();
+    }
+
+    function toggleTeacherPasswordVisibility() {
+      const input = document.getElementById('teacher-password-input');
+      const btn = document.getElementById('teacher-pw-toggle-btn');
+      if (!input || !btn) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '隱藏';
+      } else {
+        input.type = 'password';
+        btn.textContent = '顯示';
+      }
+    }
+
+    async function submitTeacherUnlock(event) {
+      event.preventDefault();
+      const input = document.getElementById('teacher-password-input');
+      const submitBtn = document.getElementById('teacher-unlock-submit-btn');
+      if (!input || !submitBtn) return;
+
+      const password = input.value.trim();
+      if (!password) {
+        setTeacherPasswordError('請先輸入教師密碼！');
+        input.focus();
+        return;
+      }
+
+      if (!GAS_WEB_APP_URL) {
+        setTeacherPasswordError('尚未設定 GAS_WEB_APP_URL，無法進行後端加密驗證。');
+        return;
+      }
+
+      clearTeacherPasswordError();
+      submitBtn.disabled = true;
+      submitBtn.textContent = '驗證中...';
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({
+            action: 'verify_teacher',
+            password: password,
+            clientId: clientId
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok === true) {
+          const pollKey = getCurrentPollKey();
+          unlockedArticles[pollKey] = true;
+          closeTeacherModal();
+          renderNewspaperBody();
+          showToast('教師密碼驗證成功，已解鎖第二關！', '🔓');
+          setTimeout(() => {
+            const target = document.getElementById('stage-2-section');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 120);
+        } else {
+          setTeacherPasswordError((data && data.message) || '密碼錯誤，請重新輸入！');
+          input.select();
+          input.focus();
+        }
+      } catch (err) {
+        setTeacherPasswordError('無法連線至 GAS 驗證伺服器，請確認網路或重新部署狀態。');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '確認解鎖 🔓';
+      }
+    }
+
+    // ==================== 學生 Canvas 單字小遊戲掛載與放大彈窗 ====================
+    function mountGameIframes() {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue || !issue.articles || !issue.articles[currentArticleKey]) return;
+      const t3 = issue.articles[currentArticleKey].t3;
+      const inlineFrame = document.getElementById('inline-game-iframe');
+      if (inlineFrame && t3 && t3.customGameHtml) {
+        inlineFrame.srcdoc = t3.customGameHtml;
+      }
+    }
+
     function openGameModal() {
       const issue = ISSUES_DATA[currentIssueIndex];
       if (!issue || !issue.articles) return;
       const art = issue.articles[currentArticleKey];
       if (!art || !art.t3 || !art.t3.customGameHtml) return;
-// ... existing code ... -->
+
+      const modal = document.getElementById('game-modal');
+      const titleEl = document.getElementById('game-modal-title');
+      const frame = document.getElementById('game-modal-iframe');
+      if (!modal || !frame) return;
+
+      if (titleEl) titleEl.textContent = art.t3.customGameTitle || '學生自製單字小遊戲';
+      frame.srcdoc = art.t3.customGameHtml;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGameModal() {
+      const modal = document.getElementById('game-modal');
+      const frame = document.getElementById('game-modal-iframe');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (frame) frame.srcdoc = '';
+    }
+
+    // ==================== 導覽與切換 ====================
     function switchIssue(idx) {
       if (!ISSUES_DATA[idx] || idx === currentIssueIndex) return;
       stopAllAudio();
@@ -405,7 +1559,10 @@
       currentArticleKey = 'A';
       renderAll();
       startTrackingCurrentView();
-      if (window.innerWidth < 1024) document.getElementById('left-sidebar').classList.add('hidden');
+      if (window.innerWidth < 1024) {
+        const sb = document.getElementById('left-sidebar');
+        if (sb) sb.classList.add('hidden');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -428,51 +1585,723 @@
       startTrackingCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-// ... existing code ... -->
-    // ==================== 渲染 Header 控制項 ====================
+
+    // ==================== 渲染 Header 與側欄 ====================
     function renderHeaderControls() {
       const issue = ISSUES_DATA[currentIssueIndex];
       const sidebarList = document.getElementById('issue-sidebar-list');
+      const metaEl = document.getElementById('current-issue-meta');
+      const dutyEl = document.getElementById('duty-badge');
 
-      // 尚在載入或尚未偵測到獨立資料檔時的防呆顯示
+      const tabIds = { A: 'tab-article-a', B: 'tab-article-b', TECH: 'tab-article-tech' };
+      Object.entries(tabIds).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (key === currentArticleKey) {
+          el.className = 'rounded-lg bg-ink px-4 py-2.5 text-left text-sm font-bold text-newsprint shadow-sm transition-all';
+        } else {
+          el.className = 'rounded-lg px-4 py-2.5 text-left text-sm font-bold text-stone-700 transition-all hover:bg-white/80 hover:text-ink';
+        }
+      });
+
       if (!issue) {
         const isLoading = dataLoadState.status === 'loading';
-        sidebarList.innerHTML = `<div class="rounded-xl border border-dashed border-stone-300 bg-newsprint/70 p-3 text-center text-xs text-stone-500">${isLoading ? '正在讀取週次清單...' : '尚未偵測到資料檔'}</div>`;
-        document.getElementById('current-issue-meta').textContent = isLoading
-          ? '正在載入 data/manifest.js ...'
-          : '待連結獨立資料夾（data/manifest.js）';
-        document.getElementById('duty-badge').textContent = isLoading
-          ? '載入週次資料中...'
-          : '請確認 data/ 資料夾結構';
+        if (sidebarList) {
+          sidebarList.innerHTML = `<div class="rounded-xl border border-dashed border-stone-300 bg-newsprint/70 p-3 text-center text-xs text-stone-500">${isLoading ? '正在讀取週次清單...' : '尚未偵測到資料檔'}</div>`;
+        }
+        if (metaEl) {
+          metaEl.textContent = isLoading ? '正在載入 data/manifest.js ...' : '待連結獨立資料夾（data/manifest.js）';
+        }
+        if (dutyEl) {
+          dutyEl.textContent = isLoading ? '載入週次資料中...' : '請確認 data/ 資料夾結構';
+        }
         return;
       }
 
-      sidebarList.innerHTML = ISSUES_DATA.map((item, idx) => {
-// ... existing code ... -->
-    // ==================== 渲染 Section A / B 主體（5 + 5 完全對稱） ====================
+      if (sidebarList) {
+        sidebarList.innerHTML = ISSUES_DATA.map((item, idx) => {
+          const isActive = idx === currentIssueIndex;
+          return `
+            <button type="button" onclick="switchIssue(${idx})"
+                    class="w-full rounded-xl border px-3 py-2.5 text-left transition-all ${isActive ? 'border-ink bg-ink text-newsprint shadow-sm' : 'border-stone-200 bg-newsprint/60 text-ink hover:border-ink hover:bg-white'}">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span>${escapeHtml(item.issueNumber)} • ${escapeHtml(item.weekLabel)}</span>
+                ${idx === 0 ? `<span class="rounded px-1.5 py-0.5 text-[9px] uppercase ${isActive ? 'bg-accentRed text-white' : 'bg-amber-100 text-amber-800'}">NEW</span>` : ''}
+              </div>
+              <div class="mt-0.5 line-clamp-1 text-xs font-medium ${isActive ? 'text-stone-200' : 'text-stone-600'}">${escapeHtml(item.theme || '')}</div>
+              <div class="mt-0.5 text-[10px] ${isActive ? 'text-stone-400' : 'text-stone-400'}">${escapeHtml(item.date || '')}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (metaEl) {
+        metaEl.textContent = `${issue.issueNumber}（${issue.weekLabel}）｜出刊日期：${issue.date}｜主題：${issue.theme}`;
+      }
+
+      if (dutyEl) {
+        if (currentArticleKey === 'TECH') {
+          const grp = (issue.techCorner && issue.techCorner.group) || 'T6';
+          dutyEl.textContent = `科普專欄值日：${grp}（免解鎖開放閱讀）`;
+        } else {
+          const art = issue.articles && issue.articles[currentArticleKey];
+          dutyEl.textContent = (art && art.dutyGroups) || `Section ${currentArticleKey}`;
+        }
+      }
+    }
+
+    // ==================== 渲染子區塊元件 ====================
+    function highlightParagraphText(paragraph, highlightWords, active) {
+      let html = escapeHtml(paragraph);
+      if (!active || !Array.isArray(highlightWords) || highlightWords.length === 0) return html;
+      const sorted = highlightWords.slice().sort((a, b) => String(b).length - String(a).length);
+      sorted.forEach(rawWord => {
+        const w = escapeHtml(rawWord);
+        if (!w) return;
+        const escapedRe = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(${escapedRe})`, 'gi');
+        html = html.replace(re, '<mark class="vocab-highlight">$1</mark>');
+      });
+      return html;
+    }
+
+    function renderVideoEmbedCard(rawUrl, isVertical, label, caption) {
+      const embedUrl = extractYouTubeEmbedUrl(rawUrl);
+      if (embedUrl) {
+        return `
+          <div class="overflow-hidden rounded-xl border-2 border-ink bg-black ${isVertical ? 'mx-auto aspect-[9/16] max-w-[260px]' : 'aspect-video w-full'}">
+            <iframe src="${safeHref(embedUrl)}" title="${escapeHtml(label)}"
+                    class="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen loading="lazy"></iframe>
+          </div>
+        `;
+      }
+      return `
+        <div class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-400 bg-newsprintDark/70 p-6 text-center ${isVertical ? 'mx-auto aspect-[9/16] max-w-[260px]' : 'aspect-video w-full'}">
+          <span class="flex h-12 w-12 items-center justify-center rounded-full bg-accentRed text-lg text-white shadow-sm">▶</span>
+          <p class="mt-3 text-xs font-bold text-ink">${escapeHtml(label)}（影片示範位）</p>
+          <p class="mt-1 text-[11px] leading-relaxed text-stone-600">${escapeHtml(caption || '正式上線後填入 YouTube 網址即可直接嵌入播放！')}</p>
+        </div>
+      `;
+    }
+
+    function buildPollAndCommentsHtml(pollKey, t4) {
+      const options = Array.isArray(t4.pollOptions) ? t4.pollOptions : [];
+      const counts = getMergedPollCounts(pollKey, options);
+      const totalVotes = Object.values(counts).reduce((sum, n) => sum + n, 0);
+      const myChoice = userVotedOptions[pollKey] || '';
+      const comments = getMergedComments(pollKey, t4.initialComments);
+
+      const optionsHtml = options.map(opt => {
+        const count = counts[opt.id] || 0;
+        const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+        const isPicked = myChoice === opt.id;
+        return `
+          <button type="button" onclick="submitVote('${escapeHtml(opt.id)}')"
+                  class="relative w-full overflow-hidden rounded-xl border-2 ${isPicked ? 'border-accentRed bg-red-50/40' : 'border-stone-300 bg-white hover:border-ink'} px-4 py-3 text-left transition">
+            ${myChoice ? `<div class="absolute inset-y-0 left-0 ${isPicked ? 'bg-accentRed/15' : 'bg-stone-200/70'} transition-all duration-500" style="width:${pct}%"></div>` : ''}
+            <div class="relative flex items-center justify-between gap-2 text-xs sm:text-sm">
+              <span class="font-semibold text-ink">${isPicked ? '✓ ' : ''}${escapeHtml(opt.label)}</span>
+              ${myChoice ? `<span class="font-mono text-xs font-bold shrink-0 text-stone-700">${pct}% (${count})</span>` : `<span class="text-[11px] font-bold shrink-0 text-accentBlue">投票 →</span>`}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const commentsHtml = comments.length > 0
+        ? comments.map(c => `
+            <div class="rounded-xl border border-stone-200 bg-newsprint/80 p-3">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold text-ink">${escapeHtml(c.author || 'Anonymous Reader')}</span>
+                <span class="font-mono text-stone-500">${escapeHtml(c.time || '')}</span>
+              </div>
+              <p class="mt-1 text-xs leading-relaxed text-stone-700">${escapeHtml(c.text || '')}</p>
+            </div>
+          `).join('')
+        : `<p class="rounded-xl border border-dashed border-stone-300 p-4 text-center text-xs text-stone-500">還沒有人留言，搶先分享你的想法吧！</p>`;
+
+      return `
+        <div class="mt-5 grid gap-6 lg:grid-cols-2">
+          <!-- 雙語讀者投票區 -->
+          <div class="rounded-xl border border-stone-300 bg-newsprint/60 p-4">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">Reader Poll</span>
+              <span class="font-mono text-[11px] text-stone-600">總票數：${totalVotes}</span>
+            </div>
+            <p class="text-sm font-bold text-ink">${escapeHtml(t4.pollQuestionEn || '')}</p>
+            <p class="mt-1 text-xs text-stone-600">${escapeHtml(t4.pollQuestionZh || '')}</p>
+            <div class="mt-3 space-y-2">${optionsHtml}</div>
+          </div>
+
+          <!-- 跨國讀者留言板 -->
+          <div class="rounded-xl border border-stone-300 bg-white p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-wider text-newsprint uppercase">Global Comments</span>
+              <span class="text-[11px] text-stone-500">共 ${comments.length} 則公開留言</span>
+            </div>
+            <form onsubmit="submitComment(event)" class="mb-3 space-y-2">
+              <input id="comment-author-input" type="text" maxlength="40" placeholder="你的暱稱（選填，例：Yuki / Tokyo）"
+                     class="w-full rounded-lg border border-stone-300 bg-newsprint px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none" />
+              <div class="flex gap-2">
+                <input id="comment-text-input" type="text" maxlength="500" placeholder="用中或英文留下一句你的想法..."
+                       class="min-w-0 flex-1 rounded-lg border border-stone-300 bg-newsprint px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none" />
+                <button type="submit" id="comment-submit-btn"
+                        class="shrink-0 rounded-lg bg-ink px-4 py-2 text-xs font-bold text-newsprint hover:bg-accentBlue disabled:opacity-50">
+                  送出
+                </button>
+              </div>
+            </form>
+            <div class="max-h-60 space-y-2 overflow-y-auto pr-1">${commentsHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizCard(pollKey, art) {
+      const quiz = art.readingQuiz || [];
+      const bucket = ensureQuizBucket(pollKey);
+      const checked = Boolean(quizChecked[pollKey]);
+      const isUnlocked = Boolean(unlockedArticles[pollKey]);
+
+      let correctCount = 0;
+      const itemsHtml = quiz.map((q, qIdx) => {
+        const userVal = bucket[qIdx];
+        const ok = checked ? isQuestionCorrect(q, userVal) : false;
+        if (ok) correctCount++;
+        const cardBorder = !checked ? 'border-stone-200 bg-white' : (ok ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40');
+        const statusBadge = !checked ? '' : (ok
+          ? '<span class="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">✓ 答對</span>'
+          : '<span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold text-white">✗ 再檢查看看</span>');
+
+        let bodyHtml = '';
+        if (q.type === 'single') {
+          bodyHtml = `<div class="mt-3 space-y-2">` + (q.options || []).map((opt, oIdx) => {
+            const picked = userVal === oIdx;
+            return `
+              <button type="button" onclick="selectSingleAnswer(${qIdx}, ${oIdx})"
+                      class="w-full rounded-xl border-2 px-3.5 py-2.5 text-left text-xs leading-relaxed transition sm:text-sm ${picked ? 'border-ink bg-newsprintDark font-bold text-ink' : 'border-stone-200 bg-newsprint/40 text-stone-700 hover:border-stone-400'}">
+                ${escapeHtml(opt)}
+              </button>
+            `;
+          }).join('') + `</div>`;
+        } else if (q.type === 'multi') {
+          const pickedArr = Array.isArray(userVal) ? userVal : [];
+          bodyHtml = `<div class="mt-1 text-[11px] font-medium text-accentBlue">（可複選多個正確選項，全對才給分）</div><div class="mt-2 space-y-2">` + (q.options || []).map((opt, oIdx) => {
+            const picked = pickedArr.includes(oIdx);
+            return `
+              <button type="button" onclick="toggleMultiAnswer(${qIdx}, ${oIdx})"
+                      class="flex w-full items-start gap-2.5 rounded-xl border-2 px-3.5 py-2.5 text-left text-xs leading-relaxed transition sm:text-sm ${picked ? 'border-accentBlue bg-blue-50/60 font-bold text-ink' : 'border-stone-200 bg-newsprint/40 text-stone-700 hover:border-stone-400'}">
+                <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${picked ? 'border-accentBlue bg-accentBlue text-white' : 'border-stone-400 bg-white'} text-[10px]">${picked ? '✓' : ''}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          }).join('') + `</div>`;
+        } else if (q.type === 'fill') {
+          const parts = Array.isArray(q.templateParts) ? q.templateParts : [];
+          const blanks = Array.isArray(q.blanks) ? q.blanks : [];
+          const arr = Array.isArray(userVal) ? userVal : [];
+          let sentence = '';
+          for (let i = 0; i < parts.length; i++) {
+            sentence += escapeHtml(parts[i]);
+            if (i < blanks.length) {
+              const val = escapeHtml(arr[i] || '');
+              sentence += `
+                <span class="mx-1 inline-flex flex-col align-middle">
+                  <input type="text" value="${val}"
+                         placeholder="(${i + 1})"
+                         oninput="updateFillAnswer(${qIdx}, ${i}, this.value)"
+                         class="w-32 rounded-lg border-2 border-accentBlue/60 bg-white px-2 py-0.5 text-center font-mono text-xs font-bold text-ink focus:border-ink focus:outline-none sm:w-36 sm:text-sm" />
+                </span>
+              `;
+            }
+          }
+          bodyHtml = `
+            <div class="mt-3 rounded-xl border border-stone-300 bg-newsprint p-4 text-xs leading-loose text-ink sm:text-sm">${sentence}</div>
+            <div class="mt-2 flex flex-wrap gap-2">
+              ${blanks.map((b, i) => `<span class="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900">(${i + 1}) ${escapeHtml(b.hint || '')}</span>`).join('')}
+            </div>
+          `;
+        } else if (q.type === 'short') {
+          const val = escapeHtml(userVal || '');
+          bodyHtml = `
+            <div class="mt-3">
+              <input type="text" value="${val}"
+                     placeholder="${escapeHtml(q.placeholder || '請輸入答案...')}"
+                     oninput="updateShortAnswer(${qIdx}, this.value)"
+                     class="w-full rounded-xl border-2 border-stone-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none sm:text-sm" />
+              ${q.hintText ? `<p class="mt-1.5 text-[11px] text-amber-800">💡 ${escapeHtml(q.hintText)}</p>` : ''}
+            </div>
+          `;
+        }
+
+        let answerReveal = '';
+        if (checked) {
+          let ansText = '';
+          if (q.type === 'single') ansText = (q.options && q.options[q.answer]) ? q.options[q.answer].slice(0, 2) : '';
+          else if (q.type === 'multi') ansText = (q.answer || []).map(i => (q.options && q.options[i]) ? q.options[i].slice(0, 1) : String(i)).join(', ');
+          else if (q.type === 'fill') ansText = (q.blanks || []).map((b, i) => `(${i + 1}) ${b.displayAnswer}`).join('；');
+          else if (q.type === 'short') ansText = q.displayAnswer || '';
+
+          answerReveal = `
+            <div class="mt-3 rounded-lg border ${ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-rose-200 bg-rose-50 text-rose-900'} px-3 py-2 text-xs leading-relaxed">
+              <span class="font-bold">標準答案：</span>${escapeHtml(ansText)}<br/>
+              <span class="font-bold">解析：</span>${escapeHtml(q.explanation || '')}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl border-2 p-4 transition sm:p-5 ${cardBorder}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold tracking-wider text-accentBlue uppercase">${escapeHtml(q.label || `Q${qIdx + 1}`)}</span>
+              ${statusBadge}
+            </div>
+            <p class="mt-1.5 text-sm font-bold leading-snug text-ink">${escapeHtml(q.question || '')}</p>
+            ${bodyHtml}
+            ${answerReveal}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="mt-8 rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-stone-300 pb-3">
+            <div>
+              <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Stage 1 Checkpoint</span>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">第一關通關測驗（學測型 5 題全對解鎖第二關）</h3>
+              <p class="mt-0.5 text-xs text-stone-600">包含主旨推論單選、細節複選、詞性變化填空與六級詞彙簡答</p>
+            </div>
+            ${isUnlocked ? `<span class="rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">🔓 已解鎖第二關</span>` : ''}
+          </div>
+
+          <div class="space-y-4">${itemsHtml}</div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="submitReadingQuiz()"
+                      class="rounded-xl bg-accentRed px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-ink">
+                送出批改並解鎖 🔓
+              </button>
+              <button type="button" onclick="resetReadingQuiz()"
+                      class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-600 hover:border-ink hover:text-ink">
+                重設作答
+              </button>
+            </div>
+            <button type="button" onclick="openTeacherModal()"
+                    class="rounded-xl border border-dashed border-stone-400 bg-newsprint px-3.5 py-2 text-xs font-bold text-stone-600 hover:border-ink hover:text-ink">
+              🔑 教師密碼解鎖
+            </button>
+          </div>
+          ${checked && !isUnlocked ? `<p class="mt-3 text-xs font-bold text-accentRed">目前答對 ${correctCount} / ${quiz.length} 題，全部答對就能解鎖下方單字遊戲、觀點對談與校園短劇喔！</p>` : ''}
+        </section>
+      `;
+    }
+
+    function renderLockedStageTwoBanner() {
+      return `
+        <section id="stage-2-section" class="mt-8 rounded-2xl border-2 border-dashed border-stone-400 bg-newsprintDark/70 p-8 text-center">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink text-xl text-newsprint">🔒</div>
+          <h3 class="mt-3 font-serifZh text-xl font-black text-ink">第二關進階互動區（T3–T5）尚未解鎖</h3>
+          <p class="mx-auto mt-2 max-w-md text-xs leading-relaxed text-stone-600">
+            完成上方 <strong>學測型 5 題閱讀理解測驗（全對）</strong>，即可開啟本篇的 <strong>15 字配對小遊戲（T3）</strong>、<strong>觀點對談與全球投票留言（T4）</strong> 及 <strong>60 秒校園短劇（T5）</strong>！
+          </p>
+          <button type="button" onclick="openTeacherModal()"
+                  class="mt-4 rounded-xl border border-ink bg-white px-4 py-2 text-xs font-bold text-ink hover:bg-ink hover:text-newsprint">
+            🔑 教師快速預覽解鎖
+          </button>
+        </section>
+      `;
+    }
+
+    function renderStageTwo(pollKey, art) {
+      const t3 = art.t3 || {};
+      const t4 = art.t4 || {};
+      const t5 = art.t5 || {};
+      const vocabList = Array.isArray(t3.vocabList) ? t3.vocabList : [];
+
+      return `
+        <div id="stage-2-section" class="fade-in mt-10 space-y-6">
+          <div class="flex items-center gap-3 border-t-4 border-double border-ink pt-5">
+            <span class="rounded bg-emerald-700 px-2.5 py-1 text-[11px] font-bold tracking-widest text-white uppercase">Stage 2 Unlocked</span>
+            <h2 class="font-serifZh text-2xl font-black text-ink">第二關：單字遊戲 × 觀點對談 × 校園短劇</h2>
+          </div>
+
+          <!-- T3：15 個單字庫 ＋ Gemini Canvas 單字小遊戲 -->
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-3">
+              <div>
+                <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 3 • ${escapeHtml(t3.group || 'T3')}</span>
+                <h3 class="mt-1 font-serifZh text-xl font-black text-ink">核心單字庫（${vocabList.length} 字）＆ 單字配對小遊戲</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${t3.customGameHtml ? `
+                  <button type="button" onclick="openGameModal()"
+                          class="rounded-xl bg-ink px-3.5 py-2 text-xs font-bold text-newsprint hover:bg-accentRed">
+                    ⛶ 放大全螢幕遊玩
+                  </button>
+                ` : ''}
+                ${t3.externalGameUrl ? `
+                  <a href="${safeHref(t3.externalGameUrl)}" target="_blank" rel="noopener noreferrer"
+                     class="rounded-xl border border-stone-300 bg-newsprint px-3.5 py-2 text-xs font-bold text-ink hover:border-ink">
+                    外部字卡 ↗
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-12">
+              <div class="lg:col-span-5">
+                <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+                  ${vocabList.map(v => `
+                    <div class="flex items-center justify-between gap-2 rounded-lg border ${v.level6 ? 'border-amber-300 bg-amber-50/70' : 'border-stone-200 bg-newsprint/60'} px-3 py-1.5 text-xs">
+                      <span class="truncate">
+                        <strong class="text-ink">${escapeHtml(v.word)}</strong>
+                        <span class="ml-1 font-mono text-[10px] text-stone-500">${escapeHtml(v.pos || '')}</span>
+                        ${v.level6 ? '<span class="ml-1 rounded bg-amber-500 px-1 py-0.2 text-[9px] font-bold text-white">★六級</span>' : ''}
+                      </span>
+                      <span class="shrink-0 text-stone-700">${escapeHtml(v.zh || '')}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="lg:col-span-7">
+                <div class="mb-2 flex items-center justify-between text-xs font-bold text-stone-600">
+                  <span>🎮 ${escapeHtml(t3.customGameTitle || 'Gemini Canvas 互動單字遊戲')}</span>
+                  <span class="text-[10px] text-stone-500">每回合 5 組 • 共 3 回合</span>
+                </div>
+                ${t3.customGameHtml
+                  ? `<iframe id="inline-game-iframe" class="h-[380px] w-full rounded-xl border-2 border-ink bg-newsprint" sandbox="allow-scripts allow-forms allow-popups" title="單字配對小遊戲"></iframe>`
+                  : `<div class="flex h-[260px] items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-newsprint text-xs text-stone-500">尚未嵌入小遊戲程式碼</div>`}
+              </div>
+            </div>
+          </section>
+
+          <!-- T4：觀點對談 & 全球投票留言板 -->
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-3 border-b border-stone-300 pb-3">
+              <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 4 • ${escapeHtml(t4.group || 'T4')}</span>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">觀點對談 ＆ 讀者互動區</h3>
+              ${t4.assignedTopic ? `<p class="mt-1 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950">${escapeHtml(t4.assignedTopic)}</p>` : ''}
+            </div>
+
+            ${renderVideoEmbedCard(t4.youtubeUrl, false, '觀點對談影片', t4.videoCaption)}
+            ${t4.videoCaption ? `<p class="mt-2 text-xs text-stone-600">🎬 ${escapeHtml(t4.videoCaption)}</p>` : ''}
+
+            <div id="t4-interactive-area">${buildPollAndCommentsHtml(pollKey, t4)}</div>
+          </section>
+
+          <!-- T5：60 秒校園情境短劇 -->
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
+            <div class="grid gap-6 md:grid-cols-12 md:items-center">
+              <div class="md:col-span-5">
+                ${renderVideoEmbedCard(t5.youtubeUrl, true, '60 秒校園短劇 Shorts', t5.teaser)}
+              </div>
+              <div class="md:col-span-7">
+                <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Task 5 • ${escapeHtml(t5.group || 'T5')} • 60s Skit</span>
+                <h3 class="mt-2 font-serifEn text-2xl font-bold leading-tight text-ink">${escapeHtml(t5.titleEn || '')}</h3>
+                <h4 class="mt-1 font-serifZh text-lg font-bold text-accentRed">${escapeHtml(t5.titleZh || '')}</h4>
+                <p class="mt-3 rounded-xl border border-stone-200 bg-newsprint p-4 text-sm leading-relaxed text-stone-700">
+                  ${escapeHtml(t5.teaser || '')}
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // ==================== 渲染 Tech Corner（T6 獨立科普專欄，免解鎖） ====================
+    function renderTechCorner() {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      const tc = issue && issue.techCorner;
+      const main = document.getElementById('newspaper-content');
+      if (!main) return;
+
+      if (!tc) {
+        main.innerHTML = `<div class="rounded-2xl border border-stone-300 bg-white p-8 text-center text-sm text-stone-500">本週尚未新增 Tech Corner（T6）科普專欄資料。</div>`;
+        return;
+      }
+
+      const playerId = `${issue.id}-TECH`;
+      const imgUrl = String(tc.imageUrl || '').trim();
+      const imageVisual = imgUrl
+        ? `<img src="${safeHref(imgUrl)}" alt="${escapeHtml(tc.term || 'AI 科普比喻圖')}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden h-full w-full">${renderEditorialSvg(tc.imageTheme || 'chef')}</div>`
+        : renderEditorialSvg(tc.imageTheme || 'chef');
+
+      const archiveItems = ISSUES_DATA.map((item, idx) => {
+        if (!item.techCorner) return '';
+        const isHere = idx === currentIssueIndex;
+        return `
+          <button type="button" onclick="jumpToTechCorner(${idx})"
+                  class="rounded-xl border px-3 py-2 text-left text-xs transition ${isHere ? 'border-ink bg-ink text-newsprint' : 'border-stone-300 bg-newsprint hover:border-ink'}">
+            <div class="text-[10px] font-bold opacity-75">${escapeHtml(item.weekLabel)} • ${escapeHtml(item.techCorner.group || 'T6')}</div>
+            <div class="mt-0.5 font-bold">${escapeHtml(item.techCorner.term || '')}</div>
+          </button>
+        `;
+      }).join('');
+
+      main.innerHTML = `
+        <article class="fade-in space-y-6">
+          <div class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-3">
+              <span class="rounded bg-accentBlue px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">${escapeHtml(tc.category || 'TECH CORNER • ELI5')}</span>
+              <span class="rounded bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">✦ 免解鎖科普專欄</span>
+            </div>
+
+            <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 class="font-serifEn text-3xl font-black text-ink sm:text-4xl">${escapeHtml(tc.term || '')}</h2>
+                <p class="mt-2 font-serifZh text-lg font-bold text-accentRed sm:text-xl">${escapeHtml(tc.metaphorTitle || '')}</p>
+              </div>
+              ${tc.author ? `<div class="shrink-0">${renderAvatarChip(tc.author, true)}</div>` : ''}
+            </div>
+
+            <div class="mt-4">
+              ${renderMiniAudioBar(playerId, tc.audioUrl, tc.audioDuration || '00:55', 'T6 科普白話配音')}
+            </div>
+
+            <div class="mt-6 grid gap-6 lg:grid-cols-12">
+              <div class="lg:col-span-6">
+                <div class="overflow-hidden rounded-xl border-2 border-ink bg-newsprintDark aspect-[16/9]">
+                  ${imageVisual}
+                </div>
+                <p class="mt-2 text-xs font-semibold text-ink">${escapeHtml(tc.imageCaptionEn || '')}</p>
+                <p class="mt-0.5 text-xs text-stone-600">${escapeHtml(tc.imageCaptionZh || '')}</p>
+                ${tc.imagePrompt ? `
+                  <div class="mt-3 rounded-xl border border-stone-300 bg-newsprint p-3">
+                    <div class="mb-1 flex items-center justify-between">
+                      <span class="text-[10px] font-bold tracking-wider text-stone-500 uppercase">AI Image Prompt</span>
+                      <button type="button" onclick="copyPromptByTarget('t6')" class="rounded border border-stone-300 bg-white px-2 py-0.5 text-[10px] font-bold text-ink hover:bg-ink hover:text-white">複製 Prompt</button>
+                    </div>
+                    <p class="font-mono text-[11px] leading-relaxed text-stone-700">${escapeHtml(tc.imagePrompt)}</p>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="flex flex-col justify-center space-y-3 lg:col-span-6">
+                <h3 class="font-serifZh text-base font-bold text-ink">3 句中英白話懶人包</h3>
+                ${(tc.bullets || []).map((b, i) => `
+                  <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
+                    <div class="flex items-start gap-2.5">
+                      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-xs font-bold text-newsprint">${i + 1}</span>
+                      <div>
+                        <p class="text-sm font-semibold leading-snug text-ink">${escapeHtml(b.en || '')}</p>
+                        <p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(b.zh || '')}</p>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <section class="rounded-2xl border border-stone-300 bg-white/90 p-5 shadow-sm">
+            <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Glossary Archive</span>
+            <h3 class="mt-0.5 font-serifZh text-base font-bold text-ink">AI 詞彙小百科（跨週次累積索引）</h3>
+            <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+              ${archiveItems}
+            </div>
+          </section>
+        </article>
+      `;
+      updateAudioBarDOM();
+    }
+
+    // ==================== 渲染 Section A / B 主體 ====================
     function renderNewspaperBody() {
+      const main = document.getElementById('newspaper-content');
+      if (!main) return;
+
       if (dataLoadState.status === 'loading') {
-        document.getElementById('newspaper-content').innerHTML = renderDataLoadingCard();
+        main.innerHTML = renderDataLoadingCard();
         return;
       }
       if (!ISSUES_DATA.length || !ISSUES_DATA[currentIssueIndex]) {
-        document.getElementById('newspaper-content').innerHTML = renderDataSetupCard();
+        main.innerHTML = renderDataSetupCard();
         return;
       }
       if (currentArticleKey === 'TECH') {
         renderTechCorner();
         return;
       }
-// ... existing code ... -->
+
+      const issue = ISSUES_DATA[currentIssueIndex];
+      const art = issue.articles && issue.articles[currentArticleKey];
+      if (!art) {
+        main.innerHTML = `<div class="rounded-2xl border border-stone-300 bg-white p-8 text-center text-sm text-stone-500">本週尚未新增 Section ${escapeHtml(currentArticleKey)} 內容。</div>`;
+        return;
+      }
+
+      const pollKey = getCurrentPollKey();
+      const fa = art.featuredArticle || {};
+      const t1 = art.t1 || {};
+      const t2 = art.t2 || {};
+      const highlightOn = Boolean(showVocabHints[pollKey]);
+      const isUnlocked = Boolean(unlockedArticles[pollKey]);
+      const playerId = `${pollKey}-t2`;
+
+      const illuUrl = String(t2.illustrationUrl || '').trim();
+      const illuVisual = illuUrl
+        ? `<img src="${safeHref(illuUrl)}" alt="${escapeHtml(t2.illustrationCaptionZh || art.headlineZh || '文章插圖')}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden h-full w-full">${renderEditorialSvg(t2.illustrationTheme)}</div>`
+        : renderEditorialSvg(t2.illustrationTheme);
+
+      main.innerHTML = `
+        <article class="fade-in space-y-6">
+          <!-- 頭條主視覺卡片 -->
+          <div class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-2.5 text-[11px] font-bold tracking-widest text-accentRed uppercase">
+              <span>${escapeHtml(art.category || `SECTION ${currentArticleKey}`)}</span>
+              <span class="rounded bg-newsprintDark px-2 py-0.5 text-[10px] font-semibold text-stone-700">${escapeHtml(fa.levelNote || 'CEFR B1')}</span>
+            </div>
+
+            <h2 class="mt-4 font-serifEn text-2xl font-black leading-tight text-ink sm:text-4xl">
+              ${escapeHtml(art.headlineEn || '')}
+            </h2>
+            <p class="mt-2 font-serifZh text-lg font-bold text-stone-700 sm:text-xl">
+              ${escapeHtml(art.headlineZh || '')}
+            </p>
+
+            <!-- 本期分工組別 -->
+            ${Array.isArray(art.authors) && art.authors.length ? `
+              <div class="mt-4 flex flex-wrap gap-2 border-t border-stone-200 pt-3">
+                ${art.authors.map(a => renderAvatarChip(a, true)).join('')}
+              </div>
+            ` : ''}
+
+            <!-- 迷你純聲音朗讀條（放在閱讀主文正上方） -->
+            <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0 flex-1">
+                ${renderMiniAudioBar(playerId, t2.audioUrl, t2.audioDuration || '02:00', `${t2.group || 'T2'} 文章有聲朗讀`)}
+              </div>
+              <button type="button" onclick="toggleVocabHighlights()"
+                      class="shrink-0 rounded-xl border ${highlightOn ? 'border-amber-600 bg-amber-100 text-amber-900' : 'border-stone-300 bg-white text-stone-700 hover:border-ink'} px-3 py-2 text-xs font-bold transition">
+                ${highlightOn ? '✨ 隱藏六級字提示' : '💡 顯示六級字／片語'}
+              </button>
+            </div>
+
+            <!-- Featured Article 閱讀主文 -->
+            <div class="mt-6 space-y-4 text-[15px] leading-relaxed text-stone-800 sm:text-base">
+              ${(fa.paragraphs || []).map((p, idx) => `
+                <p class="${idx === 0 ? 'drop-cap' : ''}">${highlightParagraphText(p, fa.highlightWords, highlightOn)}</p>
+              `).join('')}
+            </div>
+
+            <!-- References 來源與教學改寫宣告 -->
+            ${Array.isArray(fa.references) && fa.references.length ? `
+              <div class="mt-6 rounded-xl border border-stone-200 bg-newsprint p-4 text-xs text-stone-600">
+                <div class="font-bold text-ink">References &amp; Attribution <span class="ml-1 font-normal text-stone-500">(${fa.wordCount || '--'} words • Adapted for educational purposes)</span></div>
+                <ul class="mt-1.5 list-inside list-disc space-y-1">
+                  ${fa.references.map(r => `
+                    <li>
+                      <a href="${safeHref(r.url)}" target="_blank" rel="noopener noreferrer" class="text-accentBlue underline decoration-stone-300 underline-offset-2 hover:text-accentRed">
+                        ${escapeHtml(r.title)} ↗
+                      </a>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
+            <!-- T2 AI 原創文章插圖（取代原新聞截圖） -->
+            <div class="mt-6 grid gap-4 border-t border-stone-200 pt-6 md:grid-cols-12 md:items-center">
+              <div class="md:col-span-7">
+                <div class="overflow-hidden rounded-xl border-2 border-ink bg-newsprintDark aspect-[16/9]">
+                  ${illuVisual}
+                </div>
+              </div>
+              <div class="space-y-2 md:col-span-5">
+                <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Task 2 • ${escapeHtml(t2.group || 'T2')} • AI Editorial Art</span>
+                <p class="text-xs font-semibold leading-relaxed text-ink">${escapeHtml(t2.illustrationCaptionEn || '')}</p>
+                <p class="text-xs leading-relaxed text-stone-600">${escapeHtml(t2.illustrationCaptionZh || '')}</p>
+                ${t2.illustrationPrompt ? `
+                  <div class="rounded-xl border border-stone-300 bg-newsprint p-3">
+                    <div class="mb-1 flex items-center justify-between">
+                      <span class="text-[10px] font-bold text-stone-500 uppercase">生圖 Prompt</span>
+                      <button type="button" onclick="copyPromptByTarget('t2')" class="rounded border border-stone-300 bg-white px-2 py-0.5 text-[10px] font-bold text-ink hover:bg-ink hover:text-white">複製</button>
+                    </div>
+                    <p class="line-clamp-3 font-mono text-[10px] leading-relaxed text-stone-600">${escapeHtml(t2.illustrationPrompt)}</p>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- T1：雙語摘要、英文心得（~50 words）、長句拆解 -->
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4 border-b border-stone-300 pb-3">
+              <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 1 • ${escapeHtml(t1.group || 'T1')}</span>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">雙語摘要、英文心得與長句拆解</h3>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
+                <div class="mb-1 text-[10px] font-bold tracking-widest text-accentBlue uppercase">English Summary</div>
+                <p class="text-xs leading-relaxed text-stone-800 sm:text-sm">${escapeHtml(t1.summaryEn || '')}</p>
+              </div>
+              <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
+                <div class="mb-1 text-[10px] font-bold tracking-widest text-accentRed uppercase">中文重點摘要</div>
+                <p class="text-xs leading-relaxed text-stone-800 sm:text-sm">${escapeHtml(t1.summaryZh || '')}</p>
+              </div>
+            </div>
+
+            ${t1.reflectionEn ? `
+              <div class="mt-4 rounded-xl border-l-4 border-accentRed bg-amber-50/70 p-4">
+                <div class="mb-1 text-[10px] font-bold tracking-widest text-accentRed uppercase">Group Reflection (EN ~50 words)</div>
+                <p class="text-xs italic leading-relaxed text-stone-800 sm:text-sm">“${escapeHtml(t1.reflectionEn)}”</p>
+              </div>
+            ` : ''}
+
+            ${(t1.sentenceBreakdown || []).map(sb => `
+              <div class="mt-4 rounded-xl border border-stone-300 bg-white p-4">
+                <div class="text-[10px] font-bold tracking-widest text-ink uppercase">Long Sentence Breakdown 長句拆解</div>
+                <p class="mt-1 font-serifEn text-sm font-bold text-ink sm:text-base">“${escapeHtml(sb.original || '')}”</p>
+                <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                  ${(sb.chunks || []).map(ch => `
+                    <div class="rounded-lg border border-stone-200 bg-newsprint p-2.5 text-xs">
+                      <div class="font-bold text-accentBlue">${escapeHtml(ch.text || '')}</div>
+                      <div class="mt-0.5 text-stone-600">${escapeHtml(ch.note || '')}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                ${sb.tip ? `<p class="mt-2.5 text-xs font-medium text-amber-900">💡 ${escapeHtml(sb.tip)}</p>` : ''}
+              </div>
+            `).join('')}
+
+            ${Array.isArray(t1.relatedLinks) && t1.relatedLinks.length ? `
+              <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-stone-600">延伸閱讀：</span>
+                ${t1.relatedLinks.map(l => `
+                  <a href="${safeHref(l.url)}" target="_blank" rel="noopener noreferrer"
+                     class="rounded-full border border-stone-300 bg-newsprint px-3 py-1 font-medium text-accentBlue hover:border-ink hover:text-accentRed">
+                    ${escapeHtml(l.title)} ↗
+                  </a>
+                `).join('')}
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- 第一關通關測驗 -->
+          ${renderQuizCard(pollKey, art)}
+
+          <!-- 第二關：未解鎖顯示鎖定條，已解鎖顯示完整 T3–T5 -->
+          ${isUnlocked ? renderStageTwo(pollKey, art) : renderLockedStageTwoBanner()}
+        </article>
+      `;
+
+      updateAudioBarDOM();
+      if (isUnlocked) {
+        mountGameIframes();
+      }
+    }
+
     function renderAll() {
       renderHeaderControls();
       renderNewspaperBody();
     }
 
     // ==================== 獨立資料檔動態載入器 ====================
-    /**
-     * 動態插入 <script> 並設定 async = false：可同時平行下載多個檔案，且保證嚴格依序執行
-     */
     function loadScriptTag(src) {
       return new Promise(resolve => {
         const script = document.createElement('script');
@@ -485,9 +2314,6 @@
       });
     }
 
-    /**
-     * 讀取 data/manifest.js 與其列出的所有週次資料檔（如 data/w00.js、data/w01.js）
-     */
     async function loadExternalIssuesData() {
       try {
         document.querySelectorAll('script[data-nhsh-loader="1"]').forEach(el => el.remove());
@@ -528,7 +2354,7 @@
 
         if (ISSUES_DATA.length === 0) {
           dataLoadState.status = 'error';
-          dataLoadState.error = 'manifest.js 列出的週次檔案皆未能載入，請檢查檔名大小寫是否一致。';
+          dataLoadState.error = 'manifest.js 列出的週次檔案皆未能載入，請確認 data/w00.js 是否已上傳且檔名大小寫一致。';
         } else {
           dataLoadState.status = 'ready';
           if (dataLoadState.failedFiles.length > 0) {
@@ -551,13 +2377,13 @@
         startTrackingCurrentView();
         showToast(`已成功載入 ${ISSUES_DATA.length} 期週報資料！`, '✅');
       } else {
-        showToast('仍找不到 data/manifest.js，請確認檔案位置', '⚠️');
+        showToast('仍找不到 data/manifest.js 或週次資料檔', '⚠️');
       }
     }
 
     function renderDataLoadingCard() {
       return `
-        <div class="rounded-2xl border border-stone-300 bg-white p-10 text-center shadow-xs">
+        <div class="rounded-2xl border border-stone-300 bg-white p-10 text-center shadow-sm">
           <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-stone-200 border-t-accentRed"></div>
           <h3 class="mt-4 font-serifZh text-lg font-bold text-ink">正在載入最新一期 The NHSH Times...</h3>
           <p class="mt-1 text-xs text-stone-500">Reading weekly index from <code>data/manifest.js</code></p>
@@ -582,7 +2408,7 @@
           </p>
           ${failedHtml}
           <pre class="mt-4 overflow-x-auto rounded-xl border border-stone-300 bg-newsprintDark p-4 font-mono text-xs leading-relaxed text-ink">你的 GitHub 專案根目錄/
-├── index.html            ← 由 ai_times_newsletter.html 改名
+├── index.html            ← 貼上這份完整修正後的程式碼
 ├── nhsh-logo.png         ← 內湖高中校徽原圖
 ├── data/
 │   ├── manifest.js       ← 週次清單（最新一週寫在最前面）
@@ -602,16 +2428,40 @@
       `;
     }
 
+    // ==================== 全域事件監聽與啟動 ====================
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushDwellTime(true);
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      flushDwellTime(true);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeGameModal();
+        closeTeacherModal();
+      }
+    });
+
     window.onload = async function () {
-      renderAll(); // 先顯示載入狀態
-      const countryPromise = detectReaderCountry();
-      await loadExternalIssuesData();
-      renderAll();
-      // 確認成功載入週次資料後，再同步試算表互動與記錄瀏覽人次，避免預覽環境寫入空白紀錄
-      if (ISSUES_DATA.length > 0) {
-        loadCloudInteractions();
-        await countryPromise;
-        startTrackingCurrentView();
+      try {
+        loadLocalVotedMap();
+        renderAll();
+        const countryPromise = detectReaderCountry();
+        await loadExternalIssuesData();
+        renderAll();
+        if (ISSUES_DATA.length > 0) {
+          loadCloudInteractions();
+          await countryPromise;
+          startTrackingCurrentView();
+        }
+      } catch (err) {
+        dataLoadState.status = 'error';
+        dataLoadState.error = '頁面初始化失敗：' + String(err.message || err);
+        renderAll();
       }
     };
   </script>
