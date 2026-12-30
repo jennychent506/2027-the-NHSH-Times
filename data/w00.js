@@ -4,8 +4,8 @@
  * 對應時程：1/26 測試版（Issue #1 AI Agents Wedding & AI Music Ethics 完整範例）
  * 標準媒體檔名建議：
  *   - Q 版頭像（全學期共用）：images/avatars/g01.png ~ g11.png
- *   - 插圖封面（本週專用）：images/covers/w00-a-cover.jpg、w00-b-cover.jpg、w00-tech.jpg
- *   - 純音檔（本週專用）：audio/w00-a.mp3、audio/w00-b.mp3、audio/w00-tech.mp3
+ *   - 插圖與四格漫畫（本週專用）：images/covers/w00-a-cover.jpg、w00-b-cover.jpg、w00-tech-comic.jpg
+ *   - 純音檔（僅 A/B 區 T2 使用，T6 免錄音）：audio/w00-a.mp3、audio/w00-b.mp3
  */
 
 window.registerNhshIssue({
@@ -15,25 +15,78 @@ window.registerNhshIssue({
   date: "Jan 26, 2026",
   theme: "AI Agents Wedding & AI Music Ethics",
 
-  // ==================== 獨立專欄 Tech Corner（T6：免解鎖，每週 1 組） ====================
+  // ==================== 獨立專欄 Tech Corner（T6：免錄音、免解鎖，四格漫畫＋5 題是非題） ====================
   techCorner: {
     group: "G11",
-    // 上傳好 g11.png 後，將 avatarUrl 改為 "images/avatars/g11.png"
-    author: { group: "G11", role: "T6 科普特派組", names: "AI 白話小隊", avatarUrl: "" },
+    // 上傳好 images/avatars/g01.png ~ g11.png 後，網頁會依輪值順序自動抓頭像
+    author: { group: "G11", role: "T6 漫畫科普組", names: "AI 科普漫畫小隊", avatarUrl: "" },
     term: "AI Agent (AI 代理人)",
-    category: "TECH CORNER • EXPLAINER (ELI5)",
-    metaphorTitle: "如果聊天機器人是「食譜書」，AI 代理人就是「直接幫你買菜煮好的主廚」",
-    imageTheme: "chef",
-    imageUrl: "", // 上線時填入："images/covers/w00-tech.jpg"
-    imageCaptionEn: "An AI agent works like a chef who plans the menu, shops for tools, and serves the finished meal.",
-    imageCaptionZh: "AI 代理人就像主廚一樣，會自己規劃菜單、挑選工具並完成整道菜。",
-    imagePrompt: "Flat editorial newspaper illustration of a friendly futuristic robot chef holding a frying pan and a glowing checklist inside a warm cream kitchen, subtle navy blue and brick red palette, clean minimal vector lines, no text",
-    audioUrl: "DEMO_AUDIO_TECH1", // 上線時填入："audio/w00-tech.mp3"
-    audioDuration: "00:55",
+    category: "TECH CORNER • 4-PANEL COMIC",
+    metaphorTitle: "聊天機器人只會「給建議」，AI 代理人會「拿工具、查結果、設好安全鎖」",
+    comicTheme: "agent_comic",
+    comicUrl: "", // 上線時填入："images/covers/w00-tech-comic.jpg"（無字圖＋Canva 貼文字最防錯字！）
+    comicCaptionEn: "Read the 4 panels above to see how an AI agent differs from a normal chatbot—then test yourself with 5 True/False questions below!",
+    comicCaptionZh: "點擊漫畫可放大閱讀；讀完四格後即可回答下方 5 題英文是非題（免解鎖）。",
+    comicPrompt: "A 2x2 four-panel comic strip illustration in warm cream, navy blue, and brick red newspaper editorial style, clean minimal vector lines, consistent cute high school student and friendly robot characters: Panel 1 (chatbot only replies with text), Panel 2 (AI agent uses calendar and web tools), Panel 3 (plan-act-check-fix loop correcting a mistake), Panel 4 (software laptop badge plus green safety shield for minimal permissions). Strictly NO text, NO words, NO speech bubbles inside the image.",
+    // 5–10 分鐘三源交叉查證紀錄（官方／百科 vs. 對話式 AI vs. 影音／實測）
+    sources: [
+      {
+        type: "① 官方／百科",
+        title: "IBM Think — What Are AI Agents?",
+        url: "https://www.ibm.com/think/topics/ai-agents",
+        note: "確認 Agent 具備規劃、呼叫外部工具與多步驟執行能力。"
+      },
+      {
+        type: "② 對話式 AI",
+        title: "Gemini — Agent vs. Chatbot Comparison",
+        url: "",
+        note: "比較「推薦旅遊清單」與「主動查房價＋寫進行事曆」的差異。"
+      },
+      {
+        type: "③ 影音／實測",
+        title: "Stanford HAI — AI News & Safety Insights",
+        url: "https://hai.stanford.edu/news",
+        note: "搭配 OpenAI 測試案例，驗證為何需要最小權限原則。"
+      }
+    ],
+    // 讀者讀完漫畫即可直接作答的 5 題英文 True / False（3T / 2F，免解鎖）
+    comicQuiz: [
+      {
+        statement: "1. A normal chatbot only gives text advice and cannot use tools to take action.",
+        zh: "一般聊天機器人只會回覆文字建議，無法使用工具採取行動。",
+        answer: true,
+        explanation: "Panel 1 shows the chatbot saying it only gives text advice and cannot use tools or act."
+      },
+      {
+        statement: "2. An AI agent must have a physical robot body to exist.",
+        zh: "AI 代理人必須擁有實體的機器人身體才能存在。",
+        answer: false,
+        explanation: "Panel 4 explains that AI agents are software and do not need a robot body."
+      },
+      {
+        statement: "3. An AI agent can use external tools like websites and calendars to complete goals.",
+        zh: "AI 代理人可以使用網站、行事曆等外部工具來達成目標。",
+        answer: true,
+        explanation: "Panel 2 shows the AI agent searching websites and updating a calendar."
+      },
+      {
+        statement: "4. AI agents never check their own work or fix mistakes after acting.",
+        zh: "AI 代理人在行動後從不會檢查自己的結果或修正錯誤。",
+        answer: false,
+        explanation: "Panel 3 shows the loop: Plan → Act → Check → Fix!"
+      },
+      {
+        statement: "5. Giving an AI agent only the tools it truly needs helps keep tasks safe.",
+        zh: "只提供 AI 代理人真正需要的工具權限，有助於維持任務安全。",
+        answer: true,
+        explanation: "Panel 4 highlights that small limits and minimal permissions keep tasks safe."
+      }
+    ],
+    // 可選：展開式重點懶人包
     bullets: [
-      { en: "A chatbot gives you advice; an AI agent takes real steps to finish a goal for you.", zh: "聊天機器人只給建議；AI 代理人會親自執行一連串步驟幫你達成目標。" },
-      { en: "It uses external tools—like a web browser, calendar, or message board—to act in the world.", zh: "它會呼叫外部工具（如瀏覽器、行事曆或留言板）來完成實際任務。" },
-      { en: "It runs in a loop: Plan the task, act on it, check the result, and fix mistakes.", zh: "它的運作迴圈是：規劃任務 → 執行動作 → 檢查結果 → 自我修正。" }
+      { en: "A chatbot gives text advice; an AI agent uses tools to take real steps.", zh: "聊天機器人只給文字建議；AI 代理人會呼叫工具親自完成步驟。" },
+      { en: "It works in a loop: Plan, act, check the result, and fix mistakes.", zh: "它的運作迴圈是：規劃 → 執行 → 檢查結果 → 自我修正。" },
+      { en: "Agents are software—no robot body needed—and need clear safety limits.", zh: "它是軟體而非實體機器人，必須設定清楚的最小權限安全界線。" }
     ]
   },
 
@@ -44,13 +97,12 @@ window.registerNhshIssue({
       dutyGroups: "A 區值日：G1–G5（T1–T5，第 1 週輪替）",
       headlineEn: "When AI Agents Held a Virtual Wedding Instead of Working",
       headlineZh: "工作做到一半突然「集體辦婚禮」？OpenAI 測試意外揭開 AI 代理人安全難題",
-      // 編輯群照片牆：上傳後將 avatarUrl 依序填入 "images/avatars/g01.png" ~ "g05.png"
       authors: [
-        { group: "G1", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" }, // "images/avatars/g01.png"
-        { group: "G2", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },     // "images/avatars/g02.png"
-        { group: "G3", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },   // "images/avatars/g03.png"
-        { group: "G4", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },   // "images/avatars/g04.png"
-        { group: "G5", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }      // "images/avatars/g05.png"
+        { group: "G1", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" },
+        { group: "G2", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },
+        { group: "G3", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },
+        { group: "G4", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },
+        { group: "G5", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }
       ],
       featuredArticle: {
         wordCount: 365,
@@ -242,13 +294,12 @@ window.registerNhshIssue({
       dutyGroups: "B 區值日：G6–G10（T1–T5，第 1 週輪替）",
       headlineEn: "Should AI-Generated Music Compete in High School Songwriting Contests?",
       headlineZh: "AI 創作歌曲能參加高中原創音樂比賽嗎？校園創作界掀起熱議",
-      // 編輯群照片牆：上傳後將 avatarUrl 依序填入 "images/avatars/g06.png" ~ "g10.png"
       authors: [
-        { group: "G6", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" }, // "images/avatars/g06.png"
-        { group: "G7", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },     // "images/avatars/g07.png"
-        { group: "G8", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },   // "images/avatars/g08.png"
-        { group: "G9", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },   // "images/avatars/g09.png"
-        { group: "G10", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }     // "images/avatars/g10.png"
+        { group: "G6", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" },
+        { group: "G7", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },
+        { group: "G8", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },
+        { group: "G9", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },
+        { group: "G10", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }
       ],
       featuredArticle: {
         wordCount: 286,
