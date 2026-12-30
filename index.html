@@ -222,13 +222,13 @@
         </span>
         <h2 class="mt-2 font-serifZh text-base font-bold text-ink">關於本報與創刊初衷</h2>
         <p class="mt-2 text-xs leading-relaxed text-stone-700">
-          <strong>The NHSH Times</strong> 由內湖高中高二 AI 專班學生每週共同採編出版。我們希望透過雙語新聞、影音短劇、白話科普與互動小遊戲，<strong>分享最新 AI 趨勢</strong>，並帶著大家一起<strong>建立正確的 AI 素養與思辨能力</strong>，搭建多元觀點交流的橋樑。
+          <strong>The NHSH Times</strong> 由內湖高中高二 AI 專班學生每週共同採編出版。我們希望透過雙語新聞、影音短劇、白話科普漫畫與互動小遊戲，<strong>分享最新 AI 趨勢</strong>，並帶著大家一起<strong>建立正確的 AI 素養與思辨能力</strong>，搭建多元觀點交流的橋樑。
         </p>
 
         <div class="mt-3 border-t border-stone-300 pt-3">
           <h3 class="font-serifEn text-xs font-bold tracking-wider text-ink uppercase">About &amp; Vision (EN)</h3>
           <p class="mt-1.5 text-[11.5px] leading-relaxed text-stone-700">
-            <strong>The NHSH Times</strong> is a weekly bilingual student newspaper created by 11th-grade AI Program students at Taipei Municipal Neihu High School (NHSH). Through student-written news, short skits, plain-language tech explainers, and vocabulary games, we share the latest <strong>AI trends</strong>, build responsible <strong>AI literacy and critical thinking</strong>, and welcome partner students and readers from around the world!
+            <strong>The NHSH Times</strong> is a weekly bilingual student newspaper created by 11th-grade AI Program students at Taipei Municipal Neihu High School (NHSH). Through student-written news, short skits, plain-language tech comics, and vocabulary games, we share the latest <strong>AI trends</strong>, build responsible <strong>AI literacy and critical thinking</strong>, and welcome partner students and readers from around the world!
           </p>
         </div>
 
@@ -258,10 +258,10 @@
           </button>
           <button type="button" id="tab-article-tech" onclick="switchArticle('TECH')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] tracking-widest uppercase opacity-75">Tech Corner • Standalone</span>
+              <span class="text-[10px] tracking-widest uppercase opacity-75">Tech Corner • Comic</span>
               <span id="tab-groups-tech" class="hidden whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[10px] font-bold"></span>
             </div>
-            <span class="mt-0.5 block">AI 技術白話文（T6）</span>
+            <span class="mt-0.5 block">AI 科普漫畫（T6）</span>
           </button>
         </div>
 
@@ -323,6 +323,24 @@
         sandbox="allow-scripts allow-forms allow-popups"
         title="學生自製單字小遊戲放大視窗">
       </iframe>
+    </div>
+  </div>
+
+  <!-- ==================== Tech Corner 四格漫畫放大閱讀彈窗 ==================== -->
+  <div id="comic-modal"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+       onclick="if (event.target === this) closeComicModal()">
+    <div class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-2 border-ink bg-newsprint shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-300 bg-newsprintDark px-5 py-3">
+        <div>
+          <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Tech Corner • 4-Panel Comic</span>
+          <h2 id="comic-modal-title" class="mt-0.5 font-serifEn text-lg font-bold text-ink">AI Tech Comic</h2>
+        </div>
+        <button type="button" onclick="closeComicModal()" class="rounded-lg border border-stone-400 bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white">
+          關閉視窗 ✕
+        </button>
+      </div>
+      <div id="comic-modal-body" class="flex-1 overflow-auto bg-white p-3 sm:p-5"></div>
     </div>
   </div>
 
@@ -397,7 +415,7 @@
     const USE_AUTO_GROUP_AVATARS = true;
     // 可選：統一設定各組固定名稱或個別副檔名（例：{ 1: { names: '第一組', avatarUrl: 'images/avatars/g01.jpg' } }）
     const ROSTER_GROUP_PROFILES = {};
-    const DEFAULT_GROUP_NAMES = new Set(['主編小組', '影音小組', '詞彙小組', '對談小組', '戲劇小組', 'AI 白話小隊']);
+    const DEFAULT_GROUP_NAMES = new Set(['主編小組', '影音小組', '詞彙小組', '對談小組', '戲劇小組', 'AI 白話小隊', 'AI 科普漫畫小隊']);
 
     const ROSTER_SLOTS = [
       { key: 'A1', taskKey: 't1', section: 'A',    role: 'T1 摘要心得拆句', defaultNames: '主編小組' },
@@ -410,7 +428,7 @@
       { key: 'B3', taskKey: 't3', section: 'B',    role: 'T3 15字與遊戲',   defaultNames: '詞彙小組' },
       { key: 'B4', taskKey: 't4', section: 'B',    role: 'T4 對談與投票',   defaultNames: '對談小組' },
       { key: 'B5', taskKey: 't5', section: 'B',    role: 'T5 60秒短劇',     defaultNames: '戲劇小組' },
-      { key: 'T6', taskKey: null, section: 'TECH', role: 'T6 科普特派組',   defaultNames: 'AI 白話小隊' }
+      { key: 'T6', taskKey: null, section: 'TECH', role: 'T6 漫畫科普組',   defaultNames: 'AI 科普漫畫小隊' }
     ];
 
     const ROSTER_ROUNDS = [
@@ -433,7 +451,6 @@
 
     window.registerNhshIssue = function (issueObj) {
       if (!issueObj || typeof issueObj !== 'object' || !issueObj.id) return;
-      // 載入每週資料檔時，自動依該週期次／日期填入 A、B 與 Tech Corner 的負責組別
       applyAutoRosterToIssue(issueObj);
       const existingIdx = ISSUES_DATA.findIndex(item => item.id === issueObj.id);
       if (existingIdx >= 0) {
@@ -503,6 +520,10 @@
     const unlockedArticles = {};    // { [pollKey]: true }
     const showVocabHints = {};      // { [pollKey]: boolean }
 
+    // Tech Corner 漫畫 5 題是非題作答狀態（開放免解鎖）
+    const techQuizAnswers = {};     // { [techKey]: { [qIdx]: true | false } }
+    const techQuizChecked = {};     // { [techKey]: boolean }
+
     // 獨立資料檔載入狀態（'loading' | 'ready' | 'error'）
     const dataLoadState = {
       status: 'loading',
@@ -528,7 +549,7 @@
     const clientId = getOrCreateStorageId('nhsh_client_id');
     const sessionId = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
 
-    // 純聲音迷你朗讀播放器狀態
+    // 純聲音迷你朗讀播放器狀態（專供 Section A / B 的 T2 使用）
     let currentAudioRate = 1.0;
     let audioEl = null;
     let activeAudioId = null;
@@ -550,11 +571,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    /**
-     * 安全網址與本地相對資源路徑檢查：
-     * 允許 http(s)://、/path、./path、../path 與站內相對路徑（如 images/avatars/g01.png），
-     * 並封鎖 javascript:、data:、vbscript: 與 protocol-relative（//）網址。
-     */
     function safeHref(url) {
       const trimmed = String(url || '').trim();
       if (!trimmed) return '#';
@@ -635,8 +651,8 @@
       const issue = ISSUES_DATA[currentIssueIndex];
       if (!issue) return;
       let promptText = '';
-      if (target === 't6' && issue.techCorner && issue.techCorner.imagePrompt) {
-        promptText = issue.techCorner.imagePrompt;
+      if (target === 't6' && issue.techCorner) {
+        promptText = issue.techCorner.comicPrompt || issue.techCorner.imagePrompt || '';
       } else if (target === 't2' && issue.articles && issue.articles[currentArticleKey] && issue.articles[currentArticleKey].t2) {
         promptText = issue.articles[currentArticleKey].t2.illustrationPrompt || '';
       }
@@ -809,10 +825,6 @@
       return 0;
     }
 
-    function getActiveRosterRoundIndex() {
-      return resolveIssueRoundIndex(ISSUES_DATA[currentIssueIndex]);
-    }
-
     function formatGroupList(groupNums) {
       if (!Array.isArray(groupNums) || groupNums.length === 0) return '';
       const ranges = [];
@@ -902,7 +914,7 @@
         bDutyGroupsLabel,
         aDutyText: `A 區值日（第 ${roundMeta.round} 次）：${aDutyGroupsLabel}（T1–T5）`,
         bDutyText: `B 區值日（第 ${roundMeta.round} 次）：${bDutyGroupsLabel}（T1–T5）`,
-        t6DutyText: `科普專欄值日（第 ${roundMeta.round} 次）：G${t6Group}（T6・免解鎖開放閱讀）`
+        t6DutyText: `科普漫畫值日（第 ${roundMeta.round} 次）：G${t6Group}（T6・免解鎖開放閱讀）`
       };
     }
 
@@ -944,9 +956,103 @@
       }
     }
 
-    function renderDutyRoster() {}
+    // ==================== 內建插圖、四格漫畫 SVG 與頭像元件 ====================
+    function renderTechComicSvg(theme) {
+      if (theme === 'agent_comic' || theme === 'chef') {
+        return `
+          <svg viewBox="0 0 800 540" class="block h-auto w-full" role="img" aria-label="AI Agent 4-panel explainer comic">
+            <rect width="800" height="540" fill="#F9F6F0" />
 
-    // ==================== 內建插圖與醒目編輯群照片元件 ====================
+            <!-- Panel 1: Chatbot vs Agent -->
+            <rect x="16" y="16" width="376" height="246" rx="14" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
+            <rect x="28" y="28" width="128" height="24" rx="6" fill="#991B1B" />
+            <text x="92" y="45" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="800">PANEL 1 • CHATBOT</text>
+            <!-- Speech bubble left -->
+            <rect x="34" y="64" width="152" height="44" rx="10" fill="#EFEAE0" stroke="#1A1918" stroke-width="2" />
+            <text x="110" y="83" text-anchor="middle" fill="#1A1918" font-family="Inter, sans-serif" font-size="12" font-weight="700">“Are you an</text>
+            <text x="110" y="99" text-anchor="middle" fill="#1A1918" font-family="Inter, sans-serif" font-size="12" font-weight="700">AI Agent?”</text>
+            <!-- Speech bubble right -->
+            <rect x="196" y="60" width="180" height="58" rx="10" fill="#DBEAFE" stroke="#1E3A5F" stroke-width="2" />
+            <text x="286" y="79" text-anchor="middle" fill="#1E3A5F" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">“Nope! I only give text</text>
+            <text x="286" y="95" text-anchor="middle" fill="#1E3A5F" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">advice. I can't use tools</text>
+            <text x="286" y="110" text-anchor="middle" fill="#1E3A5F" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">or take action!”</text>
+            <!-- Student -->
+            <circle cx="102" cy="158" r="22" fill="#FDE68A" stroke="#1A1918" stroke-width="2.5" />
+            <circle cx="95" cy="155" r="2.5" fill="#1A1918" /><circle cx="109" cy="155" r="2.5" fill="#1A1918" />
+            <path d="M96 167 Q102 171 108 167" fill="none" stroke="#1A1918" stroke-width="2" stroke-linecap="round" />
+            <rect x="78" y="182" width="48" height="44" rx="10" fill="#1E3A5F" />
+            <!-- Basic Chatbox icon -->
+            <rect x="242" y="142" width="90" height="66" rx="12" fill="#EFEAE0" stroke="#1A1918" stroke-width="2.5" />
+            <path d="M262 164 h50 M262 179 h38 M262 194 h26" stroke="#57534E" stroke-width="4" stroke-linecap="round" />
+            <text x="204" y="246" text-anchor="middle" fill="#57534E" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">A normal chatbot only replies with text.</text>
+
+            <!-- Panel 2: AI Agent uses tools -->
+            <rect x="408" y="16" width="376" height="246" rx="14" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
+            <rect x="420" y="28" width="144" height="24" rx="6" fill="#1E3A5F" />
+            <text x="492" y="45" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="800">PANEL 2 • USES TOOLS</text>
+            <rect x="424" y="64" width="150" height="44" rx="10" fill="#EFEAE0" stroke="#1A1918" stroke-width="2" />
+            <text x="499" y="83" text-anchor="middle" fill="#1A1918" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">“Plan my trip &amp; check</text>
+            <text x="499" y="99" text-anchor="middle" fill="#1A1918" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">hotel prices!”</text>
+            <rect x="584" y="60" width="184" height="58" rx="10" fill="#FEE2E2" stroke="#991B1B" stroke-width="2" />
+            <text x="676" y="79" text-anchor="middle" fill="#991B1B" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">“On it! Searching</text>
+            <text x="676" y="95" text-anchor="middle" fill="#991B1B" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">websites &amp; updating</text>
+            <text x="676" y="110" text-anchor="middle" fill="#991B1B" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">your calendar!”</text>
+            <!-- Tool icons -->
+            <rect x="444" y="142" width="66" height="58" rx="8" fill="#FEF3C7" stroke="#1A1918" stroke-width="2.2" />
+            <rect x="444" y="142" width="66" height="16" rx="4" fill="#991B1B" />
+            <text x="477" y="182" text-anchor="middle" fill="#1A1918" font-family="Inter, sans-serif" font-size="11" font-weight="800">CALENDAR</text>
+            <circle cx="566" cy="170" r="24" fill="#DBEAFE" stroke="#1E3A5F" stroke-width="3" />
+            <text x="566" y="174" text-anchor="middle" fill="#1E3A5F" font-family="Inter, sans-serif" font-size="10" font-weight="800">WEB</text>
+            <!-- Agent Robot -->
+            <rect x="646" y="138" width="64" height="54" rx="14" fill="#1E3A5F" stroke="#1A1918" stroke-width="2.5" />
+            <circle cx="666" cy="162" r="6" fill="#FEF3C7" /><circle cx="690" cy="162" r="6" fill="#FEF3C7" />
+            <path d="M666 178 Q678 184 690 178" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+            <rect x="652" y="194" width="52" height="32" rx="8" fill="#991B1B" />
+            <text x="596" y="246" text-anchor="middle" fill="#57534E" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">An AI agent uses external tools to finish goals.</text>
+
+            <!-- Panel 3: Plan-Act-Check-Fix Loop -->
+            <rect x="16" y="278" width="376" height="246" rx="14" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
+            <rect x="28" y="290" width="142" height="24" rx="6" fill="#D97706" />
+            <text x="99" y="307" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="800">PANEL 3 • THE LOOP</text>
+            <rect x="52" y="328" width="304" height="44" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+            <text x="204" y="347" text-anchor="middle" fill="#92400E" font-family="Inter, sans-serif" font-size="11.5" font-weight="800">“Oops! Wrong date picked.”</text>
+            <text x="204" y="363" text-anchor="middle" fill="#92400E" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">“Checking result &amp; fixing it now!”</text>
+            <!-- Loop Pills -->
+            <circle cx="204" cy="434" r="46" fill="none" stroke="#1E3A5F" stroke-width="3.5" stroke-dasharray="8 5" />
+            <rect x="164" y="382" width="80" height="22" rx="11" fill="#1E3A5F" />
+            <text x="204" y="397" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.5" font-weight="800">1. PLAN</text>
+            <rect x="242" y="423" width="66" height="22" rx="11" fill="#991B1B" />
+            <text x="275" y="438" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.5" font-weight="800">2. ACT</text>
+            <rect x="160" y="464" width="88" height="22" rx="11" fill="#D97706" />
+            <text x="204" y="479" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.5" font-weight="800">3. CHECK</text>
+            <rect x="98" y="423" width="68" height="22" rx="11" fill="#15803D" />
+            <text x="132" y="438" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10.5" font-weight="800">4. FIX</text>
+            <text x="204" y="509" text-anchor="middle" fill="#57534E" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Agents check their own work and adjust steps.</text>
+
+            <!-- Panel 4: No robot body + Safety Limits -->
+            <rect x="408" y="278" width="376" height="246" rx="14" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
+            <rect x="420" y="290" width="146" height="24" rx="6" fill="#15803D" />
+            <text x="493" y="307" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="800">PANEL 4 • SAFETY</text>
+            <rect x="424" y="324" width="166" height="50" rx="10" fill="#EFEAE0" stroke="#1A1918" stroke-width="2" />
+            <text x="507" y="344" text-anchor="middle" fill="#1A1918" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">“Only the tools you need</text>
+            <text x="507" y="361" text-anchor="middle" fill="#1A1918" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">—no credit card yet!”</text>
+            <rect x="598" y="324" width="168" height="50" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="2" />
+            <text x="682" y="344" text-anchor="middle" fill="#166534" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">“Smart! Small limits</text>
+            <text x="682" y="361" text-anchor="middle" fill="#166534" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">keep tasks safe.”</text>
+            <!-- Shield + Laptop badge (software, no body needed) -->
+            <rect x="454" y="398" width="112" height="72" rx="10" fill="#1E3A5F" stroke="#1A1918" stroke-width="2.5" />
+            <rect x="466" y="410" width="88" height="44" rx="5" fill="#FFFFFF" />
+            <text x="510" y="430" text-anchor="middle" fill="#1E3A5F" font-family="Inter, sans-serif" font-size="10.5" font-weight="800">SOFTWARE</text>
+            <text x="510" y="445" text-anchor="middle" fill="#57534E" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">NO BODY NEEDED</text>
+            <path d="M668 394 L720 412 L714 452 Q694 474 668 482 Q642 474 622 452 L616 412 Z" fill="#15803D" stroke="#1A1918" stroke-width="2.5" />
+            <path d="M648 438 L662 452 L688 422" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="596" y="509" text-anchor="middle" fill="#57534E" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Agents don't need a robot body—just clear limits!</text>
+          </svg>
+        `;
+      }
+      return renderEditorialSvg(theme || 'default');
+    }
+
     function renderEditorialSvg(theme) {
       if (theme === 'wedding') {
         return `
@@ -991,25 +1097,6 @@
           </svg>
         `;
       }
-      if (theme === 'chef') {
-        return `
-          <svg viewBox="0 0 640 340" class="h-full w-full" role="img" aria-label="AI 代理人主廚比喻插圖">
-            <rect width="640" height="340" fill="#EFEAE0" />
-            <circle cx="320" cy="170" r="118" fill="#F9F6F0" stroke="#1A1918" stroke-width="3" />
-            <path d="M270 118 C258 84, 305 70, 320 96 C335 70, 382 84, 370 118 Z" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
-            <rect x="276" y="116" width="88" height="16" rx="4" fill="#FFFFFF" stroke="#1A1918" stroke-width="3.5" />
-            <rect x="270" y="138" width="100" height="72" rx="18" fill="#1E3A5F" />
-            <circle cx="300" cy="170" r="10" fill="#FEF3C7" /><circle cx="340" cy="170" r="10" fill="#FEF3C7" />
-            <path d="M300 192 Q320 202 340 192" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
-            <rect x="130" y="146" width="88" height="106" rx="10" fill="#FFFFFF" stroke="#991B1B" stroke-width="3" />
-            <path d="M148 172 h52 M148 192 h42 M148 212 h48 M148 232 h34" stroke="#991B1B" stroke-width="3" stroke-linecap="round" />
-            <ellipse cx="470" cy="196" rx="52" ry="18" fill="#1A1918" />
-            <rect x="488" y="191" width="60" height="9" rx="4" fill="#1A1918" />
-            <circle cx="465" cy="164" r="11" fill="#D97706" /><circle cx="484" cy="150" r="8" fill="#991B1B" />
-            <text x="320" y="302" text-anchor="middle" fill="#1A1918" font-family="'Playfair Display', serif" font-weight="700" font-size="16" letter-spacing="2">PLAN • ACT • CHECK • FIX</text>
-          </svg>
-        `;
-      }
       return `
         <svg viewBox="0 0 640 340" class="h-full w-full" role="img" aria-label="AI 專欄插圖">
           <rect width="640" height="340" fill="#EFEAE0" />
@@ -1037,6 +1124,51 @@
           ${renderEditorialSvg(theme)}
         </div>
       `;
+    }
+
+    function renderComicStripBox(comicUrl, theme, altText) {
+      const safeUrl = comicUrl ? safeHref(comicUrl) : '';
+      if (safeUrl && safeUrl !== '#') {
+        return `
+          <div class="relative w-full overflow-hidden rounded-xl border-2 border-ink bg-newsprint">
+            <img src="${safeUrl}" alt="${escapeHtml(altText || 'Tech Corner 四格漫畫')}"
+                 class="block h-auto w-full object-contain"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden w-full">${renderTechComicSvg(theme)}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="w-full overflow-hidden rounded-xl border-2 border-ink bg-newsprint">
+          ${renderTechComicSvg(theme)}
+        </div>
+      `;
+    }
+
+    function openComicModal() {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue || !issue.techCorner) return;
+      const tc = issue.techCorner;
+      const modal = document.getElementById('comic-modal');
+      const titleEl = document.getElementById('comic-modal-title');
+      const bodyEl = document.getElementById('comic-modal-body');
+      if (!modal || !bodyEl) return;
+
+      if (titleEl) titleEl.textContent = tc.term || 'Tech Corner Comic';
+      const comicUrl = tc.comicUrl || tc.imageUrl || '';
+      const comicTheme = tc.comicTheme || tc.imageTheme || 'agent_comic';
+      bodyEl.innerHTML = renderComicStripBox(comicUrl, comicTheme, tc.comicCaptionZh || tc.term);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeComicModal() {
+      const modal = document.getElementById('comic-modal');
+      const bodyEl = document.getElementById('comic-modal-body');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (bodyEl) bodyEl.innerHTML = '';
     }
 
     function getGroupBadgeColor(groupStr) {
@@ -1120,6 +1252,137 @@
             `).join('')}
           </div>
         </div>
+      `;
+    }
+
+    // ==================== Tech Corner 5 題 True/False 漫畫互動測驗 ====================
+    function selectTechTf(qIdx, boolVal) {
+      const pollKey = getCurrentPollKey();
+      if (!pollKey) return;
+      if (!techQuizAnswers[pollKey]) techQuizAnswers[pollKey] = {};
+      techQuizAnswers[pollKey][qIdx] = boolVal;
+      techQuizChecked[pollKey] = false;
+      renderNewspaperBody();
+    }
+
+    function submitTechQuiz() {
+      const issue = ISSUES_DATA[currentIssueIndex];
+      const quiz = issue && issue.techCorner && Array.isArray(issue.techCorner.comicQuiz)
+        ? issue.techCorner.comicQuiz
+        : [];
+      if (!quiz.length) return;
+
+      const pollKey = getCurrentPollKey();
+      const bucket = techQuizAnswers[pollKey] || {};
+      let correctCount = 0;
+      quiz.forEach((q, idx) => {
+        if (bucket[idx] === q.answer) correctCount++;
+      });
+
+      techQuizChecked[pollKey] = true;
+      renderNewspaperBody();
+      if (correctCount === quiz.length) {
+        showToast(`太強了！漫畫小測驗 ${correctCount} / ${quiz.length} 全對！`, '🎉');
+      } else {
+        showToast(`答對 ${correctCount} / ${quiz.length} 題，看看下方解析吧！`, '📝');
+      }
+    }
+
+    function resetTechQuiz() {
+      const pollKey = getCurrentPollKey();
+      techQuizAnswers[pollKey] = {};
+      techQuizChecked[pollKey] = false;
+      renderNewspaperBody();
+      showToast('已重設漫畫小測驗', '🔄');
+    }
+
+    function renderTechComicQuizSection(issue, tc) {
+      const quiz = Array.isArray(tc.comicQuiz) ? tc.comicQuiz : [];
+      if (!quiz.length) return '';
+
+      const pollKey = `${issue.id}-TECH`;
+      const bucket = techQuizAnswers[pollKey] || {};
+      const checked = Boolean(techQuizChecked[pollKey]);
+
+      let correctCount = 0;
+      if (checked) {
+        quiz.forEach((q, idx) => {
+          if (bucket[idx] === q.answer) correctCount++;
+        });
+      }
+
+      const itemsHtml = quiz.map((q, idx) => {
+        const picked = bucket[idx]; // true | false | undefined
+        const isCorrect = checked && picked === q.answer;
+        const isWrong = checked && picked !== q.answer;
+        const cardBorder = !checked
+          ? 'border-stone-200 bg-newsprint/50'
+          : (isCorrect ? 'border-emerald-400 bg-emerald-50/60' : 'border-rose-400 bg-rose-50/60');
+
+        return `
+          <div class="rounded-xl border-2 p-4 transition ${cardBorder}">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-ink px-1.5 py-0.5 font-mono text-[10px] font-bold text-newsprint">Q${idx + 1}</span>
+                  ${checked ? (isCorrect
+                    ? '<span class="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">✓ Correct</span>'
+                    : '<span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold text-white">✗ Try Again</span>') : ''}
+                </div>
+                <p class="mt-1.5 text-sm font-bold leading-snug text-ink">${escapeHtml(q.statement || '')}</p>
+                ${q.zh ? `<p class="mt-0.5 text-xs text-stone-500">${escapeHtml(q.zh)}</p>` : ''}
+              </div>
+
+              <div class="flex shrink-0 items-center gap-2">
+                <button type="button" onclick="selectTechTf(${idx}, true)"
+                        class="rounded-xl border-2 px-4 py-2 text-xs font-black tracking-wider transition ${picked === true ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-stone-300 bg-white text-stone-700 hover:border-ink'}">
+                  TRUE
+                </button>
+                <button type="button" onclick="selectTechTf(${idx}, false)"
+                        class="rounded-xl border-2 px-4 py-2 text-xs font-black tracking-wider transition ${picked === false ? 'border-accentRed bg-accentRed text-white shadow-sm' : 'border-stone-300 bg-white text-stone-700 hover:border-ink'}">
+                  FALSE
+                </button>
+              </div>
+            </div>
+
+            ${checked ? `
+              <div class="mt-3 rounded-lg border ${isCorrect ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-rose-200 bg-rose-50 text-rose-900'} px-3 py-2 text-xs leading-relaxed">
+                <span class="font-bold">Answer: ${q.answer ? 'TRUE' : 'FALSE'}</span>
+                ${q.explanation ? ` — ${escapeHtml(q.explanation)}` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-7">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-stone-300 pb-3">
+            <div>
+              <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Comic Quick Check • Open to All</span>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">讀完漫畫小測驗（5 True / False Questions）</h3>
+              <p class="mt-0.5 text-xs text-stone-600">免解鎖直接作答！讀完上方四格漫畫就能回答全部 5 題是非題。</p>
+            </div>
+            ${checked ? `
+              <span class="rounded-full ${correctCount === quiz.length ? 'bg-emerald-700' : 'bg-accentBlue'} px-3.5 py-1.5 font-mono text-xs font-bold text-white">
+                得分：${correctCount} / ${quiz.length}
+              </span>
+            ` : ''}
+          </div>
+
+          <div class="space-y-3">${itemsHtml}</div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-200 pt-4">
+            <button type="button" onclick="submitTechQuiz()"
+                    class="rounded-xl bg-ink px-5 py-2.5 text-xs font-bold text-newsprint shadow-sm transition hover:bg-accentRed sm:text-sm">
+              送出批改 / Check Answers ✓
+            </button>
+            <button type="button" onclick="resetTechQuiz()"
+                    class="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-600 hover:border-ink hover:text-ink">
+              重做測驗
+            </button>
+          </div>
+        </section>
       `;
     }
 
@@ -1550,7 +1813,7 @@
       `;
     }
 
-    // ==================== 迷你純聲音朗讀播放器（MP3 / M4A ＋ DEMO 語音示範） ====================
+    // ==================== 迷你純聲音朗讀播放器（專供 Section A / B 的 T2 使用） ====================
     function stopAllAudio() {
       if (audioProgressTimer) {
         clearInterval(audioProgressTimer);
@@ -1583,14 +1846,9 @@
       updateAudioBarDOM();
     }
 
-    function getDemoReadingScript(playerId) {
+    function getDemoReadingScript() {
       const issue = ISSUES_DATA[currentIssueIndex];
-      if (!issue) return 'Welcome to The NHSH Times.';
-      if (playerId.endsWith('-TECH') && issue.techCorner) {
-        const tc = issue.techCorner;
-        return [tc.term, ...(tc.bullets || []).map(b => b.en)].join('. ');
-      }
-      const art = issue.articles && issue.articles[currentArticleKey];
+      const art = issue && issue.articles && issue.articles[currentArticleKey];
       if (art && art.featuredArticle && Array.isArray(art.featuredArticle.paragraphs)) {
         return art.featuredArticle.paragraphs.join(' ');
       }
@@ -1599,17 +1857,11 @@
 
     function toggleAudioPlay(playerId) {
       const issue = ISSUES_DATA[currentIssueIndex];
-      if (!issue) return;
+      if (!issue || !issue.articles || !issue.articles[currentArticleKey] || !issue.articles[currentArticleKey].t2) return;
 
-      let url = '';
-      let durLabel = '01:30';
-      if (currentArticleKey === 'TECH' && issue.techCorner) {
-        url = String(issue.techCorner.audioUrl || '').trim();
-        durLabel = issue.techCorner.audioDuration || '00:55';
-      } else if (issue.articles && issue.articles[currentArticleKey] && issue.articles[currentArticleKey].t2) {
-        url = String(issue.articles[currentArticleKey].t2.audioUrl || '').trim();
-        durLabel = issue.articles[currentArticleKey].t2.audioDuration || '01:30';
-      }
+      const t2 = issue.articles[currentArticleKey].t2;
+      const url = String(t2.audioUrl || '').trim();
+      const durLabel = t2.audioDuration || '01:30';
 
       if (activeAudioId === playerId && isAudioPlaying) {
         if (url.startsWith('DEMO_')) {
@@ -1646,7 +1898,7 @@
         audioTotalSec = demoSpeechTargetSec;
         if ('speechSynthesis' in window) {
           try {
-            const utter = new SpeechSynthesisUtterance(getDemoReadingScript(playerId));
+            const utter = new SpeechSynthesisUtterance(getDemoReadingScript());
             utter.lang = 'en-US';
             utter.rate = currentAudioRate;
             utter.onend = () => {
@@ -2254,7 +2506,6 @@
         .sort((a, b) => b.length - a.length)
         .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
       if (!patterns.length) return html;
-      // 使用單一聯合正規表示式一次替換，避免後續短字誤傷已插入的 <mark> 標籤屬性
       const re = new RegExp(`(${patterns.join('|')})`, 'gi');
       return html.replace(re, '<mark class="vocab-highlight">$1</mark>');
     }
@@ -2796,76 +3047,122 @@
         return `<div class="rounded-2xl border border-stone-300 bg-white p-8 text-center text-sm text-stone-600">本期尚未收錄 Tech Corner 科普專欄內容。</div>`;
       }
 
-      const tcAuthor = tc.author || { group: tc.group || 'G11', role: 'T6 科普特派組', names: 'AI 白話小隊', avatarUrl: '' };
+      const tcAuthor = tc.author || { group: tc.group || 'G11', role: 'T6 漫畫科普組', names: 'AI 科普漫畫小隊', avatarUrl: '' };
+      const comicUrl = tc.comicUrl || tc.imageUrl || '';
+      const comicTheme = tc.comicTheme || tc.imageTheme || 'agent_comic';
+      const comicCaptionEn = tc.comicCaptionEn || tc.imageCaptionEn || '';
+      const comicCaptionZh = tc.comicCaptionZh || tc.imageCaptionZh || '';
+      const comicPrompt = tc.comicPrompt || tc.imagePrompt || '';
+      const sources = Array.isArray(tc.sources) ? tc.sources : [];
 
       return `
         <div class="space-y-8 fade-in">
+          <!-- 漫畫主卡（免錄音、免解鎖、可點擊放大閱讀） -->
           <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-7">
             <div class="flex flex-col gap-4 border-b border-stone-300 pb-5 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="rounded bg-accentBlue px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">${escapeHtml(tc.category || 'TECH CORNER • ELI5')}</span>
+                  <span class="rounded bg-accentBlue px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">${escapeHtml(tc.category || 'TECH CORNER • 4-PANEL COMIC')}</span>
                   <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">免解鎖開放閱讀</span>
                 </div>
                 <h2 class="mt-2 font-serifEn text-3xl font-black text-ink sm:text-4xl">${escapeHtml(tc.term || '')}</h2>
                 <p class="mt-2 font-serifZh text-lg font-bold text-accentRed">💡 ${escapeHtml(tc.metaphorTitle || '')}</p>
               </div>
 
-              <!-- 放大的科普特派組頭像卡片 -->
+              <!-- 放大的科普漫畫組頭像卡片（自動依輪值抓取 Gx 照片） -->
               <div class="flex shrink-0 items-center gap-3 rounded-2xl border border-stone-300 bg-newsprint px-4 py-3 shadow-sm">
                 ${renderAvatarCircle(tcAuthor, 'h-16 w-16', 'text-base')}
                 <div>
-                  <div class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Explainer Team</div>
+                  <div class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Comic Team</div>
                   <div class="text-sm font-black text-ink">${escapeHtml(tcAuthor.group || '')}｜${escapeHtml(tcAuthor.names || '')}</div>
-                  <div class="text-[11px] text-stone-600">${escapeHtml(tcAuthor.role || 'T6 科普特派組')}</div>
+                  <div class="text-[11px] text-stone-600">${escapeHtml(tcAuthor.role || 'T6 漫畫科普組')}</div>
                 </div>
               </div>
             </div>
 
-            <!-- 迷你純聲音科普解說播放條 -->
+            <!-- 漫畫放大操作列＋四格漫畫主視覺 -->
             <div class="mt-5">
-              ${renderMiniAudioBar(`${issue.id}-TECH`, tc.audioUrl, tc.audioDuration, `T6 ${tc.group ? tc.group + ' ' : ''}白話科普配音`)}
-            </div>
-
-            <div class="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start">
-              <div class="lg:col-span-6">
-                ${renderIllustrationBox(tc.imageUrl, tc.imageTheme || 'chef', tc.imageCaptionZh || tc.term)}
-                ${tc.imageCaptionEn ? `<p class="mt-3 text-xs font-semibold leading-relaxed text-ink">${escapeHtml(tc.imageCaptionEn)}</p>` : ''}
-                ${tc.imageCaptionZh ? `<p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(tc.imageCaptionZh)}</p>` : ''}
-                ${tc.imagePrompt ? `
-                  <details class="mt-3 rounded-lg border border-stone-200 bg-newsprint p-2.5 text-[11px]">
-                    <summary class="cursor-pointer font-bold text-accentBlue">查看公開 AI 生圖 Prompt</summary>
-                    <p class="mt-2 font-mono leading-relaxed text-stone-600">${escapeHtml(tc.imagePrompt)}</p>
-                    <button type="button" onclick="copyPromptByTarget('t6')"
-                            class="mt-2 rounded bg-ink px-2.5 py-1 text-[10px] font-bold text-newsprint hover:bg-accentRed">
-                      📋 複製 Prompt
-                    </button>
-                  </details>
-                ` : ''}
+              <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-stone-700">📖 讀完下方 4 格漫畫，馬上挑戰 5 題是非題！</span>
+                <button type="button" onclick="openComicModal()"
+                        class="rounded-xl bg-ink px-3.5 py-1.5 text-xs font-bold text-newsprint shadow-sm transition hover:bg-accentRed">
+                  放大閱讀漫畫 ⤢
+                </button>
               </div>
 
-              <div class="space-y-3 lg:col-span-6">
-                <h3 class="font-serifZh text-lg font-black text-ink">3 句中英白話懶人包</h3>
-                ${(tc.bullets || []).map((b, i) => `
-                  <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
-                    <div class="flex items-start gap-3">
-                      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-xs font-bold text-newsprint">${i + 1}</span>
+              <button type="button" onclick="openComicModal()" class="group block w-full text-left focus:outline-none" aria-label="點擊放大閱讀四格漫畫">
+                <div class="transition group-hover:opacity-95">
+                  ${renderComicStripBox(comicUrl, comicTheme, comicCaptionZh || tc.term)}
+                </div>
+              </button>
+
+              ${(comicCaptionEn || comicCaptionZh) ? `
+                <div class="mt-3 rounded-xl border border-stone-200 bg-newsprint px-4 py-3">
+                  ${comicCaptionEn ? `<p class="text-xs font-semibold leading-relaxed text-ink sm:text-sm">${escapeHtml(comicCaptionEn)}</p>` : ''}
+                  ${comicCaptionZh ? `<p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(comicCaptionZh)}</p>` : ''}
+                </div>
+              ` : ''}
+
+              ${comicPrompt ? `
+                <details class="mt-3 rounded-lg border border-stone-200 bg-newsprint p-2.5 text-[11px]">
+                  <summary class="cursor-pointer font-bold text-accentBlue">查看公開 AI 生圖 Prompt</summary>
+                  <p class="mt-2 font-mono leading-relaxed text-stone-600">${escapeHtml(comicPrompt)}</p>
+                  <button type="button" onclick="copyPromptByTarget('t6')"
+                          class="mt-2 rounded bg-ink px-2.5 py-1 text-[10px] font-bold text-newsprint hover:bg-accentRed">
+                    📋 複製 Prompt
+                  </button>
+                </details>
+              ` : ''}
+            </div>
+
+            <!-- 三源三角查證紀錄（官方／百科 vs. 對話式 AI vs. 影音／實測） -->
+            ${sources.length > 0 ? `
+              <div class="mt-5 rounded-xl border border-stone-300 bg-newsprintDark/50 p-4">
+                <div class="mb-2.5 text-[10px] font-bold tracking-widest text-accentBlue uppercase">Fact-Checked via 3 Sources • 三源交叉查證</div>
+                <div class="grid gap-2.5 sm:grid-cols-3">
+                  ${sources.map(s => {
+                    const href = s.url ? safeHref(s.url) : '#';
+                    return `
+                      <div class="rounded-lg border border-stone-200 bg-white p-3 text-xs">
+                        <span class="inline-block rounded bg-newsprintDark px-1.5 py-0.5 text-[10px] font-bold text-ink">${escapeHtml(s.type || 'Source')}</span>
+                        <div class="mt-1.5 font-bold text-ink">
+                          ${href !== '#' ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-accentBlue underline decoration-stone-300 hover:text-accentRed">${escapeHtml(s.title || s.url)} ↗</a>` : escapeHtml(s.title || '')}
+                        </div>
+                        ${s.note ? `<p class="mt-1 text-[11px] leading-snug text-stone-600">${escapeHtml(s.note)}</p>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- 選配重點懶人包（舊版資料相容顯示） -->
+            ${Array.isArray(tc.bullets) && tc.bullets.length > 0 ? `
+              <details class="mt-4 rounded-xl border border-stone-200 bg-newsprint p-4">
+                <summary class="cursor-pointer font-serifZh text-sm font-black text-ink">📌 展開 3 句中英重點整理（Quick Recap）</summary>
+                <div class="mt-3 space-y-2.5">
+                  ${tc.bullets.map((b, i) => `
+                    <div class="flex items-start gap-3 rounded-lg border border-stone-200 bg-white p-3">
+                      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[11px] font-bold text-newsprint">${i + 1}</span>
                       <div>
-                        <p class="text-sm font-bold leading-relaxed text-ink">${escapeHtml(b.en || '')}</p>
-                        <p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(b.zh || '')}</p>
+                        <p class="text-xs font-bold leading-relaxed text-ink sm:text-sm">${escapeHtml(b.en || '')}</p>
+                        <p class="mt-0.5 text-xs leading-relaxed text-stone-600">${escapeHtml(b.zh || '')}</p>
                       </div>
                     </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
+                  `).join('')}
+                </div>
+              </details>
+            ` : ''}
           </section>
+
+          <!-- 讀者互動：5 題漫畫 True / False 測驗 -->
+          ${renderTechComicQuizSection(issue, tc)}
 
           <!-- 跨週次 AI 詞彙小百科索引 -->
           <section class="rounded-2xl border border-stone-300 bg-newsprintDark/60 p-5">
             <div class="mb-3 flex items-center justify-between gap-2">
-              <h3 class="font-serifZh text-base font-black text-ink">📚 AI 詞彙小百科索引（跨週次累積）</h3>
-              <span class="font-mono text-[11px] font-bold text-stone-600">${ISSUES_DATA.filter(x => x.techCorner).length} Terms</span>
+              <h3 class="font-serifZh text-base font-black text-ink">📚 AI 科普漫畫小百科索引（跨週次累積）</h3>
+              <span class="font-mono text-[11px] font-bold text-stone-600">${ISSUES_DATA.filter(x => x.techCorner).length} Comics</span>
             </div>
             <div class="flex flex-wrap gap-2">
               ${ISSUES_DATA.map((item, idx) => {
@@ -2938,7 +3235,6 @@
 
       if (currentArticleKey === 'TECH') {
         main.innerHTML = renderTechCornerSection(issue);
-        updateAudioBarDOM();
         return;
       }
 
@@ -2980,7 +3276,6 @@
       dataLoadState.failedFiles = [];
       renderAll();
 
-      // 清除先前重新載入前掛載的資料腳本標籤
       document.querySelectorAll('script[data-nhsh-data="1"]').forEach(el => el.remove());
 
       try {
@@ -3006,7 +3301,6 @@
       ISSUES_DATA.length = 0;
       const cacheQuery = version ? `?v=${encodeURIComponent(version)}` : `?t=${Date.now()}`;
 
-      // 依序載入，確保週次目錄完全依照 manifest.js 由新到舊排序
       for (const filePath of fileList) {
         const cleanPath = String(filePath || '').trim();
         if (!cleanPath) continue;
@@ -3049,6 +3343,7 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeGameModal();
+          closeComicModal();
           closeTeacherModal();
         }
       });
