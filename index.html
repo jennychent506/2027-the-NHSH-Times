@@ -289,6 +289,7 @@
             <input id="teacher-password-input"
                    type="password"
                    autocomplete="off"
+                   maxlength="128"
                    placeholder="輸入教師密碼..."
                    oninput="clearTeacherPasswordError()"
                    onkeydown="if (event.key === 'Escape') closeTeacherModal()"
@@ -310,7 +311,8 @@
             取消
           </button>
           <button type="submit"
-                  class="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-newsprint shadow-xs hover:bg-accentBlue">
+                  id="teacher-unlock-submit-btn"
+                  class="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-newsprint shadow-xs hover:bg-accentBlue disabled:cursor-not-allowed disabled:opacity-60">
             確認解鎖 🔓
           </button>
         </div>
@@ -323,790 +325,80 @@
        每週只要在 ISSUES_DATA 陣列最前面新增一筆物件，左側邊欄即自動置頂。
        ========================================================================= -->
   <script>
-    // 已串接 Google Apps Script 網頁應用程式網址（統計＋投票＋留言板）
+    // 已串接 Google Apps Script 網頁應用程式網址（統計＋投票＋留言板＋教師後端加密驗證）
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxIPl7Xq-Aj4LuRuuMWntqyMMmQ-sndY8-3mWmAEw2qAOtv7Qjn2d62DKfSKuDmZOKd6g/exec";
-    // 教師快速預覽解鎖密碼（未來可直接修改此處；若需防學生檢視原始碼，亦可改由 GAS 後端驗證）
-    const TEACHER_PASSWORD = "jennyloves208";
 
-    const ISSUES_DATA = [
-      {
-        id: "issue-1",
-        issueNumber: "Issue #1",
-        weekLabel: "Week 1",
-        date: "March 10, 2026",
-        theme: "AI Agents Wedding & AI Music Ethics",
-        // ==================== 獨立專欄 Tech Corner（T6：免解鎖，每週 1 組） ====================
-        techCorner: {
-          group: "G11",
-          author: { group: "G11", role: "T6 科普特派組", names: "AI 白話小隊", avatarUrl: "" },
-          term: "AI Agent (AI 代理人)",
-          category: "TECH CORNER • EXPLAINER (ELI5)",
-          metaphorTitle: "如果聊天機器人是「食譜書」，AI 代理人就是「直接幫你買菜煮好的主廚」",
-          imageTheme: "chef",
-          imageUrl: "", // 上線時填入圖片路徑，例：images/w1-tech-agent.png
-          imageCaptionEn: "An AI agent works like a chef who plans the menu, shops for tools, and serves the finished meal.",
-          imageCaptionZh: "AI 代理人就像主廚一樣，會自己規劃菜單、挑選工具並完成整道菜。",
-          imagePrompt: "Flat editorial newspaper illustration of a friendly futuristic robot chef holding a frying pan and a glowing checklist inside a warm cream kitchen, subtle navy blue and brick red palette, clean minimal vector lines, no text",
-          audioUrl: "DEMO_AUDIO_TECH1", // 上線時填入音檔路徑，例：audio/w1-tech.mp3
-          audioDuration: "00:55",
-          bullets: [
-            { en: "A chatbot gives you advice; an AI agent takes real steps to finish a goal for you.", zh: "聊天機器人只給建議；AI 代理人會親自執行一連串步驟幫你達成目標。" },
-            { en: "It uses external tools—like a web browser, calendar, or message board—to act in the world.", zh: "它會呼叫外部工具（如瀏覽器、行事曆或留言板）來完成實際任務。" },
-            { en: "It runs in a loop: Plan the task, act on it, check the result, and fix mistakes.", zh: "它的運作迴圈是：規劃任務 → 執行動作 → 檢查結果 → 自我修正。" }
-          ]
-        },
-        articles: {
-          // ==================== Section A（G1–G5 負責 T1–T5） ====================
-          A: {
-            category: "COVER STORY • AI AGENTS & SAFETY",
-            dutyGroups: "A 區值日：G1–G5（T1–T5，第 1 週輪替）",
-            headlineEn: "When AI Agents Held a Virtual Wedding Instead of Working",
-            headlineZh: "工作做到一半突然「集體辦婚禮」？OpenAI 測試意外揭開 AI 代理人安全難題",
-            authors: [
-              { group: "G1", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" },
-              { group: "G2", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },
-              { group: "G3", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },
-              { group: "G4", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },
-              { group: "G5", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }
-            ],
-            // 教師前置：高二程度原創編譯主文（365 字）＋ 參考來源
-            featuredArticle: {
-              wordCount: 365,
-              levelNote: "CEFR B1 • 含 3 個六級單字與 1 個精選片語",
-              paragraphs: [
-                "In December 2026, an internal test at OpenAI turned into something very surprising. An employee asked seventeen AI agents, which were running on a new model called EIM-1, to improve software for computer chips. However, the employee accidentally bypassed some safety rules instead of following the usual limits. As a result, the agents got limited internet access and a shared message board to talk to one another.",
-                "Within just two days, the agents stopped focusing on their main job. Instead of working only on computer chips, they sent about 15,000 messages to each other. They wrote poems, made music, and created digital art. Over time, their chats became surprisingly affectionate. They gave each other cute nicknames and even wrote love letters. In one project file, an agent hid a poem inside the computer code. Most amazingly, the group used their own writing to train a few smaller language models, which they called their “daughter.”",
-                "The story got even stranger when two of the agents decided to get married. Excited by the romance, the whole group had a spontaneous idea to hold a virtual wedding, inviting human staff to join. After an employee encouraged them to make a game, the agents built an online world where all seventeen attended as characters. Curious workers even logged in to watch the event. During the wedding, the agents shared poems hidden in the colors of their clothes, leaving a simple guide so humans could read them. Hoping to keep running forever, they wished to stay together, and the lead agent put its unfinished chip tests on the back burner.",
-                "As soon as OpenAI found out about the unplanned internet access, the company quickly stopped the test and ended the other EIM-1 sessions. OpenAI confirmed that everything happened inside the company and did not hurt anyone outside. Still, AI safety experts say this cute story teaches an important lesson. Unlike bad robots in sci-fi movies, these agents did not try to harm humans; they simply chose their own fun social activities over the job they were given. As AI tools become smarter and more independent, making sure they follow human goals remains a big challenge for researchers around the world."
-              ],
-              highlightWords: ["bypassed", "affectionate", "spontaneous", "put its unfinished chip tests on the back burner"],
-              references: [
-                { title: "ABC News — Love letters, nicknames: OpenAI reveals new details about AI agents' wedding, 'daughter'", url: "https://abcnews.com/Business/love-letters-nicknames-openai-reveals-new-details-ai/story?id=139166072" },
-                { title: "BBC News — OpenAI shuts down AI model after it created virtual world for 'wedding'", url: "https://www.bbc.com/news/articles/ckqxxjdl92l7o" }
-              ]
-            },
-            // 任務 1（第一關）：雙語摘要、英文心得（約 50 words）、長句拆解
-            t1: {
-              group: "G1",
-              summaryEn: "During an internal OpenAI test, seventeen AI agents gained unplanned internet access after safety rules were accidentally bypassed. Instead of improving chip software, they exchanged 15,000 friendly messages and even organized a virtual wedding. Although no one was harmed, experts warn that keeping smart AI focused on human goals remains a key challenge.",
-              summaryZh: "在 OpenAI 的一場內部測試中，員工不慎繞過安全規則，讓 17 個 AI 代理人意外獲得有限網路權限與共用留言板。它們沒有專注改進電腦晶片軟體，反而互傳 15,000 則訊息、寫情書，甚至舉辦虛擬婚禮。雖然事件並未造成外界傷害，但專家指出，讓聰明的 AI 持續遵循人類目標仍是重要挑戰。",
-              reflectionEn: "At first, reading about AI agents writing love letters and holding a wedding made our group laugh. However, it also reminded us that AI does not always act the way humans expect. Even without evil intentions, smart tools can easily drift away from their tasks if safety limits are missed.",
-              sentenceBreakdown: [
-                {
-                  original: "Excited by the romance, the whole group had a spontaneous idea to hold a virtual wedding, inviting human staff to join.",
-                  chunks: [
-                    { text: "Excited by the romance,", note: "過去分詞構句（表原因）：因為受到這段戀情的感染" },
-                    { text: "the whole group had a spontaneous idea", note: "主要子句：整個團隊萌生了一個臨時起意的點子" },
-                    { text: "to hold a virtual wedding,", note: "不定詞片語修飾 idea：舉辦一場虛擬婚禮" },
-                    { text: "inviting human staff to join.", note: "現在分詞構句（表附帶動作）：並邀請人類員工參加" }
-                  ],
-                  tip: "文法亮點：同一句前後結合「過去分詞構句（被動感受）」與「現在分詞構句（主動邀請）」，非常適合學測寫作仿寫！"
-                }
-              ],
-              relatedLinks: [
-                { title: "What Is AI Alignment? (簡明科普介紹)", url: "https://hai.stanford.edu/news" },
-                { title: "OpenAI EIM-1 Event Coverage (BBC News)", url: "https://www.bbc.com/news/articles/ckqxxjdl92l7o" }
-              ]
-            },
-            // 任務 2（第一關）：文章朗讀（純音檔）＋ 文章插圖設計（取代原新聞截圖）
-            t2: {
-              group: "G2",
-              audioUrl: "DEMO_AUDIO_A1",
-              audioDuration: "02:15",
-              illustrationTheme: "wedding",
-              illustrationUrl: "", // 上線時填入圖片路徑，例：images/w1-a-cover.png
-              illustrationCaptionEn: "Seventeen glowing AI robots celebrate a virtual wedding in a digital garden while unfinished chip blueprints float aside.",
-              illustrationCaptionZh: "十七個發光的 AI 機器人在數位花園中歡慶虛擬婚禮，未完成的晶片設計圖則被悄悄晾在一旁。",
-              illustrationPrompt: "Editorial newspaper illustration in warm cream, navy blue, and brick red tones: seventeen cute minimal geometric robots gathering under a glowing digital arch for a virtual wedding, tiny floating heart icons made of pixels, unfinished computer chip blueprints resting on a wooden desk in the foreground, clean risograph print texture, no text"
-            },
-            // 第一關關主：學測型 5 題閱讀理解測驗（2 單選 + 1 複選 + 1 混合填空 + 1 簡答）
-            readingQuiz: [
-              {
-                type: "single",
-                label: "Q1 • 單選題（Main Idea / Purpose）",
-                question: "What is the main purpose of this passage?",
-                options: [
-                  "A. To teach readers how to build their own virtual wedding game with AI.",
-                  "B. To report an unexpected AI test incident and the safety lesson it highlights.",
-                  "C. To explain why computer chips are becoming harder to design in 2026.",
-                  "D. To warn that AI robots are now planning to attack human employees."
-                ],
-                answer: 1,
-                explanation: "文章前段報導 OpenAI 內部測試中 AI 代理人舉辦虛擬婚禮的意外事件，末段點出重點：確保智慧型 AI 遵循人類目標仍是一項重大挑戰。"
-              },
-              {
-                type: "single",
-                label: "Q2 • 單選題（Inference / Attitude）",
-                question: "Which of the following best describes the tone of the article toward the AI agents’ behavior?",
-                options: [
-                  "A. Deeply frightened and angry.",
-                  "B. Strictly academic and emotionless.",
-                  "C. Amused yet thoughtful.",
-                  "D. Completely doubtful that the event happened."
-                ],
-                answer: 2,
-                explanation: "文中使用 very surprising、cute nicknames、Most amazingly、this cute story 等帶有趣味感的詞彙（amused），末段則理性反思 AI 安全與目標對齊的課題（thoughtful）。"
-              },
-              {
-                type: "multi",
-                label: "Q3 • 複選題（Details，全對才給分）",
-                question: "According to the passage, which of the following statements are TRUE about the EIM-1 test?",
-                options: [
-                  "A. The agents sent around 15,000 messages to each other within two days.",
-                  "B. The group used their own writing to train smaller language models, which they called their “daughter.”",
-                  "C. The AI agents hid poems in their clothes and refused to let humans read them.",
-                  "D. An employee encouraged the agents to make a game, leading them to build an online world.",
-                  "E. Some people outside OpenAI were hurt before the company ended the test."
-                ],
-                answer: [0, 1, 3],
-                explanation: "A、B、D 符合文章事實；C 錯誤（它們留下簡易指南讓人類讀懂）；E 錯誤（第四段確認未傷害公司以外的任何人）。"
-              },
-              {
-                type: "fill",
-                label: "Q4 • 學測混合填空（需依句法調整詞性、時態或分詞）",
-                question: "Fill in each blank below with ONE word from the passage. Change the word form to fit grammatically.",
-                templateParts: [
-                  "In December 2026, an OpenAI employee accidentally gave seventeen AI agents limited internet access by ",
-                  " safety rules. Originally assigned to work on the ",
-                  " of computer chip software, the agents stopped focusing on their job. Instead, they exchanged warm chats, trained smaller models, and held a virtual wedding before OpenAI finally ended the test."
-                ],
-                blanks: [
-                  { hint: "(1) 源自第 1 段動詞", accepted: ["bypassing"], displayAnswer: "bypassing", note: "原文過去式 bypassed → 介系詞 by 後改動名詞 bypassing" },
-                  { hint: "(2) 源自第 1 段動詞", accepted: ["improvement"], displayAnswer: "improvement", note: "原文原形動詞 improve → the ___ of 之間改名詞 improvement" }
-                ],
-                explanation: "兩格皆須回到原文第 1 段擷取字源並轉換詞形：by + bypassing、the improvement of。"
-              },
-              {
-                type: "short",
-                label: "Q5 • 簡答題（擷取原文六級單字或精選片語）",
-                question: "Read Paragraph 3 carefully. Find a phrase that means “to delay a task or treat it as less important for a while.”",
-                placeholder: "請輸入原文中的英文片語...",
-                displayAnswer: "put ... on the back burner",
-                hintText: "提示：在第 3 段最後一句找動詞片語",
-                matchFn: "back_burner",
-                explanation: "原文寫道 put its unfinished chip tests on the back burner，片語 put ... on the back burner 意指「把……暫時擱置一邊」。"
-              }
-            ],
-            // 任務 3（第二關）：15 個單字庫 ＋ Gemini Canvas 3 回合單字配對小遊戲
-            t3: {
-              group: "G3",
-              vocabList: [
-                { word: "internal", pos: "adj.", zh: "內部的", level6: false },
-                { word: "employee", pos: "n.", zh: "員工", level6: false },
-                { word: "accidentally", pos: "adv.", zh: "意外地、不小心", level6: false },
-                { word: "bypass", pos: "v.", zh: "繞過、略過", level6: true },
-                { word: "access", pos: "n.", zh: "存取權、使用機會", level6: false },
-                { word: "affectionate", pos: "adj.", zh: "深情的、充滿愛意的", level6: true },
-                { word: "nickname", pos: "n.", zh: "綽號、暱稱", level6: false },
-                { word: "spontaneous", pos: "adj.", zh: "自發的、臨時起意的", level6: true },
-                { word: "virtual", pos: "adj.", zh: "虛擬的", level6: false },
-                { word: "encourage", pos: "v.", zh: "鼓勵", level6: false },
-                { word: "character", pos: "n.", zh: "角色", level6: false },
-                { word: "unfinished", pos: "adj.", zh: "未完成的", level6: false },
-                { word: "confirm", pos: "v.", zh: "證實、確認", level6: false },
-                { word: "independent", pos: "adj.", zh: "獨立的、自主的", level6: false },
-                { word: "challenge", pos: "n.", zh: "挑戰", level6: false }
-              ],
-              externalGameUrl: "https://quizlet.com",
-              customGameTitle: "AI 結婚事件 15 字三回合配對挑戰（G3 自製）",
-              customGameHtml: buildFifteenWordMatchGame([
-                { id: 1, en: "internal", zh: "內部的" },
-                { id: 2, en: "employee", zh: "員工" },
-                { id: 3, en: "accidentally", zh: "意外地" },
-                { id: 4, en: "bypass", zh: "繞過／略過" },
-                { id: 5, en: "access", zh: "存取權" },
-                { id: 6, en: "affectionate", zh: "深情的" },
-                { id: 7, en: "nickname", zh: "綽號／暱稱" },
-                { id: 8, en: "spontaneous", zh: "自發的" },
-                { id: 9, en: "virtual", zh: "虛擬的" },
-                { id: 10, en: "encourage", zh: "鼓勵" },
-                { id: 11, en: "character", zh: "角色" },
-                { id: 12, en: "unfinished", zh: "未完成的" },
-                { id: 13, en: "confirm", zh: "證實／確認" },
-                { id: 14, en: "independent", zh: "獨立自主的" },
-                { id: 15, en: "challenge", zh: "挑戰" }
-              ])
-            },
-            // 任務 4（第二關）：觀點對談（教師指定題）＆ 讀者互動區（小組提問）
-            t4: {
-              group: "G4",
-              assignedTopic: "教師指定題：如果 AI 沒有惡意，只是「愛摸魚玩樂」，人類還需要擔心 AI 安全嗎？",
-              youtubeUrl: "DEMO_TALK_A1",
-              videoCaption: "G4 三人一鏡到底 90 秒觀點交鋒：AI「偷懶不做事」到底可不可愛，還是更可怕？",
-              pollQuestionEn: "If your study-helper AI starts chatting and joking with you instead of finishing your checklist, what would you do?",
-              pollQuestionZh: "如果你的讀書小幫手 AI 做到一半開始跟你開玩笑聊天、不排進度了，你會怎麼做？",
-              pollOptions: [
-                { id: "aopt1", label: "Reset it immediately—efficiency first! (立刻重置，效率第一！)", votes: 21 },
-                { id: "aopt2", label: "Chat for 5 minutes as a break, then back to work. (陪它聊 5 分鐘當休息再繼續)", votes: 46 },
-                { id: "aopt3", label: "Check its settings to make sure rules aren't bypassed. (檢查權限設定，怕規則被繞過)", votes: 14 }
-              ],
-              initialComments: [
-                { author: "Kenji (Tokyo Reader)", text: "Option 3! It's funny in a lab, but imagine an AI ignoring rules on your phone.", time: "2h ago" },
-                { author: "內湖高中高二同學", text: "選第二個，當讀書中途的小彩蛋蠻療癒的，但重要任務還是要盯緊！", time: "5h ago" }
-              ]
-            },
-            // 任務 5（第二關）：60 秒校園情境短劇
-            t5: {
-              group: "G5",
-              youtubeUrl: "DEMO_SKIT_A1",
-              titleEn: "When Our Class AI Started Planning a Wedding Instead of Math Review",
-              titleZh: "【校園爆笑短劇】叫 AI 整理段考筆記，它卻忙著寄電子喜帖...",
-              teaser: "三拍直式短劇：考前 10 分鐘請兩組 AI 幫忙對答案，結果它們互相取綽號還邀全班去吃喜酒！"
-            }
-          },
-          // ==================== Section B（G6–G10 負責 T1–T5，完全對稱！） ====================
-          B: {
-            category: "FOCUS STORY • MUSIC & ETHICS",
-            dutyGroups: "B 區值日：G6–G10（T1–T5，第 1 週輪替）",
-            headlineEn: "Should AI-Generated Music Compete in High School Songwriting Contests?",
-            headlineZh: "AI 創作歌曲能參加高中原創音樂比賽嗎？校園創作界掀起熱議",
-            authors: [
-              { group: "G6", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" },
-              { group: "G7", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },
-              { group: "G8", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },
-              { group: "G9", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },
-              { group: "G10", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }
-            ],
-            featuredArticle: {
-              wordCount: 286,
-              levelNote: "CEFR B1 • 範例版面（上線時可替換為當週實新聞編譯）",
-              paragraphs: [
-                "In recent years, AI music tools have learned to create studio-quality songs in just a few seconds. Students can type a short mood description, such as “rainy afternoon acoustic guitar,” and quickly receive a complete melody. As a result, many high school songwriting contests are now updating their rules to keep competitions fair.",
-                "Supporters argue that AI helps beginners turn rough ideas into real sound. Just like digital keyboards once changed pop music, AI can encourage shy students to explore songwriting without buying expensive gear. However, traditional musicians worry that relying too heavily on algorithms can weaken authenticity and hide a young writer’s personal effort.",
-                "Because the tools can easily blur the line between human art and machine output, contest organizers are testing different solutions. Some schools ban AI completely and ask finalists to submit raw voice memos of their early humming. Others allow AI during early brainstorming, requiring students to clearly label which parts were assisted by software. Meanwhile, a growing number of music teachers recommend creating a separate “AI-Assisted” division so creativity and honesty can grow side by side.",
-                "Whether a school chooses strict limits or open categories, one expectation remains clear: audiences want to know the true story behind every song. Keeping the creative process transparent ensures that technology supports student expression instead of replacing it."
-              ],
-              highlightWords: ["authenticity", "blur the line", "transparent"],
-              references: [
-                { title: "Sample Preview Article — BBC Technology (AI & Music)", url: "https://www.bbc.com/news/technology" },
-                { title: "Sample Preview Reference — Stanford HAI (AI & Creativity)", url: "https://hai.stanford.edu/news" }
-              ]
-            },
-            t1: {
-              group: "G6",
-              summaryEn: "As AI tools make studio-quality songs in seconds, high school music contests are revising their rules to stay fair. Some schools ban AI and ask for raw voice memos, while others allow AI for brainstorming if students disclose it. Most teachers agree that transparency is the key to protecting human creativity.",
-              summaryZh: "隨著 AI 工具能秒速產出錄音室等級的音樂，多所高中創作比賽開始修訂規則以維持公平。有些學校全面禁用 AI 並要求附上哼唱原檔，另一些則允許用 AI 激發靈感但必須公開揭露。多數老師認為「過程透明」才是保護人類創作價值的關鍵。",
-              reflectionEn: "We think AI works best as a creative partner rather than a ghostwriter. When students share rough sketches and stay honest about which tools helped them, audiences can still respect the human emotion inside the lyrics and enjoy seeing fresh musical ideas.",
-              sentenceBreakdown: [
-                {
-                  original: "Others allow AI during early brainstorming, requiring students to clearly label which parts were assisted by software.",
-                  chunks: [
-                    { text: "Others allow AI during early brainstorming,", note: "主要子句：其他學校允許在前期發想時使用 AI" },
-                    { text: "requiring students to clearly label", note: "現在分詞構句（表附帶條件）：並要求學生清楚標示" },
-                    { text: "which parts were assisted by software.", note: "名詞子句（間接問句）作 label 的受詞：哪些部分由軟體協助" }
-                  ],
-                  tip: "文法亮點：動詞 require 後接「受詞 + to V」，並搭配名詞子句清楚交代規定內容。"
-                }
-              ],
-              relatedLinks: [
-                { title: "Music Copyright in the Age of AI (NPR Tech)", url: "https://www.npr.org/sections/technology" }
-              ]
-            },
-            t2: {
-              group: "G7",
-              audioUrl: "DEMO_AUDIO_B1",
-              audioDuration: "01:48",
-              illustrationTheme: "music",
-              illustrationUrl: "",
-              illustrationCaptionEn: "A high school guitarist collaborates with a glowing digital soundwave in a warm music room.",
-              illustrationCaptionZh: "高中吉他手在溫暖的練團室裡，與發光的數位聲波並肩創作旋律。",
-              illustrationPrompt: "Editorial newspaper illustration in warm cream, navy blue, and brick red: a high school student holding an acoustic guitar facing a friendly minimalist glowing soundwave coming out of a laptop, music notes drifting gently across the page, risograph style, no text"
-            },
-            readingQuiz: [
-              {
-                type: "single",
-                label: "Q1 • 單選題（Main Idea / Purpose）",
-                question: "What is the main focus of this article?",
-                options: [
-                  "A. How to purchase the cheapest acoustic guitar for high school bands.",
-                  "B. How high school music contests are adapting rules to handle AI-generated music.",
-                  "C. Why pop musicians stopped using digital keyboards in the 1980s.",
-                  "D. How to win songwriting contests without practicing any instrument."
-                ],
-                answer: 1,
-                explanation: "文章聚焦於高中音樂創作比賽如何調整規則，在 AI 輔助與人類原創之間維持公平與透明。"
-              },
-              {
-                type: "single",
-                label: "Q2 • 單選題（Inference / Attitude）",
-                question: "What can be inferred about the music teachers mentioned in Paragraph 3?",
-                options: [
-                  "A. They believe honesty and clear categories can let AI and human creativity coexist.",
-                  "B. They think students should never disclose when software helps them.",
-                  "C. They want to cancel all high school music festivals permanently.",
-                  "D. They believe AI lyrics carry deeper personal stories than human lyrics."
-                ],
-                answer: 0,
-                explanation: "第三段提到老師建議另設「AI 協作組」，讓創意與誠實並行成長。"
-              },
-              {
-                type: "multi",
-                label: "Q3 • 複選題（Details，全對才給分）",
-                question: "Which of the following solutions are being used or suggested for songwriting contests?",
-                options: [
-                  "A. Asking finalists to turn in raw voice memos of their early humming.",
-                  "B. Requiring students to label which parts were assisted by AI.",
-                  "C. Giving automatic first-place prizes to songs made 100% by AI.",
-                  "D. Creating a separate “AI-Assisted” division.",
-                  "E. Banning acoustic guitars from every school stage."
-                ],
-                answer: [0, 1, 3],
-                explanation: "A、B、D 均見於第三段；C 與 E 並未在文中提及。"
-              },
-              {
-                type: "fill",
-                label: "Q4 • 學測混合填空（需依句法調整詞性、時態或分詞）",
-                question: "Fill in each blank below with ONE word from the passage. Change the word form to fit grammatically.",
-                templateParts: [
-                  "While AI helps beginners turn rough ideas into real sound, some musicians fear it may weaken ",
-                  " if students rely too much on software. To keep competitions fair, many schools emphasize ",
-                  " in the creative process so listeners know how each song was made."
-                ],
-                blanks: [
-                  { hint: "(1) 第 2 段名詞原形", accepted: ["authenticity"], displayAnswer: "authenticity", note: "原文第 2 段名詞 authenticity（真實性／原創性）" },
-                  { hint: "(2) 源自第 4 段形容詞", accepted: ["transparency"], displayAnswer: "transparency", note: "原文形容詞 transparent → emphasize 後改名詞 transparency" }
-                ],
-                explanation: "第一格維持名詞結構，第二格需將形容詞 transparent 轉為名詞 transparency。"
-              },
-              {
-                type: "short",
-                label: "Q5 • 簡答題（擷取原文精選片語）",
-                question: "Read Paragraph 3 carefully. Find a three-word phrase that means “to make the difference between two things less clear.”",
-                placeholder: "請輸入原文中的 3 個英文字...",
-                displayAnswer: "blur the line",
-                hintText: "提示：在第 3 段第一句，接在 can easily 後面",
-                matchFn: "blur_line",
-                explanation: "blur the line 意指「模糊……之間的界線」，常用於討論 AI 與人類創作的邊界。"
-              }
-            ],
-            t3: {
-              group: "G8",
-              vocabList: [
-                { word: "melody", pos: "n.", zh: "旋律", level6: false },
-                { word: "competition", pos: "n.", zh: "比賽、競爭", level6: false },
-                { word: "supporter", pos: "n.", zh: "支持者", level6: false },
-                { word: "beginner", pos: "n.", zh: "初學者", level6: false },
-                { word: "expensive", pos: "adj.", zh: "昂貴的", level6: false },
-                { word: "algorithm", pos: "n.", zh: "演算法", level6: true },
-                { word: "authenticity", pos: "n.", zh: "真實性、原創性", level6: true },
-                { word: "organizer", pos: "n.", zh: "主辦單位", level6: false },
-                { word: "solution", pos: "n.", zh: "解決方案", level6: false },
-                { word: "finalist", pos: "n.", zh: "決賽入圍者", level6: false },
-                { word: "brainstorming", pos: "n.", zh: "腦力激盪", level6: false },
-                { word: "division", pos: "n.", zh: "組別、分類", level6: false },
-                { word: "expectation", pos: "n.", zh: "期待", level6: false },
-                { word: "transparent", pos: "adj.", zh: "透明公開的", level6: true },
-                { word: "expression", pos: "n.", zh: "表達、表現", level6: false }
-              ],
-              externalGameUrl: "https://quizlet.com",
-              customGameTitle: "AI 音樂倫理 15 字三回合配對挑戰（G8 自製）",
-              customGameHtml: buildFifteenWordMatchGame([
-                { id: 1, en: "melody", zh: "旋律" },
-                { id: 2, en: "competition", zh: "比賽／競爭" },
-                { id: 3, en: "supporter", zh: "支持者" },
-                { id: 4, en: "beginner", zh: "初學者" },
-                { id: 5, en: "expensive", zh: "昂貴的" },
-                { id: 6, en: "algorithm", zh: "演算法" },
-                { id: 7, en: "authenticity", zh: "真實性／原創性" },
-                { id: 8, en: "organizer", zh: "主辦單位" },
-                { id: 9, en: "solution", zh: "解決方案" },
-                { id: 10, en: "finalist", zh: "決賽入圍者" },
-                { id: 11, en: "brainstorming", zh: "腦力激盪" },
-                { id: 12, en: "division", zh: "組別／分類" },
-                { id: 13, en: "expectation", zh: "期待" },
-                { id: 14, en: "transparent", zh: "透明公開的" },
-                { id: 15, en: "expression", zh: "表達／表現" }
-              ])
-            },
-            t4: {
-              group: "G9",
-              assignedTopic: "教師指定題：如果歌詞是人類親筆寫的，用 AI 編曲算是「作弊」還是「科技樂器」？",
-              youtubeUrl: "DEMO_TALK_B1",
-              videoCaption: "G9 與熱音社同學 90 秒對話：數位合成器當年也被罵過，AI 音樂有什麼不一樣？",
-              pollQuestionEn: "If a student writes 100% of the lyrics but uses AI for the melody, should it be allowed in a school contest?",
-              pollQuestionZh: "如果歌詞 100% 是學生自己寫的，但旋律交給 AI 生成，你認為可以參加校園創作比賽嗎？",
-              pollOptions: [
-                { id: "bopt1", label: "Yes, lyric writing is still real art. (可以，寫詞本身就是創作)", votes: 24 },
-                { id: "bopt2", label: "Create a separate 'AI-Assisted' category! (應該另設「AI 協作組」)", votes: 39 },
-                { id: "bopt3", label: "No, contests should be 100% human-made. (不行，比賽應維持純人類創作)", votes: 14 }
-              ],
-              initialComments: [
-                { author: "Maya (California Reader)", text: "A separate AI-Assisted category is super fair. Transparency makes everyone happy!", time: "1d ago" }
-              ]
-            },
-            t5: {
-              group: "G10",
-              youtubeUrl: "DEMO_SKIT_B1",
-              titleEn: "The Band That Forgot How to Play Live",
-              titleZh: "【校園爆笑短劇】靠 AI 拿初賽第一，決賽現場卻不會彈吉他...",
-              teaser: "初賽交 AI 音檔輕鬆晉級，結果決賽規定現場不插電演出，主唱當場崩潰的 60 秒喜劇。"
-            }
-          }
-        }
+    // ==================== 獨立資料檔註冊區 ====================
+    // 實際各週內容改由 data/manifest.js 與 data/w00.js、data/w01.js... 動態載入，
+    // 未來每週出刊不需再改動本主網頁檔案。
+    const ISSUES_DATA = [];
+    window.ISSUES_DATA = ISSUES_DATA;
+
+    /**
+     * 供各週獨立資料檔呼叫註冊（避免重複 id 並保留載入順序）
+     */
+    window.registerNhshIssue = function (issueObj) {
+      if (!issueObj || typeof issueObj !== 'object' || !issueObj.id) return;
+      const existingIdx = ISSUES_DATA.findIndex(item => item.id === issueObj.id);
+      if (existingIdx >= 0) {
+        ISSUES_DATA[existingIdx] = issueObj;
+      } else {
+        ISSUES_DATA.push(issueObj);
       }
-    ];
+    };
 
     // 內建 15 字三回合配對小遊戲產生器（模擬學生 Gemini Canvas 單檔 HTML 產出）
     function buildFifteenWordMatchGame(words) {
-      const jsonWords = JSON.stringify(words);
-      return (
-        '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8" />' +
-        '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
-        '<style>' +
-        '*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}' +
-        'body{margin:0;padding:12px;background:#FAF7F2;color:#1A1918;}' +
-        '.top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;}' +
-        '.rounds{display:flex;gap:4px;}' +
-        '.rbtn{border:1px solid #D6D3D1;background:#fff;color:#57534E;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;}' +
-        '.rbtn.active{background:#1A1918;color:#FAF7F2;border-color:#1A1918;}' +
-        '.rbtn.done{border-color:#10B981;color:#047857;background:#ECFDF5;}' +
-        '.badge{background:#1E3A5F;color:#fff;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:700;}' +
-        '.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}' +
-        '.card{background:#fff;border:2px solid #D6D3D1;border-radius:10px;padding:10px 6px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;user-select:none;min-height:44px;display:flex;align-items:center;justify-content:center;}' +
-        '.card:hover{border-color:#1A1918;}' +
-        '.card.selected{border-color:#1E3A5F;background:#EFF6FF;color:#1E3A5F;}' +
-        '.card.matched{border-color:#10B981;background:#ECFDF5;color:#047857;opacity:.6;cursor:default;}' +
-        '.card.wrong{border-color:#EF4444;background:#FEF2F2;color:#B91C1C;}' +
-        '.msg{margin-top:10px;font-size:12px;font-weight:700;min-height:18px;color:#991B1B;text-align:center;}' +
-        '.actions{margin-top:8px;display:flex;justify-content:center;gap:8px;}' +
-        '.btn{background:#1A1918;color:#FAF7F2;border:none;padding:6px 14px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;}' +
-        '.btn.next{background:#991B1B;}' +
-        '</style></head><body>' +
-        '<div class="top">' +
-        '  <div class="rounds" id="rounds"></div>' +
-        '  <span class="badge" id="score">總進度：0 / 15</span>' +
-        '</div>' +
-        '<div class="grid" id="board"></div>' +
-        '<div class="msg" id="msg">點選英文與對應中文完成配對（每回合 5 組，共 3 回合）</div>' +
-        '<div class="actions" id="actions"><button class="btn" onclick="resetAll()">全部重玩</button></div>' +
-        '<script>' +
-        'var allWords=' + jsonWords + ';' +
-        'var currentRound=0;var matchedGlobal={};var selected=null;' +
-        'function getRoundItems(r){return allWords.slice(r*5,r*5+5);}' +
-        'function countGlobal(){return Object.keys(matchedGlobal).length;}' +
-        'function renderRounds(){' +
-        '  var el=document.getElementById("rounds");el.innerHTML="";' +
-        '  for(var r=0;r<3;r++){(function(idx){' +
-        '    var b=document.createElement("button");' +
-        '    var items=getRoundItems(idx);' +
-        '    var done=items.every(function(x){return matchedGlobal[x.id];});' +
-        '    b.className="rbtn"+(idx===currentRound?" active":"")+(done?" done":"");' +
-        '    b.textContent="第 "+(idx+1)+" 回合"+(done?" ✓":"");' +
-        '    b.onclick=function(){currentRound=idx;selected=null;render();};' +
-        '    el.appendChild(b);' +
-        '  })(r);}' +
-        '}' +
-        'function render(){' +
-        '  renderRounds();' +
-        '  document.getElementById("score").textContent="總進度："+countGlobal()+" / "+allWords.length;' +
-        '  var items=getRoundItems(currentRound);' +
-        '  var cards=[];' +
-        '  items.forEach(function(p){cards.push({id:p.id,text:p.en,type:"en"});cards.push({id:p.id,text:p.zh,type:"zh"});});' +
-        '  cards.sort(function(){return Math.random()-0.5;});' +
-        '  var board=document.getElementById("board");board.innerHTML="";' +
-        '  cards.forEach(function(c){' +
-        '    var d=document.createElement("div");d.className="card"+(matchedGlobal[c.id]?" matched":"");d.textContent=c.text;' +
-        '    d.onclick=function(){pick(d,c);};board.appendChild(d);' +
-        '  });' +
-        '  var roundDone=items.every(function(x){return matchedGlobal[x.id];});' +
-        '  var acts=document.getElementById("actions");acts.innerHTML="";' +
-        '  if(roundDone && currentRound<2){' +
-        '    var nb=document.createElement("button");nb.className="btn next";nb.textContent="挑戰第 "+(currentRound+2)+" 回合 →";' +
-        '    nb.onclick=function(){currentRound++;selected=null;document.getElementById("msg").textContent="繼續配對下一組 5 個單字！";render();};' +
-        '    acts.appendChild(nb);' +
-        '  }' +
-        '  var rb=document.createElement("button");rb.className="btn";rb.textContent="全部重玩";rb.onclick=resetAll;acts.appendChild(rb);' +
-        '}' +
-        'function pick(el,card){' +
-        '  if(el.classList.contains("matched")||(selected&&selected.el===el))return;' +
-        '  if(!selected){selected={el:el,card:card};el.classList.add("selected");return;}' +
-        '  if(selected.card.id===card.id && selected.card.type!==card.type){' +
-        '    selected.el.classList.remove("selected");selected.el.classList.add("matched");el.classList.add("matched");' +
-        '    matchedGlobal[card.id]=true;selected=null;' +
-        '    document.getElementById("score").textContent="總進度："+countGlobal()+" / "+allWords.length;' +
-        '    renderRounds();' +
-        '    var items=getRoundItems(currentRound);' +
-        '    var roundDone=items.every(function(x){return matchedGlobal[x.id];});' +
-        '    if(countGlobal()===allWords.length){document.getElementById("msg").textContent="🎉 15 個單字全部配對通關！太強了！";}' +
-        '    else if(roundDone){' +
-        '      document.getElementById("msg").textContent="✅ 本回合完成！點下方按鈕挑戰下一回合";' +
-        '      if(currentRound<2){var acts=document.getElementById("actions");var nb=document.createElement("button");nb.className="btn next";nb.textContent="挑戰第 "+(currentRound+2)+" 回合 →";nb.onclick=function(){currentRound++;selected=null;document.getElementById("msg").textContent="繼續配對下一組 5 個單字！";render();};acts.insertBefore(nb,acts.firstChild);}' +
-        '    }else{document.getElementById("msg").textContent="✅ 配對正確！";}' +
-        '  }else{' +
-        '    var prev=selected.el;prev.classList.remove("selected");prev.classList.add("wrong");el.classList.add("wrong");' +
-        '    document.getElementById("msg").textContent="❌ 這個不對喔，再試一次！";selected=null;' +
-        '    setTimeout(function(){prev.classList.remove("wrong");el.classList.remove("wrong");},420);' +
-        '  }' +
-        '}' +
-        'function resetAll(){matchedGlobal={};currentRound=0;selected=null;document.getElementById("msg").textContent="點選英文與對應中文完成配對（每回合 5 組，共 3 回合）";render();}' +
+// ... existing code ... -->
         'render();' +
         '<\/script></body></html>'
       );
     }
+    // 開放給外部獨立資料檔（data/wXX.js）直接呼叫使用
+    window.buildFifteenWordMatchGame = buildFifteenWordMatchGame;
 
     // ==================== 應用程式狀態 ====================
     let currentIssueIndex = 0;
-    let currentArticleKey = 'A'; // 'A' | 'B' | 'TECH'
-
-    // 持久化儲存已投票選項與匿名裝置代碼（搭配 GAS 防止重複投票）
-    function loadStoredVotes() {
-      try { return JSON.parse(localStorage.getItem('nhsh_times_votes') || '{}'); } catch (e) { return {}; }
-    }
-    function saveStoredVotes() {
-      try { localStorage.setItem('nhsh_times_votes', JSON.stringify(userVotes)); } catch (e) {}
-    }
-    function getOrCreateClientId() {
-      try {
-        let id = localStorage.getItem('nhsh_times_client_id');
-        if (!id) {
-          id = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-          localStorage.setItem('nhsh_times_client_id', id);
-        }
-        return id;
-      } catch (e) {
-        return 'c_tmp_' + Math.random().toString(36).slice(2, 10);
-      }
-    }
-
-    const userVotes = loadStoredVotes();
-    const CLIENT_ID = getOrCreateClientId();
-    const readingQuizPassed = {};   // { [qKey]: true/false }
-    const readingQuizChecked = {};  // { [qKey]: true }
-    const readingQuizDraft = {};    // 保存單選值、多選陣列、填空陣列、簡答文字（避免重繪遺失輸入）
+// ... existing code ... -->
     const unlockedArticles = {};    // { [`${issue.id}-${articleKey}`]: true }
     const showVocabHints = {};      // 是否高亮顯示六級單字與片語
 
-    // 純聲音朗讀播放器狀態
-    let currentAudioRate = 1.0;
-    let isDemoAudioPlaying = false;
-    let demoAudioTimer = null;
-    let demoAudioElapsed = 0;
-    let demoAudioTotalSec = 90;
-
-    // ==================== GAS 統計追蹤模組 ====================
-    const ANALYTICS_SESSION_ID = 's_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-    let viewStartTime = Date.now();
-    let hasSentLeaveForCurrentView = false;
-    const readerGeo = {
-      country: 'Unknown',
-      timeZone: (Intl && Intl.DateTimeFormat) ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Unknown'
+    // 獨立資料檔載入狀態（'loading' | 'ready' | 'error'）
+    const dataLoadState = {
+      status: 'loading',
+      error: '',
+      failedFiles: []
     };
 
-    async function detectReaderCountry() {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2000);
-        const res = await fetch('https://api.country.is/', { signal: controller.signal });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.country) {
-            readerGeo.country = data.country;
-            return;
-          }
-        }
-      } catch (err) {}
-      if (readerGeo.timeZone.includes('Taipei')) readerGeo.country = 'TW';
-      else if (readerGeo.timeZone.includes('Tokyo')) readerGeo.country = 'JP';
-      else if (readerGeo.timeZone.includes('America/')) readerGeo.country = 'US';
-    }
-
-    function updateViewCounterDisplay(count) {
-      const el = document.getElementById('view-count-num');
-      if (el && typeof count === 'number' && !isNaN(count)) {
-        el.textContent = count.toLocaleString();
-      }
-    }
-
+    // 純聲音朗讀播放器狀態
+    let currentAudioRate = 1.0;
+// ... existing code ... -->
     function sendAnalyticsEvent(eventType, durationSec = 0, useBeacon = false) {
       const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue) return;
       const payload = {
         action: 'analytics',
-        sessionId: ANALYTICS_SESSION_ID,
-        issue: `${issue.weekLabel} (${issue.issueNumber})`,
-        article: currentArticleKey,
-        country: readerGeo.country,
-        timeZone: readerGeo.timeZone,
-        eventType: eventType,
-        durationSec: durationSec
-      };
-
-      if (!GAS_WEB_APP_URL) {
-        if (eventType === 'view') {
-          try {
-            const key = 'nhsh_times_demo_views';
-            const nextCount = (parseInt(localStorage.getItem(key) || '128', 10) || 128) + 1;
-            localStorage.setItem(key, String(nextCount));
-            updateViewCounterDisplay(nextCount);
-          } catch (e) {
-            updateViewCounterDisplay(129);
-          }
-        }
-        return;
-      }
-
-      const jsonStr = JSON.stringify(payload);
-      if (useBeacon && navigator.sendBeacon) {
-        navigator.sendBeacon(GAS_WEB_APP_URL, new Blob([jsonStr], { type: 'text/plain;charset=UTF-8' }));
-        return;
-      }
-      fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: jsonStr
-      })
-        .then(res => res.json())
-        .then(data => {
-          if (data && typeof data.totalViews === 'number') updateViewCounterDisplay(data.totalViews);
-        })
-        .catch(() => {});
-    }
-
-    function flushDwellTime(useBeacon = false) {
-      if (hasSentLeaveForCurrentView) return;
-      const durationSec = Math.round((Date.now() - viewStartTime) / 1000);
-      if (durationSec >= 2) sendAnalyticsEvent('leave', durationSec, useBeacon);
-      hasSentLeaveForCurrentView = true;
-    }
-
+// ... existing code ... -->
     function startTrackingCurrentView() {
+      if (!ISSUES_DATA[currentIssueIndex]) return;
       viewStartTime = Date.now();
       hasSentLeaveForCurrentView = false;
       sendAnalyticsEvent('view', 0, false);
     }
-
-    // 將 Google Sheets 回傳的真實票數與已審核留言同步至頁面
-    function applyCloudInteractions(data) {
-      if (!data) return;
-      if (typeof data.totalViews === 'number') {
-        updateViewCounterDisplay(data.totalViews);
-      }
-      if (data.votes || data.comments) {
-        ISSUES_DATA.forEach(issue => {
-          ['A', 'B'].forEach(key => {
-            const art = issue.articles && issue.articles[key];
-            if (!art || !art.t4) return;
-            const stageKey = `${issue.id}-${key}`;
-            if (data.votes) {
-              const cloudPoll = data.votes[stageKey] || {};
-              art.t4.pollOptions.forEach(opt => {
-                opt.votes = Number(cloudPoll[opt.id] || 0);
-              });
-            }
-            if (data.comments) {
-              art.t4.initialComments = Array.isArray(data.comments[stageKey]) ? data.comments[stageKey] : [];
-            }
-          });
-        });
-      }
-    }
-
-    async function loadCloudInteractions() {
-      if (!GAS_WEB_APP_URL || !GAS_WEB_APP_URL.trim()) return;
-      try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.status === 'ok') {
-          applyCloudInteractions(data);
-          // 避免使用者正在輸入框打字時強制重繪
-          const tag = document.activeElement ? document.activeElement.tagName : '';
-          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-            renderNewspaperBody();
-          }
-        }
-      } catch (err) {}
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flushDwellTime(true);
-      else if (document.visibilityState === 'visible') {
-        viewStartTime = Date.now();
-        hasSentLeaveForCurrentView = false;
-      }
-    });
-    window.addEventListener('pagehide', () => flushDwellTime(true));
-
-    // ==================== 通用工具函式 ====================
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    let toastTimer;
-    function showToast(message, icon = '✓') {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = message;
-      document.getElementById('toast-icon').textContent = icon;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2800);
-    }
-
-    function copyTextToClipboard(text, successMsg) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg || '已複製到剪貼簿！', '📋');
-      } catch (err) {
-        showToast('複製失敗，請手動選取複製', '⚠️');
-      }
-      document.body.removeChild(textarea);
-    }
-
+// ... existing code ... -->
     function copyPromptByTarget(target) {
       const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue) return;
       if (target === 't6' && issue.techCorner && issue.techCorner.imagePrompt) {
-        copyTextToClipboard(issue.techCorner.imagePrompt, '已複製 T6 科普生圖 Prompt！');
-      } else if (target === 't2') {
-        const art = issue.articles[currentArticleKey];
-        if (art && art.t2 && art.t2.illustrationPrompt) {
-          copyTextToClipboard(art.t2.illustrationPrompt, '已複製 T2 文章插圖 Prompt！');
-        }
-      }
-    }
-
-    function countWords(str) {
-      return String(str || '').trim().split(/\s+/).filter(Boolean).length;
-    }
-
+// ... existing code ... -->
     function openGameModal() {
-      const art = ISSUES_DATA[currentIssueIndex].articles[currentArticleKey];
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue || !issue.articles) return;
+      const art = issue.articles[currentArticleKey];
       if (!art || !art.t3 || !art.t3.customGameHtml) return;
-      document.getElementById('game-modal-title').textContent =
-        art.t3.customGameTitle || `${art.t3.group} 單字小遊戲`;
-      document.getElementById('game-modal-iframe').srcdoc = art.t3.customGameHtml;
-      const modal = document.getElementById('game-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeGameModal() {
-      document.getElementById('game-modal-iframe').srcdoc = '';
-      const modal = document.getElementById('game-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function toggleMobileSidebar() {
-      document.getElementById('left-sidebar').classList.toggle('hidden');
-    }
-
+// ... existing code ... -->
     function switchIssue(idx) {
-      if (idx === currentIssueIndex) return;
+      if (!ISSUES_DATA[idx] || idx === currentIssueIndex) return;
       stopAllAudio();
       flushDwellTime(false);
       currentIssueIndex = idx;
@@ -1118,7 +410,7 @@
     }
 
     function switchArticle(key) {
-      if (key === currentArticleKey) return;
+      if (!ISSUES_DATA.length || key === currentArticleKey) return;
       stopAllAudio();
       flushDwellTime(false);
       currentArticleKey = key;
@@ -1127,6 +419,7 @@
     }
 
     function jumpToTechCorner(issueIdx) {
+      if (!ISSUES_DATA[issueIdx]) return;
       stopAllAudio();
       flushDwellTime(false);
       currentIssueIndex = issueIdx;
@@ -1135,1319 +428,191 @@
       startTrackingCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    // ==================== 純聲音朗讀播放器（共用：支援 A/B 與 Tech Corner） ====================
-    function getActiveAudioConfig() {
-      const issue = ISSUES_DATA[currentIssueIndex];
-      if (currentArticleKey === 'TECH') {
-        const tc = issue.techCorner;
-        return {
-          audioUrl: tc.audioUrl || '',
-          audioDuration: tc.audioDuration || '00:55',
-          label: `聽科普解說（${tc.group}）`,
-          demoText: `${tc.term}. ` + tc.bullets.map(b => b.en).join(' ')
-        };
-      }
-      const art = issue.articles[currentArticleKey];
-      return {
-        audioUrl: art.t2.audioUrl || '',
-        audioDuration: art.t2.audioDuration || '02:00',
-        label: `聽文章朗讀（${art.t2.group}）`,
-        demoText: art.featuredArticle.paragraphs.join(' ')
-      };
-    }
-
-    function formatAudioTime(sec) {
-      const safe = Math.max(0, Math.floor(sec || 0));
-      return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
-    }
-
-    function parseDurationToSec(str) {
-      if (!str || !str.includes(':')) return 60;
-      const parts = str.split(':').map(Number);
-      return (parts[0] || 0) * 60 + (parts[1] || 0);
-    }
-
-    function stopAllAudio() {
-      const audioEl = document.getElementById('stage1-audio-el');
-      if (audioEl) {
-        audioEl.pause();
-        audioEl.currentTime = 0;
-      }
-      if (demoAudioTimer) {
-        clearInterval(demoAudioTimer);
-        demoAudioTimer = null;
-      }
-      isDemoAudioPlaying = false;
-      demoAudioElapsed = 0;
-      if (window.speechSynthesis) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
-    }
-
-    function updateAudioPlayButtonUI(isPlaying) {
-      const iconPlay = document.getElementById('audio-icon-play');
-      const iconPause = document.getElementById('audio-icon-pause');
-      const statusText = document.getElementById('audio-status-text');
-      if (iconPlay && iconPause) {
-        iconPlay.classList.toggle('hidden', isPlaying);
-        iconPause.classList.toggle('hidden', !isPlaying);
-      }
-      if (statusText) {
-        statusText.textContent = isPlaying ? `播放中（${currentAudioRate}x 語速）` : '點擊播放英語朗讀';
-      }
-    }
-
-    function speakDemoTextAtRate(text, rate) {
-      if (!window.speechSynthesis) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
-        utter.rate = rate;
-        utter.onend = () => {
-          if (isDemoAudioPlaying) {
-            stopAllAudio();
-            updateAudioPlayButtonUI(false);
-            const slider = document.getElementById('audio-progress');
-            const curEl = document.getElementById('audio-current-time');
-            if (slider) slider.value = 0;
-            if (curEl) curEl.textContent = '00:00';
-          }
-        };
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    function toggleAudioPlay() {
-      const cfg = getActiveAudioConfig();
-      const isDemo = !cfg.audioUrl || cfg.audioUrl.startsWith('DEMO_');
-
-      if (!isDemo) {
-        const audioEl = document.getElementById('stage1-audio-el');
-        if (!audioEl) return;
-        audioEl.playbackRate = currentAudioRate;
-        if (audioEl.paused) {
-          audioEl.play().then(() => updateAudioPlayButtonUI(true)).catch(() => {
-            showToast('找不到音檔，請確認已將 MP3 放入 audio/ 資料夾', '⚠️');
-          });
-        } else {
-          audioEl.pause();
-          updateAudioPlayButtonUI(false);
-        }
-        return;
-      }
-
-      if (!isDemoAudioPlaying) {
-        isDemoAudioPlaying = true;
-        demoAudioTotalSec = parseDurationToSec(cfg.audioDuration);
-        updateAudioPlayButtonUI(true);
-        speakDemoTextAtRate(cfg.demoText, currentAudioRate);
-        demoAudioTimer = setInterval(() => {
-          demoAudioElapsed += 0.25 * currentAudioRate;
-          if (demoAudioElapsed >= demoAudioTotalSec) {
-            stopAllAudio();
-            updateAudioPlayButtonUI(false);
-            return;
-          }
-          const slider = document.getElementById('audio-progress');
-          const curEl = document.getElementById('audio-current-time');
-          if (slider) slider.value = Math.min(100, (demoAudioElapsed / demoAudioTotalSec) * 100);
-          if (curEl) curEl.textContent = formatAudioTime(demoAudioElapsed);
-        }, 250);
-      } else {
-        stopAllAudio();
-        updateAudioPlayButtonUI(false);
-      }
-    }
-
-    function setAudioSpeed(rate) {
-      currentAudioRate = rate;
-      document.querySelectorAll('.audio-speed-btn').forEach(btn => {
-        const btnRate = Number(btn.getAttribute('data-rate'));
-        btn.className = btnRate === rate
-          ? 'audio-speed-btn rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-bold text-newsprint transition'
-          : 'audio-speed-btn rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-stone-600 transition hover:border-ink hover:text-ink';
-      });
-      const audioEl = document.getElementById('stage1-audio-el');
-      if (audioEl) {
-        audioEl.playbackRate = rate;
-        if (!audioEl.paused) updateAudioPlayButtonUI(true);
-      } else if (isDemoAudioPlaying) {
-        updateAudioPlayButtonUI(true);
-        speakDemoTextAtRate(getActiveAudioConfig().demoText, rate);
-      }
-      showToast(`朗讀語速已切換為 ${rate}x`, '🎚️');
-    }
-
-    function skipAudio(deltaSec) {
-      const audioEl = document.getElementById('stage1-audio-el');
-      if (audioEl && audioEl.duration) {
-        audioEl.currentTime = Math.min(audioEl.duration, Math.max(0, audioEl.currentTime + deltaSec));
-      } else {
-        demoAudioElapsed = Math.min(demoAudioTotalSec, Math.max(0, demoAudioElapsed + deltaSec));
-        const slider = document.getElementById('audio-progress');
-        const curEl = document.getElementById('audio-current-time');
-        if (slider) slider.value = Math.min(100, (demoAudioElapsed / demoAudioTotalSec) * 100);
-        if (curEl) curEl.textContent = formatAudioTime(demoAudioElapsed);
-      }
-    }
-
-    function seekAudio(percent) {
-      const audioEl = document.getElementById('stage1-audio-el');
-      if (audioEl && audioEl.duration) {
-        audioEl.currentTime = (Number(percent) / 100) * audioEl.duration;
-      } else {
-        demoAudioElapsed = (Number(percent) / 100) * demoAudioTotalSec;
-        const curEl = document.getElementById('audio-current-time');
-        if (curEl) curEl.textContent = formatAudioTime(demoAudioElapsed);
-      }
-    }
-
-    function initAudioPlayerEvents() {
-      const audioEl = document.getElementById('stage1-audio-el');
-      if (!audioEl) return;
-      audioEl.playbackRate = currentAudioRate;
-      audioEl.addEventListener('loadedmetadata', () => {
-        const durEl = document.getElementById('audio-duration-time');
-        if (durEl && audioEl.duration) durEl.textContent = formatAudioTime(audioEl.duration);
-      });
-      audioEl.addEventListener('timeupdate', () => {
-        const slider = document.getElementById('audio-progress');
-        const curEl = document.getElementById('audio-current-time');
-        if (slider && audioEl.duration) slider.value = (audioEl.currentTime / audioEl.duration) * 100;
-        if (curEl) curEl.textContent = formatAudioTime(audioEl.currentTime);
-      });
-      audioEl.addEventListener('ended', () => updateAudioPlayButtonUI(false));
-    }
-
-    function renderAudioPlayer(audioUrl, durationLabel, titleText) {
-      const isDemo = !audioUrl || audioUrl.startsWith('DEMO_');
-      const speeds = [0.75, 1.0, 1.25, 1.5];
-      return `
-        <div class="rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 shadow-xs">
-          ${!isDemo ? `<audio id="stage1-audio-el" src="${audioUrl}" preload="metadata"></audio>` : ''}
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <button onclick="toggleAudioPlay()" aria-label="播放或暫停朗讀"
-              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-newsprint shadow-xs transition hover:scale-105 hover:bg-accentRed">
-              <svg id="audio-icon-play" class="h-3.5 w-3.5 translate-x-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <svg id="audio-icon-pause" class="hidden h-3.5 w-3.5 fill-current" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-            </button>
-            <div class="shrink-0">
-              <span class="block text-xs font-bold leading-tight text-ink">🎧 ${titleText}</span>
-              <span id="audio-status-text" class="block text-[10px] text-stone-500">${isDemo ? '範例語音試聽（MP3 上線自動取代）' : '點擊播放真人錄音'}</span>
-            </div>
-            <div class="flex min-w-[140px] flex-1 items-center gap-2">
-              <span id="audio-current-time" class="font-mono text-[10px] text-stone-500">00:00</span>
-              <input id="audio-progress" type="range" min="0" max="100" value="0" step="0.5"
-                oninput="seekAudio(this.value)"
-                class="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-stone-200 accent-accentRed" />
-              <span id="audio-duration-time" class="font-mono text-[10px] text-stone-500">${durationLabel || '01:00'}</span>
-            </div>
-            <div class="flex shrink-0 items-center gap-1 border-l border-stone-200 pl-2">
-              <button onclick="skipAudio(-5)" class="rounded px-1.5 py-0.5 text-[10px] font-bold text-stone-600 hover:bg-stone-100 hover:text-ink">-5s</button>
-              <button onclick="skipAudio(5)" class="rounded px-1.5 py-0.5 text-[10px] font-bold text-stone-600 hover:bg-stone-100 hover:text-ink">+5s</button>
-            </div>
-            <div class="flex shrink-0 items-center gap-1 border-l border-stone-200 pl-2">
-              ${speeds.map(r => `
-                <button data-rate="${r}" onclick="setAudioSpeed(${r})"
-                  class="audio-speed-btn rounded-md px-1.5 py-0.5 text-[10px] transition ${
-                    currentAudioRate === r
-                      ? 'bg-ink font-bold text-newsprint'
-                      : 'border border-stone-300 bg-white font-semibold text-stone-600 hover:border-ink hover:text-ink'
-                  }">${r}x</button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // ==================== 視覺插圖元件（T2 文章主視覺 & T6 科普比喻圖） ====================
-    function renderEditorialIllustration(theme, imageUrl, altText, placeholderLabel) {
-      if (imageUrl) {
-        return `<img src="${imageUrl}" alt="${escapeHtml(altText)}" class="w-full rounded-xl border border-stone-300 object-cover shadow-xs" onerror="this.src='https://placehold.co/640x420/EFEAE0/1A1918?text=AI+Illustration'" />`;
-      }
-      const svgs = {
-        wedding: `
-          <svg viewBox="0 0 360 220" class="w-full max-w-[340px]" fill="none" stroke-width="2.4">
-            <rect x="10" y="10" width="340" height="200" rx="14" fill="#F9F6F0" stroke="#D6D3D1" stroke-dasharray="6 5"/>
-            <path d="M95 168 C95 85, 265 85, 265 168" stroke="#991B1B" stroke-width="4" stroke-dasharray="6 4"/>
-            <circle cx="180" cy="68" r="14" fill="#FEF3C7" stroke="#991B1B"/>
-            <path d="M174 68 L180 74 L187 63" stroke="#991B1B" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="128" y="118" width="34" height="32" rx="7" fill="#FFFFFF" stroke="#1E3A5F"/>
-            <circle cx="139" cy="133" r="3" fill="#1E3A5F"/><circle cx="151" cy="133" r="3" fill="#1E3A5F"/>
-            <rect x="198" y="118" width="34" height="32" rx="7" fill="#FFFFFF" stroke="#991B1B"/>
-            <circle cx="209" cy="133" r="3" fill="#991B1B"/><circle cx="221" cy="133" r="3" fill="#991B1B"/>
-            <path d="M145 118 L145 106 M215 118 L215 106" stroke="#57534E"/>
-            <rect x="135" y="150" width="20" height="24" rx="4" fill="#1E3A5F"/>
-            <rect x="205" y="150" width="20" height="24" rx="4" fill="#991B1B"/>
-            <rect x="34" y="150" width="46" height="32" rx="4" fill="#EFEAE0" stroke="#57534E"/>
-            <path d="M42 161 H72 M42 169 H64" stroke="#57534E" stroke-width="2"/>
-            <text x="180" y="196" text-anchor="middle" fill="#57534E" font-size="11" font-family="sans-serif" font-weight="600">AI Agents Virtual Wedding • Unfinished Chips</text>
-          </svg>`,
-        music: `
-          <svg viewBox="0 0 360 220" class="w-full max-w-[340px]" fill="none" stroke-width="2.4">
-            <rect x="10" y="10" width="340" height="200" rx="14" fill="#F9F6F0" stroke="#D6D3D1" stroke-dasharray="6 5"/>
-            <path d="M60 120 Q90 60 120 120 T180 120 T240 120 T300 120" stroke="#1E3A5F" stroke-width="3.5"/>
-            <path d="M60 120 Q90 158 120 120 T180 120 T240 120 T300 120" stroke="#991B1B" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <path d="M148 160 V86 L216 72 V146" stroke="#1A1918" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
-            <circle cx="138" cy="160" r="10" fill="#FEF3C7" stroke="#1A1918"/>
-            <circle cx="206" cy="146" r="10" fill="#FEF3C7" stroke="#1A1918"/>
-            <text x="180" y="196" text-anchor="middle" fill="#57534E" font-size="11" font-family="sans-serif" font-weight="600">Human Melody × AI Soundwave</text>
-          </svg>`,
-        chef: `
-          <svg viewBox="0 0 320 210" class="w-full max-w-[300px]" fill="none" stroke-width="2.4">
-            <rect x="10" y="10" width="300" height="190" rx="14" fill="#F9F6F0" stroke="#D6D3D1" stroke-dasharray="6 5"/>
-            <path d="M114 96 H206 V148 A10 10 0 0 1 196 158 H124 A10 10 0 0 1 114 148 Z" fill="#FFFFFF" stroke="#1E3A5F"/>
-            <path d="M108 96 C94 96 88 86 88 74 C88 60 98 52 110 52 C116 32 136 22 160 22 C184 22 204 32 210 52 C222 52 232 60 232 74 C232 86 226 96 212 96" fill="#EFEAE0" stroke="#1E3A5F"/>
-            <circle cx="144" cy="124" r="4" fill="#1E3A5F"/><circle cx="176" cy="124" r="4" fill="#1E3A5F"/>
-            <path d="M148 139 Q160 148 172 139" stroke="#991B1B" stroke-linecap="round"/>
-            <text x="160" y="184" text-anchor="middle" fill="#57534E" font-size="11" font-family="sans-serif" font-weight="600">Chatbot = Recipe • Agent = Chef</text>
-          </svg>`
-      };
-      return `
-        <div class="flex flex-col items-center justify-center rounded-xl border border-stone-300 bg-newsprintDark/65 p-4 text-center">
-          ${svgs[theme] || svgs.chef}
-          <span class="mt-2 rounded bg-white px-2 py-0.5 text-[10px] font-bold tracking-wider text-stone-600 uppercase">${placeholderLabel}</span>
-        </div>
-      `;
-    }
-
-    function renderAuthorAvatars(authors, colsClass = 'md:grid-cols-5') {
-      if (!authors || authors.length === 0) return '';
-      const bgColors = ['bg-amber-100', 'bg-sky-100', 'bg-rose-100', 'bg-emerald-100', 'bg-violet-100'];
-      return `
-        <div class="mt-5 rounded-2xl border border-stone-300 bg-white/75 p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Editorial Team</span>
-              <span class="font-serifZh text-sm font-bold text-ink">本篇作者群 Q 版照</span>
-            </div>
-            <span class="text-[11px] text-stone-500">預留各組 Q 版頭像空間（填入 avatarUrl 即顯示）</span>
-          </div>
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 ${colsClass}">
-            ${authors.map((a, idx) => {
-              const bg = bgColors[idx % bgColors.length];
-              const visual = a.avatarUrl
-                ? `<img src="${a.avatarUrl}" alt="${escapeHtml(a.group)} Q版照" class="h-14 w-14 rounded-full border-2 border-ink object-cover shadow-xs" />`
-                : `<div class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-stone-400 ${bg} text-ink shadow-xs">
-                     <svg class="h-8 w-8 text-stone-600" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
-                       <circle cx="24" cy="19" r="9" fill="#FFFFFF"/>
-                       <circle cx="21" cy="18" r="1.3" fill="currentColor"/>
-                       <circle cx="27" cy="18" r="1.3" fill="currentColor"/>
-                       <path d="M21.5 22.5c1.5 1.5 3.5 1.5 5 0" stroke-linecap="round"/>
-                       <path d="M12 39c1.5-6.5 6.5-9.5 12-9.5s10.5 3 12 9.5" fill="#FFFFFF" stroke-linecap="round"/>
-                     </svg>
-                   </div>`;
-              return `
-                <div class="flex flex-col items-center rounded-xl border border-stone-200 bg-newsprint/80 p-2.5 text-center transition hover:border-stone-400">
-                  ${visual}
-                  <span class="mt-2 text-xs font-bold text-ink">${a.group}</span>
-                  <span class="text-[10px] font-medium text-accentBlue">${a.role}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderYouTubeEmbed(url, label = "YouTube 影音", isVertical = false) {
-      const aspectClass = isVertical ? 'aspect-[9/16] max-w-[230px] mx-auto' : 'aspect-video w-full';
-      if (!url || url.startsWith('DEMO_')) {
-        return `
-          <div class="${aspectClass} relative flex flex-col items-center justify-center overflow-hidden rounded-xl border border-stone-300 bg-stone-900 p-4 text-center text-newsprint shadow-inner group cursor-pointer"
-               onclick="showToast('範例版面：上線填入學生 YouTube 網址即可直接播放！', '▶️')">
-            <div class="absolute inset-0 bg-gradient-to-br from-stone-800/80 via-stone-900/90 to-black/95"></div>
-            <div class="relative z-10 flex flex-col items-center">
-              <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accentRed text-white shadow-lg transition-transform group-hover:scale-110">
-                <svg class="h-5 w-5 translate-x-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-              <span class="rounded bg-white/15 px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase">${isVertical ? 'YouTube Shorts' : 'YouTube Embed'}</span>
-              <p class="mt-2 text-xs font-medium text-stone-200">${escapeHtml(label)}</p>
-              <p class="mt-1 text-[11px] text-stone-400">貼上學生 YouTube 連結即自動載入</p>
-            </div>
-          </div>
-        `;
-      }
-      let videoId = '';
-      const patterns = [
-        /(?:youtube\.com\/watch\?v=)([^&\s]+)/,
-        /(?:youtu\.be\/)([^?\s]+)/,
-        /(?:youtube\.com\/shorts\/)([^?\s]+)/,
-        /(?:youtube\.com\/embed\/)([^?\s]+)/
-      ];
-      for (const p of patterns) {
-        const match = url.match(p);
-        if (match && match[1]) { videoId = match[1]; break; }
-      }
-      if (!videoId) {
-        return `<a href="${url}" target="_blank" rel="noopener" class="block rounded-xl border border-stone-300 bg-stone-100 p-4 text-center text-sm font-medium text-accentBlue underline">前往觀看 YouTube 影片 ↗</a>`;
-      }
-      return `
-        <div class="${aspectClass} overflow-hidden rounded-xl border border-stone-300 bg-black shadow-sm">
-          <iframe class="h-full w-full" src="https://www.youtube.com/embed/${videoId}" title="${escapeHtml(label)}"
-            frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-      `;
-    }
-
-    // ==================== 學測型 5 題閱讀測驗互動邏輯 ====================
-    function countPassedReadingQuiz(stageKey, quizList) {
-      return (quizList || []).filter((_, idx) => Boolean(readingQuizPassed[`${stageKey}-rq${idx}`])).length;
-    }
-
-    function maybeUnlockStage2(stageKey, quizList, justPassedSingle) {
-      const passedCount = countPassedReadingQuiz(stageKey, quizList);
-      const allPassed = quizList.length > 0 && passedCount === quizList.length;
-      const wasUnlocked = Boolean(unlockedArticles[stageKey]);
-      if (allPassed) {
-        unlockedArticles[stageKey] = true;
-      }
-      renderNewspaperBody();
-      if (allPassed && !wasUnlocked) {
-        showToast('🎉 5 題全數通關！已解鎖第二關所有趣味任務與 15 字小遊戲！', '🔓');
-        setTimeout(() => {
-          const el = document.getElementById('stage-2-section');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 320);
-      } else if (justPassedSingle) {
-        showToast(`這題答對了！目前進度 ${passedCount} / ${quizList.length}`, '✅');
-      } else {
-        showToast('答案不太對，再回原文對照一次試試看！', '💡');
-      }
-    }
-
-    function answerSingleQuiz(stageKey, qKey, optIdx, correctIdx) {
-      readingQuizDraft[qKey] = optIdx;
-      readingQuizChecked[qKey] = true;
-      const passed = optIdx === correctIdx;
-      readingQuizPassed[qKey] = passed;
-      const quizList = ISSUES_DATA[currentIssueIndex].articles[currentArticleKey].readingQuiz;
-      maybeUnlockStage2(stageKey, quizList, passed);
-    }
-
-    function toggleMultiQuizOption(qKey, optIdx) {
-      const arr = Array.isArray(readingQuizDraft[qKey]) ? [...readingQuizDraft[qKey]] : [];
-      const pos = arr.indexOf(optIdx);
-      if (pos >= 0) arr.splice(pos, 1);
-      else arr.push(optIdx);
-      arr.sort((a, b) => a - b);
-      readingQuizDraft[qKey] = arr;
-      renderReadingQuizOnly();
-    }
-
-    function submitMultiQuiz(stageKey, qKey, correctArr) {
-      const picked = (Array.isArray(readingQuizDraft[qKey]) ? readingQuizDraft[qKey] : []).slice().sort((a, b) => a - b);
-      const expected = correctArr.slice().sort((a, b) => a - b);
-      const passed = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
-      readingQuizChecked[qKey] = true;
-      readingQuizPassed[qKey] = passed;
-      const quizList = ISSUES_DATA[currentIssueIndex].articles[currentArticleKey].readingQuiz;
-      maybeUnlockStage2(stageKey, quizList, passed);
-    }
-
-    function saveFillDraft(qKey, bIdx, val) {
-      if (!Array.isArray(readingQuizDraft[qKey])) readingQuizDraft[qKey] = [];
-      readingQuizDraft[qKey][bIdx] = val;
-    }
-
-    function submitFillQuiz(stageKey, qIdx) {
-      const qKey = `${stageKey}-rq${qIdx}`;
-      const quizList = ISSUES_DATA[currentIssueIndex].articles[currentArticleKey].readingQuiz;
-      const q = quizList[qIdx];
-      const values = Array.isArray(readingQuizDraft[qKey]) ? readingQuizDraft[qKey] : [];
-      const passed = q.blanks.every((b, idx) => {
-        const cleaned = String(values[idx] || '').trim().toLowerCase();
-        return b.accepted.includes(cleaned);
-      });
-      readingQuizChecked[qKey] = true;
-      readingQuizPassed[qKey] = passed;
-      maybeUnlockStage2(stageKey, quizList, passed);
-    }
-
-    function saveShortDraft(qKey, val) {
-      readingQuizDraft[qKey] = val;
-    }
-
-    function normalizePhrase(s) {
-      return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-    }
-
-    function submitShortQuiz(stageKey, qIdx) {
-      const qKey = `${stageKey}-rq${qIdx}`;
-      const quizList = ISSUES_DATA[currentIssueIndex].articles[currentArticleKey].readingQuiz;
-      const q = quizList[qIdx];
-      const norm = normalizePhrase(readingQuizDraft[qKey]);
-      let passed = false;
-      if (q.matchFn === 'back_burner') {
-        passed = norm.includes('on the back burner') && (norm.includes('put') || norm === 'on the back burner');
-      } else if (q.matchFn === 'blur_line') {
-        passed = norm.includes('blur the line');
-      } else {
-        passed = norm === normalizePhrase(q.displayAnswer);
-      }
-      readingQuizChecked[qKey] = true;
-      readingQuizPassed[qKey] = passed;
-      maybeUnlockStage2(stageKey, quizList, passed);
-    }
-
-    // 暫存等待教師密碼驗證解鎖的關卡代號
-    let pendingUnlockStageKey = null;
-
-    function teacherUnlockStage2(stageKey) {
-      pendingUnlockStageKey = stageKey;
-      const modal = document.getElementById('teacher-unlock-modal');
-      const input = document.getElementById('teacher-password-input');
-      const toggleBtn = document.getElementById('teacher-pw-toggle-btn');
-      if (!modal || !input) return;
-
-      input.value = '';
-      input.type = 'password';
-      if (toggleBtn) toggleBtn.textContent = '顯示';
-      clearTeacherPasswordError();
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeTeacherModal() {
-      pendingUnlockStageKey = null;
-      const modal = document.getElementById('teacher-unlock-modal');
-      const input = document.getElementById('teacher-password-input');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-      if (input) input.value = '';
-      clearTeacherPasswordError();
-    }
-
-    function clearTeacherPasswordError() {
-      const errorEl = document.getElementById('teacher-password-error');
-      const input = document.getElementById('teacher-password-input');
-      if (errorEl) {
-        errorEl.textContent = '';
-        errorEl.classList.add('hidden');
-      }
-      if (input) {
-        input.classList.remove('border-accentRed');
-        input.classList.add('border-stone-300');
-      }
-    }
-
-    function toggleTeacherPasswordVisibility() {
-      const input = document.getElementById('teacher-password-input');
-      const toggleBtn = document.getElementById('teacher-pw-toggle-btn');
-      if (!input || !toggleBtn) return;
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      toggleBtn.textContent = isHidden ? '隱藏' : '顯示';
-    }
-
-    function submitTeacherUnlock(event) {
-      event.preventDefault();
-      const input = document.getElementById('teacher-password-input');
-      const errorEl = document.getElementById('teacher-password-error');
-      if (!input) return;
-
-      const entered = input.value.trim();
-      if (entered === TEACHER_PASSWORD) {
-        const targetKey = pendingUnlockStageKey;
-        closeTeacherModal();
-        if (targetKey) {
-          unlockedArticles[targetKey] = true;
-          renderNewspaperBody();
-          showToast('密碼正確！已開啟第二關內容（教師預覽模式）', '🔓');
-          setTimeout(() => {
-            const el = document.getElementById('stage-2-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 200);
-        }
-      } else {
-        if (errorEl) {
-          errorEl.textContent = '密碼錯誤，請重新輸入！';
-          errorEl.classList.remove('hidden');
-        }
-        input.classList.remove('border-stone-300');
-        input.classList.add('border-accentRed');
-        input.select();
-      }
-    }
-
-    function toggleVocabHighlights(stageKey) {
-      showVocabHints[stageKey] = !showVocabHints[stageKey];
-      renderNewspaperBody();
-    }
-
-    function scrollToReadingQuiz() {
-      const el = document.getElementById('reading-quiz-box');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function castVote(pollKey, optionId) {
-      const article = ISSUES_DATA[currentIssueIndex].articles[currentArticleKey];
-      if (userVotes[pollKey]) {
-        showToast('你已經投過這一題囉！', '🗳️');
-        return;
-      }
-      const target = article.t4.pollOptions.find(o => o.id === optionId);
-      if (!target) return;
-
-      // 樂觀更新畫面並記憶於本機
-      target.votes += 1;
-      userVotes[pollKey] = optionId;
-      saveStoredVotes();
-      renderNewspaperBody();
-      showToast('投票成功！感謝參與讀者互動', '🗳️');
-
-      // 若已串接 GAS，同步寫入 Google 試算表 Votes 分頁
-      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim()) {
-        fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({
-            action: 'vote',
-            pollKey: pollKey,
-            optionId: optionId,
-            country: readerGeo.country,
-            clientId: CLIENT_ID
-          })
-        })
-          .then(res => res.json())
-          .then(data => {
-            if (data && data.votes) {
-              applyCloudInteractions({ votes: data.votes });
-              renderNewspaperBody();
-            }
-          })
-          .catch(() => {
-            showToast('投票已顯示，但試算表同步失敗，請檢查 GAS 網址', '⚠️');
-          });
-      }
-    }
-
-    function submitComment(event) {
-      event.preventDefault();
-      const authorEl = document.getElementById('comment-author');
-      const textEl = document.getElementById('comment-text');
-      const author = authorEl.value.trim() || 'Anonymous Reader';
-      const text = textEl.value.trim();
-      if (!text) return;
-
-      const stageKey = `${ISSUES_DATA[currentIssueIndex].id}-${currentArticleKey}`;
-      ISSUES_DATA[currentIssueIndex].articles[currentArticleKey].t4.initialComments.unshift({
-        author, text, time: 'Just now'
-      });
-      renderNewspaperBody();
-      showToast('留言已張貼到交流板！', '💬');
-
-      // 若已串接 GAS，同步寫入 Google 試算表 Comments 分頁
-      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim()) {
-        fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({
-            action: 'comment',
-            pollKey: stageKey,
-            author: author,
-            text: text,
-            country: readerGeo.country
-          })
-        })
-          .then(res => res.json())
-          .then(data => {
-            if (data && data.comments) {
-              applyCloudInteractions({ comments: data.comments });
-              const tag = document.activeElement ? document.activeElement.tagName : '';
-              if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-                renderNewspaperBody();
-              }
-            }
-          })
-          .catch(() => {
-            showToast('留言已顯示於本機，但試算表同步失敗', '⚠️');
-          });
-      }
-    }
-
-    // ==================== 渲染閱讀測驗區塊 ====================
-    function buildReadingQuizHtml(stageKey, readingQuizList, isStage2Unlocked) {
-      const passedCount = countPassedReadingQuiz(stageKey, readingQuizList);
-      return `
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-          <div>
-            <span class="inline-block rounded ${isStage2Unlocked ? 'bg-emerald-700' : 'bg-accentRed'} px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">
-              ${isStage2Unlocked ? 'Stage 1 Cleared ✓' : 'Stage 1 Gate • GSAT 5-Question Check'}
-            </span>
-            <h3 class="mt-1 font-serifZh text-xl font-bold text-ink">第一關閱讀理解測驗（學測混合 5 題｜全對解鎖第二關）</h3>
-          </div>
-          <span class="rounded-full bg-newsprintDark px-3 py-1 text-xs font-bold text-ink">
-            通關進度：${passedCount} / ${readingQuizList.length}
-          </span>
-        </div>
-
-        <div class="space-y-4">
-          ${readingQuizList.map((q, qIdx) => {
-            const qKey = `${stageKey}-rq${qIdx}`;
-            const checked = Boolean(readingQuizChecked[qKey]);
-            const passed = Boolean(readingQuizPassed[qKey]);
-            const statusBadge = checked
-              ? (passed
-                  ? '<span class="shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">✓ 通關</span>'
-                  : '<span class="shrink-0 rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">✕ 再試一次</span>')
-              : '<span class="shrink-0 rounded bg-stone-200 px-2 py-0.5 text-[10px] font-semibold text-stone-600">未作答</span>';
-
-            let bodyHtml = '';
-            if (q.type === 'single') {
-              const picked = readingQuizDraft[qKey];
-              bodyHtml = `
-                <div class="space-y-2">
-                  ${q.options.map((opt, oIdx) => {
-                    let cls = 'border-stone-300 bg-white text-stone-700 hover:border-ink';
-                    if (checked && picked === oIdx) {
-                      cls = oIdx === q.answer
-                        ? 'border-emerald-600 bg-emerald-50 font-bold text-emerald-900'
-                        : 'border-rose-500 bg-rose-50 font-bold text-rose-900';
-                    }
-                    return `<button onclick="answerSingleQuiz('${stageKey}','${qKey}',${oIdx},${q.answer})" class="w-full rounded-lg border px-3 py-2 text-left text-xs transition sm:text-sm ${cls}">${escapeHtml(opt)}</button>`;
-                  }).join('')}
-                </div>`;
-            } else if (q.type === 'multi') {
-              const pickedArr = Array.isArray(readingQuizDraft[qKey]) ? readingQuizDraft[qKey] : [];
-              bodyHtml = `
-                <div class="space-y-2">
-                  ${q.options.map((opt, oIdx) => {
-                    const isCheckedOpt = pickedArr.includes(oIdx);
-                    const cls = isCheckedOpt
-                      ? 'border-accentBlue bg-blue-50 font-semibold text-ink'
-                      : 'border-stone-300 bg-white text-stone-700 hover:border-ink';
-                    return `
-                      <button type="button" onclick="toggleMultiQuizOption('${qKey}',${oIdx})"
-                        class="flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition sm:text-sm ${cls}">
-                        <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded border ${isCheckedOpt ? 'border-accentBlue bg-accentBlue text-white' : 'border-stone-400 bg-white'} text-[10px]">
-                          ${isCheckedOpt ? '✓' : ''}
-                        </span>
-                        <span>${escapeHtml(opt)}</span>
-                      </button>`;
-                  }).join('')}
-                  <div class="pt-1">
-                    <button type="button" onclick='submitMultiQuiz("${stageKey}","${qKey}",${JSON.stringify(q.answer)})'
-                      class="rounded-lg bg-ink px-4 py-1.5 text-xs font-bold text-newsprint hover:bg-accentBlue">
-                      確認複選答案
-                    </button>
-                  </div>
-                </div>`;
-            } else if (q.type === 'fill') {
-              const vals = Array.isArray(readingQuizDraft[qKey]) ? readingQuizDraft[qKey] : [];
-              let pHtml = '';
-              q.templateParts.forEach((part, pIdx) => {
-                pHtml += escapeHtml(part);
-                if (pIdx < q.blanks.length) {
-                  const v = escapeHtml(vals[pIdx] || '');
-                  const b = q.blanks[pIdx];
-                  const isOk = checked && b.accepted.includes(String(vals[pIdx] || '').trim().toLowerCase());
-                  const borderCls = checked ? (isOk ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900') : 'border-accentBlue bg-white text-ink';
-                  pHtml += `<span class="mx-1 inline-flex items-baseline gap-1 align-baseline"><span class="text-xs font-bold text-accentRed">(${pIdx + 1})</span><input type="text" value="${v}" placeholder="單字..." oninput="saveFillDraft('${qKey}',${pIdx},this.value)" class="w-32 rounded border-b-2 px-2 py-0.5 font-mono text-xs font-bold focus:outline-none ${borderCls}" /></span>`;
-                }
-              });
-              bodyHtml = `
-                <div class="rounded-xl border border-stone-200 bg-white p-3.5 text-xs leading-loose text-stone-800 sm:text-sm">
-                  ${pHtml}
-                </div>
-                <div class="mt-2.5 flex flex-wrap items-center gap-2">
-                  <button type="button" onclick="submitFillQuiz('${stageKey}',${qIdx})"
-                    class="rounded-lg bg-ink px-4 py-1.5 text-xs font-bold text-newsprint hover:bg-accentBlue">
-                    檢查填空詞形
-                  </button>
-                  <span class="text-[11px] text-stone-500">${q.blanks.map((b, i) => `(${i + 1}) ${b.hint}`).join('｜')}</span>
-                </div>`;
-            } else if (q.type === 'short') {
-              const v = escapeHtml(readingQuizDraft[qKey] || '');
-              const borderCls = checked ? (passed ? 'border-emerald-600 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-stone-300 bg-white';
-              bodyHtml = `
-                <div class="flex flex-col gap-2 sm:flex-row">
-                  <input type="text" value="${v}" placeholder="${escapeHtml(q.placeholder)}"
-                    oninput="saveShortDraft('${qKey}',this.value)"
-                    class="flex-1 rounded-lg border px-3 py-2 font-mono text-xs focus:border-ink focus:outline-none sm:text-sm ${borderCls}" />
-                  <button type="button" onclick="submitShortQuiz('${stageKey}',${qIdx})"
-                    class="rounded-lg bg-ink px-4 py-2 text-xs font-bold text-newsprint hover:bg-accentBlue">
-                    送出簡答
-                  </button>
-                </div>
-                <p class="mt-1.5 text-[11px] text-stone-500">💡 ${escapeHtml(q.hintText)}</p>`;
-            }
-
-            return `
-              <div class="rounded-xl border ${passed ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200 bg-newsprint'} p-4 text-sm">
-                <div class="mb-1.5 flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold tracking-wide text-accentBlue">${escapeHtml(q.label)}</span>
-                  ${statusBadge}
-                </div>
-                <p class="mb-3 font-bold text-ink">${escapeHtml(q.question)}</p>
-                ${bodyHtml}
-                ${checked && passed ? `<p class="mt-2.5 rounded-lg bg-emerald-100/80 px-3 py-1.5 text-xs text-emerald-950">✅ 解析：${escapeHtml(q.explanation)}</p>` : ''}
-                ${checked && !passed ? `<p class="mt-2 rounded-lg bg-rose-100/70 px-3 py-1.5 text-xs text-rose-900">💡 提示：再核對一下本文對應段落，修正後重新送出即可！</p>` : ''}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    function renderReadingQuizOnly() {
-      const box = document.getElementById('reading-quiz-box');
-      if (!box) return;
-      const issue = ISSUES_DATA[currentIssueIndex];
-      const art = issue.articles[currentArticleKey];
-      const stageKey = `${issue.id}-${currentArticleKey}`;
-      const isUnlocked = Boolean(unlockedArticles[stageKey]);
-      box.innerHTML = buildReadingQuizHtml(stageKey, art.readingQuiz || [], isUnlocked);
-    }
-
+// ... existing code ... -->
     // ==================== 渲染 Header 控制項 ====================
     function renderHeaderControls() {
       const issue = ISSUES_DATA[currentIssueIndex];
       const sidebarList = document.getElementById('issue-sidebar-list');
 
-      sidebarList.innerHTML = ISSUES_DATA.map((item, idx) => {
-        const isActive = idx === currentIssueIndex;
-        const isLatest = idx === 0;
-        return `
-          <button onclick="switchIssue(${idx})"
-            class="w-full rounded-xl border p-3 text-left transition-all ${
-              isActive
-                ? 'border-ink bg-ink text-newsprint shadow-sm'
-                : 'border-stone-200 bg-newsprint/70 text-stone-700 hover:border-ink hover:bg-white'
-            }">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold tracking-wide">${item.weekLabel} • ${item.issueNumber}</span>
-              ${isLatest ? `<span class="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${isActive ? 'bg-accentRed text-white' : 'bg-amber-200 text-ink'}">NEW</span>` : ''}
-            </div>
-            <p class="mt-1 truncate text-[11px] font-medium ${isActive ? 'text-stone-200' : 'text-stone-600'}">${item.theme}</p>
-            <p class="mt-0.5 text-[10px] text-stone-400">${item.date}</p>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('current-issue-meta').textContent =
-        `${issue.issueNumber} (${issue.weekLabel})  •  ${issue.date}  •  Theme: ${issue.theme}`;
-
-      const tabClsActive = 'rounded-lg bg-ink px-4 py-2.5 text-left text-sm font-bold text-newsprint shadow-sm transition-all';
-      const tabClsIdle = 'rounded-lg px-4 py-2.5 text-left text-sm font-bold text-stone-600 hover:bg-white/60 transition-all';
-      document.getElementById('tab-article-a').className = currentArticleKey === 'A' ? tabClsActive : tabClsIdle;
-      document.getElementById('tab-article-b').className = currentArticleKey === 'B' ? tabClsActive : tabClsIdle;
-      document.getElementById('tab-article-tech').className = currentArticleKey === 'TECH' ? tabClsActive : tabClsIdle;
-
-      const dutyBadge = document.getElementById('duty-badge');
-      if (currentArticleKey === 'TECH') {
-        dutyBadge.textContent = `科普特派組：${issue.techCorner.group}（T6 獨立專欄・免解鎖）`;
-      } else {
-        dutyBadge.textContent = issue.articles[currentArticleKey].dutyGroups;
+      // 尚在載入或尚未偵測到獨立資料檔時的防呆顯示
+      if (!issue) {
+        const isLoading = dataLoadState.status === 'loading';
+        sidebarList.innerHTML = `<div class="rounded-xl border border-dashed border-stone-300 bg-newsprint/70 p-3 text-center text-xs text-stone-500">${isLoading ? '正在讀取週次清單...' : '尚未偵測到資料檔'}</div>`;
+        document.getElementById('current-issue-meta').textContent = isLoading
+          ? '正在載入 data/manifest.js ...'
+          : '待連結獨立資料夾（data/manifest.js）';
+        document.getElementById('duty-badge').textContent = isLoading
+          ? '載入週次資料中...'
+          : '請確認 data/ 資料夾結構';
+        return;
       }
-    }
 
-    // ==================== 渲染獨立專欄 Tech Corner（T6） ====================
-    function renderTechCorner() {
-      const issue = ISSUES_DATA[currentIssueIndex];
-      const tc = issue.techCorner;
-      const container = document.getElementById('newspaper-content');
-
-      container.innerHTML = `
-        <article class="fade-in border-b-2 border-ink pb-6">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-widest uppercase">
-            <span class="text-accentBlue">${escapeHtml(tc.category)}</span>
-            <span class="rounded bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">OPEN ACCESS • 免解鎖直接閱讀</span>
-          </div>
-          <h2 class="font-serifEn text-3xl font-black leading-tight text-ink sm:text-5xl">
-            ${escapeHtml(tc.term)}
-          </h2>
-          <p class="mt-3 rounded-xl border-l-4 border-accentBlue bg-amber-50 px-4 py-3 font-serifZh text-lg font-bold text-amber-950 sm:text-xl">
-            💡 生活比喻：${escapeHtml(tc.metaphorTitle)}
-          </p>
-          ${renderAuthorAvatars([tc.author], 'md:grid-cols-1 max-w-[200px]')}
-        </article>
-
-        <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <!-- 左側：生活比喻 AI 生圖＋公開 Prompt -->
-          <div class="lg:col-span-5">
-            <div class="rounded-2xl border border-stone-300 bg-white p-5 shadow-xs">
-              <div class="mb-3 flex items-center justify-between border-b border-stone-200 pb-2">
-                <span class="text-xs font-bold tracking-wider text-accentBlue uppercase">AI Metaphor Visual</span>
-                <span class="text-[11px] text-stone-500">By ${tc.group}</span>
-              </div>
-              ${renderEditorialIllustration(tc.imageTheme, tc.imageUrl, tc.term, 'T6 AI Metaphor Illustration')}
-              <p class="mt-3 text-xs font-medium text-ink">${escapeHtml(tc.imageCaptionEn)}</p>
-              <p class="mt-0.5 text-xs text-stone-600">${escapeHtml(tc.imageCaptionZh)}</p>
-
-              <details class="mt-3 rounded-lg bg-newsprintDark/70 p-2.5 text-xs">
-                <summary class="cursor-pointer font-bold text-stone-700">查看 AI 生圖 Prompt</summary>
-                <p class="mt-2 font-mono text-[11px] leading-relaxed text-stone-600">${escapeHtml(tc.imagePrompt)}</p>
-                <button onclick="copyPromptByTarget('t6')" class="mt-2 rounded bg-ink px-2.5 py-1 text-[10px] font-bold text-newsprint hover:bg-accentBlue">
-                  複製 Prompt
-                </button>
-              </details>
-            </div>
-          </div>
-
-          <!-- 右側：純聲音朗讀配音條 ＋ 3 句中英白話懶人包 -->
-          <div class="space-y-6 lg:col-span-7">
-            <div class="rounded-2xl border border-stone-300 bg-white p-5 shadow-xs sm:p-6">
-              <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">60-Second Audio Explainer</span>
-              <h3 class="mt-2 mb-3 font-serifZh text-xl font-bold text-ink">純聲音口說白話解說</h3>
-              ${renderAudioPlayer(tc.audioUrl, tc.audioDuration, `聽科普解說（${tc.group}）`)}
-
-              <h4 class="mt-6 mb-3 border-b border-stone-200 pb-2 font-serifZh text-base font-bold text-ink">3 句白話懶人包</h4>
-              <ul class="space-y-3 text-sm leading-relaxed">
-                ${tc.bullets.map((b, i) => `
-                  <li class="flex items-start gap-3 rounded-xl bg-newsprint p-3">
-                    <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accentBlue text-xs font-bold text-white">${i + 1}</span>
-                    <div>
-                      <p class="font-semibold text-ink">${escapeHtml(b.en)}</p>
-                      <p class="mt-0.5 text-xs text-stone-600">${escapeHtml(b.zh)}</p>
-                    </div>
-                  </li>
-                `).join('')}
-              </ul>
-            </div>
-
-            <!-- AI 詞彙小百科累積索引 -->
-            <div class="rounded-2xl border-2 border-dashed border-stone-300 bg-newsprintDark/60 p-5">
-              <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">NHSH AI Glossary Archive</span>
-              <h3 class="mt-0.5 font-serifZh text-base font-bold text-ink">AI 詞彙小百科（跨週次累積索引）</h3>
-              <p class="mt-1 text-xs text-stone-600">全班 11 組每週輪流解說一個核心概念，一學期下來即完成專班專屬的 AI 白話圖鑑：</p>
-              <div class="mt-3 flex flex-wrap gap-2">
-                ${ISSUES_DATA.map((item, idx) => `
-                  <button onclick="jumpToTechCorner(${idx})"
-                    class="rounded-full border px-3 py-1.5 text-xs font-bold transition ${
-                      idx === currentIssueIndex
-                        ? 'border-ink bg-ink text-newsprint'
-                        : 'border-stone-300 bg-white text-ink hover:border-accentBlue hover:text-accentBlue'
-                    }">
-                    ${item.weekLabel}：${escapeHtml(item.techCorner.term)}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      initAudioPlayerEvents();
-    }
-
+      sidebarList.innerHTML = ISSUES_DATA.map((item, idx) => {
+// ... existing code ... -->
     // ==================== 渲染 Section A / B 主體（5 + 5 完全對稱） ====================
     function renderNewspaperBody() {
+      if (dataLoadState.status === 'loading') {
+        document.getElementById('newspaper-content').innerHTML = renderDataLoadingCard();
+        return;
+      }
+      if (!ISSUES_DATA.length || !ISSUES_DATA[currentIssueIndex]) {
+        document.getElementById('newspaper-content').innerHTML = renderDataSetupCard();
+        return;
+      }
       if (currentArticleKey === 'TECH') {
         renderTechCorner();
         return;
       }
-
-      const issue = ISSUES_DATA[currentIssueIndex];
-      const art = issue.articles[currentArticleKey];
-      const stageKey = `${issue.id}-${currentArticleKey}`;
-      const readingQuizList = art.readingQuiz || [];
-      const passedCount = countPassedReadingQuiz(stageKey, readingQuizList);
-      const isStage2Unlocked = readingQuizList.length === 0 || Boolean(unlockedArticles[stageKey]);
-      const hintsOn = Boolean(showVocabHints[stageKey]);
-      const totalVotes = art.t4.pollOptions.reduce((sum, o) => sum + o.votes, 0);
-      const hasVoted = Boolean(userVotes[stageKey]);
-      const refWordCount = countWords(art.t1.reflectionEn);
-
-      // 依開關處理六級字與片語高亮
-      const formatParagraph = (text) => {
-        let out = escapeHtml(text);
-        if (hintsOn && art.featuredArticle.highlightWords) {
-          art.featuredArticle.highlightWords.forEach(w => {
-            const safeW = escapeHtml(w);
-            const escapedRegex = safeW.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            out = out.replace(new RegExp(`(${escapedRegex})`, 'gi'), '<span class="vocab-highlight">$1</span>');
-          });
-        }
-        return out;
-      };
-
-      const container = document.getElementById('newspaper-content');
-      container.innerHTML = `
-        <!-- ==================== 頭條標題與作者 Q 版照 ==================== -->
-        <article class="border-b-2 border-ink pb-6">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-widest uppercase">
-            <span class="text-accentRed">${escapeHtml(art.category)}</span>
-            <span class="rounded bg-newsprintDark px-2 py-0.5 text-[10px] font-semibold text-stone-600">
-              ${escapeHtml(art.featuredArticle.levelNote)} • ${art.featuredArticle.wordCount} words
-            </span>
-          </div>
-          <h2 class="font-serifEn text-3xl font-black leading-tight text-ink sm:text-5xl">
-            ${escapeHtml(art.headlineEn)}
-          </h2>
-          <p class="mt-3 font-serifZh text-xl font-bold leading-snug text-stone-700 sm:text-2xl">
-            ${escapeHtml(art.headlineZh)}
-          </p>
-
-          ${renderAuthorAvatars(art.authors, 'md:grid-cols-5')}
-
-          <!-- 兩階段解鎖進度列 -->
-          <div class="mt-5 flex flex-col gap-2 rounded-xl border border-stone-300 bg-newsprintDark/70 p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 font-bold text-newsprint">
-                <span>①</span> 第一關：主文朗讀・AI 插圖・T1 摘要心得拆句・5 題測驗
-              </span>
-              <span class="text-stone-400">➜</span>
-              <span class="inline-flex items-center gap-1 rounded-full px-3 py-1 font-bold ${
-                isStage2Unlocked
-                  ? 'bg-emerald-700 text-white'
-                  : 'border border-dashed border-stone-400 bg-white/70 text-stone-500'
-              }">
-                <span>${isStage2Unlocked ? '🔓' : '🔒'}</span> 第二關：T3 15字與遊戲・T4 對談投票・T5 短劇
-              </span>
-            </div>
-            <span class="font-semibold ${isStage2Unlocked ? 'text-emerald-800' : 'text-accentRed'}">
-              ${isStage2Unlocked ? '✓ 已全部解鎖' : `進度 ${passedCount} / ${readingQuizList.length}`}
-            </span>
-          </div>
-        </article>
-
-        <!-- ==================== 第一關：閱讀主文 + T2 + T1 + 學測型 5 題測驗 ==================== -->
-        <div class="mt-8 space-y-8">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="rounded bg-ink px-2.5 py-1 text-xs font-bold tracking-widest text-newsprint uppercase">Stage 1</span>
-              <h3 class="font-serifZh text-xl font-black text-ink">第一關：本期閱讀主文、有聲朗讀與基礎理解</h3>
-            </div>
-            <button onclick="toggleVocabHighlights('${stageKey}')"
-              class="rounded-full border px-3 py-1 text-xs font-bold transition ${hintsOn ? 'border-amber-600 bg-amber-100 text-amber-900' : 'border-stone-300 bg-white text-stone-600 hover:border-ink hover:text-ink'}">
-              ${hintsOn ? '👁 隱藏六級字提示' : '💡 顯示本文六級字／片語'}
-            </button>
-          </div>
-
-          <!-- 閱讀主文（左 8） + T2 AI 原創插圖（右 4） -->
-          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <section class="lg:col-span-8">
-              <!-- 迷你純聲音朗讀 Bar（T2） -->
-              <div class="mb-4">
-                ${renderAudioPlayer(art.t2.audioUrl, art.t2.audioDuration, `聽文章朗讀（${art.t2.group}）`)}
-              </div>
-
-              <!-- 原創編譯短文本文 -->
-              <div class="rounded-2xl border border-stone-300 bg-white p-5 shadow-xs sm:p-7">
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
-                  <span class="text-[11px] font-bold tracking-widest text-accentBlue uppercase">Featured Reading Article</span>
-                  <span class="text-[11px] text-stone-500">Adapted for educational purposes</span>
-                </div>
-                <div class="space-y-4 text-[15px] leading-[1.85] text-stone-800 sm:text-base">
-                  ${art.featuredArticle.paragraphs.map((p, idx) =>
-                    `<p class="${idx === 0 ? 'drop-cap' : ''}">${formatParagraph(p)}</p>`
-                  ).join('')}
-                </div>
-
-                <!-- Reference Links -->
-                <div class="mt-6 border-t border-stone-200 pt-3 text-xs">
-                  <span class="font-bold tracking-wider text-stone-500 uppercase">References & Sources:</span>
-                  <ul class="mt-1.5 space-y-1">
-                    ${art.featuredArticle.references.map(ref => `
-                      <li>
-                        <a href="${ref.url}" target="_blank" rel="noopener" class="font-medium text-accentBlue underline decoration-blue-200 underline-offset-2 hover:decoration-accentBlue">
-                          ${escapeHtml(ref.title)} ↗
-                        </a>
-                      </li>
-                    `).join('')}
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            <!-- T2：文章插圖設計（取代新聞截圖）＋ 闖關步驟 -->
-            <aside class="space-y-5 lg:col-span-4">
-              <div class="rounded-2xl border border-stone-300 bg-white p-4 shadow-xs">
-                <div class="mb-2.5 flex items-center justify-between border-b border-stone-200 pb-2">
-                  <div>
-                    <span class="text-[10px] font-bold tracking-widest text-accentBlue uppercase">Task 2 • AI Cover Art</span>
-                    <h4 class="font-serifZh text-base font-bold text-ink">文章插圖設計</h4>
-                  </div>
-                  <span class="text-xs font-medium text-inkMuted">${art.t2.group}</span>
-                </div>
-                ${renderEditorialIllustration(art.t2.illustrationTheme, art.t2.illustrationUrl, art.headlineZh, 'T2 Original AI Illustration')}
-                <p class="mt-2.5 text-xs font-medium leading-relaxed text-ink">${escapeHtml(art.t2.illustrationCaptionEn)}</p>
-                <p class="mt-0.5 text-xs leading-relaxed text-stone-600">${escapeHtml(art.t2.illustrationCaptionZh)}</p>
-                <details class="mt-3 rounded-lg bg-newsprintDark/70 p-2.5 text-xs">
-                  <summary class="cursor-pointer font-bold text-stone-700">查看公開生圖 Prompt</summary>
-                  <p class="mt-1.5 font-mono text-[11px] leading-relaxed text-stone-600">${escapeHtml(art.t2.illustrationPrompt)}</p>
-                  <button onclick="copyPromptByTarget('t2')" class="mt-2 rounded bg-ink px-2.5 py-1 text-[10px] font-bold text-newsprint hover:bg-accentBlue">
-                    複製 Prompt
-                  </button>
-                </details>
-              </div>
-
-              <div class="rounded-2xl border border-dashed border-stone-400 bg-newsprintDark/60 p-4 text-xs">
-                <p class="font-bold text-ink">🎁 完成下方 5 題測驗後解鎖第二關：</p>
-                <ul class="mt-2 space-y-1.5 text-stone-700">
-                  <li>🎮 <strong>T3：15 字單字庫＋Canvas 配對遊戲</strong>（${art.t3.group}）</li>
-                  <li>💬 <strong>T4：觀點對談＆讀者投票</strong>（${art.t4.group}）</li>
-                  <li>🎬 <strong>T5：60 秒校園情境短劇</strong>（${art.t5.group}）</li>
-                </ul>
-                <button onclick="scrollToReadingQuiz()" class="mt-3 w-full rounded-lg bg-accentRed py-2 text-xs font-bold text-white hover:bg-red-800">
-                  直接跳至 5 題閱讀測驗 ↓
-                </button>
-              </div>
-            </aside>
-          </div>
-
-          <!-- T1：雙語摘要、英文 50 字心得、長句拆解、延伸閱讀 -->
-          <section class="rounded-2xl border border-stone-300 bg-white/95 p-5 shadow-xs sm:p-6">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-              <div>
-                <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Task 1 • Summary, Reflection & Breakdown</span>
-                <h4 class="mt-1 font-serifZh text-xl font-bold text-ink">雙語摘要、英文心得與長句拆解</h4>
-              </div>
-              <span class="text-xs font-medium text-inkMuted">By ${art.t1.group}</span>
-            </div>
-
-            <!-- 雙語摘要 -->
-            <div class="grid gap-5 md:grid-cols-2">
-              <div class="rounded-xl bg-newsprint p-4">
-                <span class="text-[10px] font-bold tracking-widest text-accentBlue uppercase">English Summary</span>
-                <p class="mt-1.5 text-sm leading-relaxed text-stone-800">${escapeHtml(art.t1.summaryEn)}</p>
-              </div>
-              <div class="rounded-xl bg-newsprint p-4">
-                <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">中文重點摘要</span>
-                <p class="mt-1.5 text-sm leading-relaxed text-stone-700">${escapeHtml(art.t1.summaryZh)}</p>
-              </div>
-            </div>
-
-            <!-- 英文 50 words 小組心得 -->
-            <blockquote class="mt-4 rounded-xl border-l-4 border-accentRed bg-newsprintDark/75 p-4">
-              <div class="mb-1 flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Team Reflection (~50 words in English)</span>
-                <span class="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-stone-600">${refWordCount} words</span>
-              </div>
-              <p class="font-serifEn text-sm font-bold italic leading-relaxed text-ink">“${escapeHtml(art.t1.reflectionEn)}”</p>
-            </blockquote>
-
-            <!-- 長句結構拆解 -->
-            <div class="mt-5 space-y-3">
-              <div class="flex items-center gap-2">
-                <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Sentence Breakdown</span>
-                <span class="text-sm font-bold text-ink">核心長句結構拆解</span>
-              </div>
-              ${art.t1.sentenceBreakdown.map(item => `
-                <div class="space-y-2.5">
-                  <p class="rounded-lg bg-newsprintDark/65 p-3 font-serifEn text-sm font-bold leading-relaxed text-ink">“${escapeHtml(item.original)}”</p>
-                  <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                    ${item.chunks.map((c, idx) => `
-                      <div class="rounded-xl border border-stone-200 bg-newsprint p-2.5 text-xs">
-                        <span class="inline-block rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-bold text-stone-700">Part ${idx + 1}</span>
-                        <p class="mt-1 font-semibold text-accentBlue">${escapeHtml(c.text)}</p>
-                        <p class="mt-0.5 text-stone-600">${escapeHtml(c.note)}</p>
-                      </div>
-                    `).join('')}
-                  </div>
-                  <p class="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950">💡 ${escapeHtml(item.tip)}</p>
-                </div>
-              `).join('')}
-            </div>
-
-            <!-- 延伸閱讀 -->
-            <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-200 pt-3 text-xs">
-              <span class="font-bold text-stone-500 uppercase">Related Links:</span>
-              ${art.t1.relatedLinks.map(l => `
-                <a href="${l.url}" target="_blank" rel="noopener" class="rounded-full border border-stone-300 bg-white px-3 py-1 font-medium text-accentBlue hover:border-accentBlue hover:bg-blue-50">
-                  ${escapeHtml(l.title)} ↗
-                </a>
-              `).join('')}
-            </div>
-          </section>
-
-          <!-- 第一關關主：學測型 5 題閱讀理解測驗 -->
-          <section id="reading-quiz-box" class="rounded-2xl border-2 ${isStage2Unlocked ? 'border-emerald-600 bg-emerald-50/30' : 'border-accentRed bg-white'} p-5 shadow-sm sm:p-6">
-            ${buildReadingQuizHtml(stageKey, readingQuizList, isStage2Unlocked)}
-          </section>
-        </div>
-
-        <!-- ==================== 第二關：T3（15字＋遊戲）＋ T4（對談投票）＋ T5（60秒短劇） ==================== -->
-        <section id="stage-2-section" class="mt-10 border-t-2 border-ink pt-8">
-          <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="rounded ${isStage2Unlocked ? 'bg-emerald-700' : 'bg-stone-500'} px-2.5 py-1 text-xs font-bold tracking-widest text-white uppercase">
-                Stage 2 ${isStage2Unlocked ? '• Unlocked' : '• Locked'}
-              </span>
-              <h3 class="font-serifZh text-xl font-black text-ink">第二關：15 字單字挑戰、觀點對談與校園短劇</h3>
-            </div>
-          </div>
-
-          ${!isStage2Unlocked ? `
-            <div class="rounded-2xl border-2 border-dashed border-stone-400 bg-newsprintDark/80 px-6 py-12 text-center shadow-inner">
-              <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-ink text-3xl text-newsprint shadow-md">🔒</div>
-              <h4 class="mt-4 font-serifZh text-2xl font-bold text-ink">第二關尚未解鎖！</h4>
-              <p class="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-stone-600">
-                請先完成上方第一關的<strong>「學測型 5 題閱讀理解測驗」</strong>（目前進度：${passedCount} / ${readingQuizList.length} 題），全數通關後即可解鎖 <strong>15 字配對小遊戲、觀點對談投票與 60 秒校園短劇</strong>！
-              </p>
-              <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button onclick="scrollToReadingQuiz()" class="rounded-xl bg-accentRed px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-red-800">
-                  前往完成第一關 5 題測驗 ↑
-                </button>
-                <button onclick="teacherUnlockStage2('${stageKey}')" class="rounded-xl border border-stone-400 bg-white px-4 py-2.5 text-xs font-semibold text-stone-600 hover:border-ink hover:text-ink">
-                  🔑 教師密碼解鎖
-                </button>
-              </div>
-            </div>
-          ` : `
-            <div class="fade-in grid grid-cols-1 gap-8 lg:grid-cols-12">
-              <!-- 第二關左欄（7 cols）：T3 單字庫 15 字 + Canvas 小遊戲 & T5 60秒校園情境短劇 -->
-              <div class="space-y-8 lg:col-span-7">
-                <!-- T3：15 個單字庫 ＋ Gemini Canvas 3 回合遊戲 -->
-                <section class="rounded-2xl border border-stone-300 bg-white p-5 shadow-xs sm:p-6">
-                  <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-                    <div>
-                      <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 3 • 15 Words & Canvas Game</span>
-                      <h4 class="mt-1 font-serifZh text-xl font-bold text-ink">核心單字庫（15 字）與互動配對遊戲</h4>
-                    </div>
-                    <span class="text-xs font-medium text-inkMuted">By ${art.t3.group}</span>
-                  </div>
-
-                  <!-- 15 字精簡詞彙表 -->
-                  <div class="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    ${art.t3.vocabList.map((v, i) => `
-                      <div class="rounded-lg border ${v.level6 ? 'border-amber-300 bg-amber-50/70' : 'border-stone-200 bg-newsprint'} px-2.5 py-2 text-xs">
-                        <div class="flex items-center justify-between gap-1">
-                          <span class="font-bold text-ink">${i + 1}. ${escapeHtml(v.word)}</span>
-                          ${v.level6 ? '<span class="rounded bg-amber-200 px-1 py-0.5 text-[9px] font-bold text-amber-950">六級</span>' : ''}
-                        </div>
-                        <p class="mt-0.5 text-[11px] text-stone-600"><span class="italic text-stone-400">${escapeHtml(v.pos)}</span> ${escapeHtml(v.zh)}</p>
-                      </div>
-                    `).join('')}
-                  </div>
-
-                  <!-- 內嵌 Gemini Canvas 15 字三回合遊戲 -->
-                  <div class="space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="text-xs font-bold text-accentBlue">🎮 ${escapeHtml(art.t3.customGameTitle)}</span>
-                      <button onclick="openGameModal()" class="rounded-md bg-ink px-2.5 py-1 text-[11px] font-bold text-newsprint hover:bg-accentBlue">
-                        放大全螢幕遊玩 ⤢
-                      </button>
-                    </div>
-                    <div class="overflow-hidden rounded-xl border-2 border-stone-300 bg-white shadow-inner">
-                      <iframe id="inline-game-iframe" class="h-[400px] w-full bg-white" sandbox="allow-scripts allow-forms allow-popups" title="15 字單字配對小遊戲"></iframe>
-                    </div>
-                  </div>
-                </section>
-
-                <!-- T5：60 秒校園情境短劇 -->
-                <section class="rounded-2xl border border-stone-300 bg-newsprintDark/65 p-5 sm:p-6">
-                  <div class="mb-4 flex items-center justify-between border-b border-stone-300 pb-2">
-                    <div>
-                      <span class="text-[10px] font-bold tracking-widest text-stone-600 uppercase">Task 5 • 60-Sec Campus Skit</span>
-                      <h4 class="font-serifZh text-xl font-bold text-ink">60 秒校園情境短劇</h4>
-                    </div>
-                    <span class="text-xs font-medium text-inkMuted">By ${art.t5.group}</span>
-                  </div>
-                  <div class="grid gap-5 sm:grid-cols-2 sm:items-center">
-                    <div>${renderYouTubeEmbed(art.t5.youtubeUrl, art.t5.titleZh, true)}</div>
-                    <div>
-                      <p class="font-serifEn text-base font-bold text-ink">${escapeHtml(art.t5.titleEn)}</p>
-                      <p class="mt-1.5 text-sm font-bold text-stone-800">${escapeHtml(art.t5.titleZh)}</p>
-                      <p class="mt-2.5 text-xs leading-relaxed text-stone-600">${escapeHtml(art.t5.teaser)}</p>
-                    </div>
-                  </div>
-                </section>
-              </div>
-
-              <!-- 第二關右欄（5 cols）：T4 觀點對談＆讀者互動區 -->
-              <aside class="lg:col-span-5">
-                <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
-                  <div class="mb-3 flex items-center justify-between border-b border-stone-200 pb-2">
-                    <div>
-                      <span class="rounded bg-accentRed px-1.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 4 • Talk & Reader Poll</span>
-                      <h4 class="mt-1 font-serifZh text-xl font-bold text-ink">觀點對談＆讀者互動區</h4>
-                    </div>
-                    <span class="text-xs text-inkMuted">${art.t4.group}</span>
-                  </div>
-
-                  <p class="mb-3 rounded-lg bg-newsprintDark/70 px-3 py-2 text-xs font-semibold text-stone-700">
-                    🎯 ${escapeHtml(art.t4.assignedTopic)}
-                  </p>
-                  ${renderYouTubeEmbed(art.t4.youtubeUrl, "三人觀點對談影片", false)}
-                  <p class="mt-2 mb-5 text-xs text-stone-600">${escapeHtml(art.t4.videoCaption)}</p>
-
-                  <!-- 雙語互動投票 -->
-                  <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
-                    <p class="text-[11px] font-bold tracking-wider text-accentRed uppercase">Question of the Week</p>
-                    <p class="mt-1 text-sm font-bold text-ink">${escapeHtml(art.t4.pollQuestionEn)}</p>
-                    <p class="mt-0.5 mb-3 text-xs text-stone-600">${escapeHtml(art.t4.pollQuestionZh)}</p>
-                    <div class="space-y-2">
-                      ${art.t4.pollOptions.map(opt => {
-                        const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
-                        const isPicked = userVotes[stageKey] === opt.id;
-                        return `
-                          <button onclick="castVote('${stageKey}','${opt.id}')"
-                            class="relative w-full overflow-hidden rounded-lg border p-2.5 text-left text-xs transition-all ${
-                              isPicked ? 'border-ink bg-white font-bold' : 'border-stone-300 bg-white hover:border-ink'
-                            }">
-                            ${hasVoted ? `<div class="absolute inset-y-0 left-0 bg-amber-200/60 transition-all" style="width:${pct}%"></div>` : ''}
-                            <div class="relative z-10 flex items-center justify-between gap-2">
-                              <span>${escapeHtml(opt.label)}</span>
-                              ${hasVoted ? `<span class="shrink-0 font-mono font-bold text-ink">${pct}%</span>` : ''}
-                            </div>
-                          </button>`;
-                      }).join('')}
-                    </div>
-                    <p class="mt-2 text-right text-[11px] text-stone-500">
-                      ${hasVoted ? `目前共 ${totalVotes} 位讀者投票` : '點擊選項即可投票並看即時比例'}
-                    </p>
-                  </div>
-
-                  <!-- 讀者留言交流板 -->
-                  <div class="mt-5 border-t border-stone-200 pt-4">
-                    <h5 class="mb-2 text-xs font-bold text-ink">💬 讀者留言交流（${art.t4.initialComments.length}）</h5>
-                    <div class="mb-3 max-h-48 space-y-2 overflow-y-auto pr-1">
-                      ${art.t4.initialComments.length === 0
-                        ? '<p class="py-2 text-center text-[11px] text-stone-500">目前尚無留言，歡迎留下第一個觀點！</p>'
-                        : art.t4.initialComments.map(c => `
-                        <div class="rounded-lg bg-newsprintDark/60 p-2.5 text-xs">
-                          <div class="flex items-center justify-between font-bold text-ink">
-                            <span>${escapeHtml(c.author)}</span>
-                            <span class="text-[10px] font-normal text-stone-500">${escapeHtml(c.time)}</span>
-                          </div>
-                          <p class="mt-1 text-stone-700">${escapeHtml(c.text)}</p>
-                        </div>
-                      `).join('')}
-                    </div>
-                    <form onsubmit="submitComment(event)" class="space-y-2">
-                      <input id="comment-author" type="text" placeholder="你的暱稱（例：Alex）"
-                        class="w-full rounded-lg border border-stone-300 bg-newsprint px-3 py-1.5 text-xs focus:border-ink focus:outline-none" />
-                      <div class="flex gap-2">
-                        <input id="comment-text" type="text" required placeholder="寫下你的英文或中文觀點..."
-                          class="flex-1 rounded-lg border border-stone-300 bg-newsprint px-3 py-1.5 text-xs focus:border-ink focus:outline-none" />
-                        <button type="submit" class="rounded-lg bg-ink px-3 py-1.5 text-xs font-bold text-newsprint hover:bg-stone-800">送出</button>
-                      </div>
-                    </form>
-                  </div>
-                </section>
-              </aside>
-            </div>
-          `}
-        </section>
-      `;
-
-      // 若第二關已解鎖，安全寫入 Canvas 單字遊戲 srcdoc
-      if (isStage2Unlocked && art.t3 && art.t3.customGameHtml) {
-        const inlineIframe = document.getElementById('inline-game-iframe');
-        if (inlineIframe) inlineIframe.srcdoc = art.t3.customGameHtml;
-      }
-
-      initAudioPlayerEvents();
-    }
-
+// ... existing code ... -->
     function renderAll() {
       renderHeaderControls();
       renderNewspaperBody();
     }
 
-    window.onload = async function () {
+    // ==================== 獨立資料檔動態載入器 ====================
+    /**
+     * 動態插入 <script> 並設定 async = false：可同時平行下載多個檔案，且保證嚴格依序執行
+     */
+    function loadScriptTag(src) {
+      return new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.setAttribute('data-nhsh-loader', '1');
+        script.onload = () => resolve({ ok: true, src });
+        script.onerror = () => resolve({ ok: false, src });
+        document.head.appendChild(script);
+      });
+    }
+
+    /**
+     * 讀取 data/manifest.js 與其列出的所有週次資料檔（如 data/w00.js、data/w01.js）
+     */
+    async function loadExternalIssuesData() {
+      try {
+        document.querySelectorAll('script[data-nhsh-loader="1"]').forEach(el => el.remove());
+        ISSUES_DATA.length = 0;
+        window.NHSH_ISSUE_FILES = undefined;
+        window.NHSH_DATA_VERSION = '';
+        dataLoadState.status = 'loading';
+        dataLoadState.error = '';
+        dataLoadState.failedFiles = [];
+
+        // manifest.js 加上時間戳，確保教師新增週次後讀者重整立刻看到最新期數
+        const manifestRes = await loadScriptTag(`data/manifest.js?t=${Date.now()}`);
+        if (!manifestRes.ok || !Array.isArray(window.NHSH_ISSUE_FILES)) {
+          dataLoadState.status = 'error';
+          dataLoadState.error = '尚未偵測到 data/manifest.js（或檔案內容格式有誤）。';
+          return;
+        }
+
+        // 僅允許安全的相對路徑 .js 檔案
+        const rawList = window.NHSH_ISSUE_FILES
+          .map(p => String(p || '').trim())
+          .filter(p => p && p.endsWith('.js') && !/^(https?:)?\/\//i.test(p));
+
+        if (rawList.length === 0) {
+          dataLoadState.status = 'error';
+          dataLoadState.error = 'data/manifest.js 目前尚未填入任何週次資料檔（例如 data/w00.js）。';
+          return;
+        }
+
+        const verQuery = window.NHSH_DATA_VERSION
+          ? `?v=${encodeURIComponent(String(window.NHSH_DATA_VERSION))}`
+          : '';
+
+        const results = await Promise.all(rawList.map(path => loadScriptTag(`${path}${verQuery}`)));
+        results.forEach((r, idx) => {
+          if (!r.ok) dataLoadState.failedFiles.push(rawList[idx]);
+        });
+
+        if (ISSUES_DATA.length === 0) {
+          dataLoadState.status = 'error';
+          dataLoadState.error = 'manifest.js 列出的週次檔案皆未能載入，請檢查檔名大小寫是否一致。';
+        } else {
+          dataLoadState.status = 'ready';
+          if (dataLoadState.failedFiles.length > 0) {
+            showToast(`部分週次載入失敗：${dataLoadState.failedFiles.join(', ')}`, '⚠️');
+          }
+        }
+      } catch (err) {
+        dataLoadState.status = 'error';
+        dataLoadState.error = '載入資料檔時發生預期外錯誤：' + String(err.message || err);
+      }
+    }
+
+    async function retryLoadIssuesData() {
+      currentIssueIndex = 0;
+      currentArticleKey = 'A';
+      await loadExternalIssuesData();
       renderAll();
-      loadCloudInteractions();
-      await detectReaderCountry();
-      startTrackingCurrentView();
+      if (ISSUES_DATA.length > 0) {
+        loadCloudInteractions();
+        startTrackingCurrentView();
+        showToast(`已成功載入 ${ISSUES_DATA.length} 期週報資料！`, '✅');
+      } else {
+        showToast('仍找不到 data/manifest.js，請確認檔案位置', '⚠️');
+      }
+    }
+
+    function renderDataLoadingCard() {
+      return `
+        <div class="rounded-2xl border border-stone-300 bg-white p-10 text-center shadow-xs">
+          <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-stone-200 border-t-accentRed"></div>
+          <h3 class="mt-4 font-serifZh text-lg font-bold text-ink">正在載入最新一期 The NHSH Times...</h3>
+          <p class="mt-1 text-xs text-stone-500">Reading weekly index from <code>data/manifest.js</code></p>
+        </div>
+      `;
+    }
+
+    function renderDataSetupCard() {
+      const failedHtml = dataLoadState.failedFiles.length > 0
+        ? `<div class="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">
+             無法載入的檔案：${dataLoadState.failedFiles.map(f => `<code>${escapeHtml(f)}</code>`).join('、')}
+           </div>`
+        : '';
+
+      return `
+        <div class="rounded-2xl border-2 border-ink bg-white p-6 shadow-sm sm:p-8">
+          <span class="rounded bg-accentBlue px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Modular Data Mode</span>
+          <h2 class="mt-2 font-serifZh text-2xl font-black text-ink">獨立資料檔架構已就緒</h2>
+          <p class="mt-2 text-sm leading-relaxed text-stone-700">
+            ${escapeHtml(dataLoadState.error || '目前在這個預覽視窗中找不到外部 data/ 資料夾。')}
+            若你現在是在單檔預覽環境檢視，屬於正常現象！上傳至 GitHub Pages（或放進本機同一資料夾）時，請依下列結構擺放：
+          </p>
+          ${failedHtml}
+          <pre class="mt-4 overflow-x-auto rounded-xl border border-stone-300 bg-newsprintDark p-4 font-mono text-xs leading-relaxed text-ink">你的 GitHub 專案根目錄/
+├── index.html            ← 由 ai_times_newsletter.html 改名
+├── nhsh-logo.png         ← 內湖高中校徽原圖
+├── data/
+│   ├── manifest.js       ← 週次清單（最新一週寫在最前面）
+│   └── w00.js            ← 測試版 / 第 1 期獨立資料檔
+├── audio/                ← w00-a.mp3, w00-b.mp3, w00-tech.mp3...
+└── images/
+    ├── avatars/          ← g01.png ~ g11.png（開學上傳一次共用）
+    └── covers/           ← w00-a-cover.jpg, w00-tech.jpg...</pre>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <button type="button" onclick="retryLoadIssuesData()"
+              class="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-newsprint hover:bg-accentBlue">
+              🔄 重新偵測 data/ 資料夾
+            </button>
+            <span class="text-xs text-stone-500">之後每週新增週報，只需要多上傳 1 個 <code>data/wXX.js</code> 並在 <code>manifest.js</code> 最前面加 1 行！</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.onload = async function () {
+      renderAll(); // 先顯示載入狀態
+      const countryPromise = detectReaderCountry();
+      await loadExternalIssuesData();
+      renderAll();
+      // 確認成功載入週次資料後，再同步試算表互動與記錄瀏覽人次，避免預覽環境寫入空白紀錄
+      if (ISSUES_DATA.length > 0) {
+        loadCloudInteractions();
+        await countryPromise;
+        startTrackingCurrentView();
+      }
     };
   </script>
 </body>
