@@ -243,16 +243,25 @@
       <div class="mb-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div class="grid w-full grid-cols-1 gap-1.5 rounded-xl border border-stone-300 bg-newsprintDark p-1 sm:grid-cols-3 xl:w-auto" role="tablist">
           <button type="button" id="tab-article-a" onclick="switchArticle('A')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
-            <span class="block text-[10px] tracking-widest uppercase opacity-75">Section A • Cover Story</span>
-            <span>頭版頭條（T1–T5）</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] tracking-widest uppercase opacity-75">Section A • Cover Story</span>
+              <span id="tab-groups-a" class="hidden whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[10px] font-bold"></span>
+            </div>
+            <span class="mt-0.5 block">頭版頭條（T1–T5）</span>
           </button>
           <button type="button" id="tab-article-b" onclick="switchArticle('B')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
-            <span class="block text-[10px] tracking-widest uppercase opacity-75">Section B • Focus Story</span>
-            <span>焦點二條（T1–T5）</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] tracking-widest uppercase opacity-75">Section B • Focus Story</span>
+              <span id="tab-groups-b" class="hidden whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[10px] font-bold"></span>
+            </div>
+            <span class="mt-0.5 block">焦點二條（T1–T5）</span>
           </button>
           <button type="button" id="tab-article-tech" onclick="switchArticle('TECH')" class="rounded-lg px-4 py-2.5 text-left text-sm font-bold transition-all">
-            <span class="block text-[10px] tracking-widest uppercase opacity-75">Tech Corner • Standalone</span>
-            <span>AI 技術白話文（T6）</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] tracking-widest uppercase opacity-75">Tech Corner • Standalone</span>
+              <span id="tab-groups-tech" class="hidden whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[10px] font-bold"></span>
+            </div>
+            <span class="mt-0.5 block">AI 技術白話文（T6）</span>
           </button>
         </div>
 
@@ -382,12 +391,50 @@
     // Google Apps Script 網頁應用程式網址（統計＋投票＋留言板＋教師後端加密驗證）
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxIPl7Xq-Aj4LuRuuMWntqyMMmQ-sndY8-3mWmAEw2qAOtv7Qjn2d62DKfSKuDmZOKd6g/exec";
 
+    // ==================== 隱藏式 11 組輪替規則（不公開顯示總表，自動套用到當期 A / B / Tech） ====================
+    const ROSTER_TOTAL_GROUPS = 11;
+    // 自動依當週輪值順序抓取 images/avatars/g01.png ~ g11.png（若該組照片尚未上傳，會自動退回顯示 Gx PHOTO 圓形徽章）
+    const USE_AUTO_GROUP_AVATARS = true;
+    // 可選：統一設定各組固定名稱或個別副檔名（例：{ 1: { names: '第一組', avatarUrl: 'images/avatars/g01.jpg' } }）
+    const ROSTER_GROUP_PROFILES = {};
+    const DEFAULT_GROUP_NAMES = new Set(['主編小組', '影音小組', '詞彙小組', '對談小組', '戲劇小組', 'AI 白話小隊']);
+
+    const ROSTER_SLOTS = [
+      { key: 'A1', taskKey: 't1', section: 'A',    role: 'T1 摘要心得拆句', defaultNames: '主編小組' },
+      { key: 'A2', taskKey: 't2', section: 'A',    role: 'T2 朗讀插圖',     defaultNames: '影音小組' },
+      { key: 'A3', taskKey: 't3', section: 'A',    role: 'T3 15字與遊戲',   defaultNames: '詞彙小組' },
+      { key: 'A4', taskKey: 't4', section: 'A',    role: 'T4 對談與投票',   defaultNames: '對談小組' },
+      { key: 'A5', taskKey: 't5', section: 'A',    role: 'T5 60秒短劇',     defaultNames: '戲劇小組' },
+      { key: 'B1', taskKey: 't1', section: 'B',    role: 'T1 摘要心得拆句', defaultNames: '主編小組' },
+      { key: 'B2', taskKey: 't2', section: 'B',    role: 'T2 朗讀插圖',     defaultNames: '影音小組' },
+      { key: 'B3', taskKey: 't3', section: 'B',    role: 'T3 15字與遊戲',   defaultNames: '詞彙小組' },
+      { key: 'B4', taskKey: 't4', section: 'B',    role: 'T4 對談與投票',   defaultNames: '對談小組' },
+      { key: 'B5', taskKey: 't5', section: 'B',    role: 'T5 60秒短劇',     defaultNames: '戲劇小組' },
+      { key: 'T6', taskKey: null, section: 'TECH', role: 'T6 科普特派組',   defaultNames: 'AI 白話小隊' }
+    ];
+
+    const ROSTER_ROUNDS = [
+      { round: 1,  date: '1/26', note: '測試版' },
+      { round: 2,  date: '2/16', note: '第 1 週' },
+      { round: 3,  date: '2/23', note: '第 2 週' },
+      { round: 4,  date: '3/2',  note: '第 3 週' },
+      { round: 5,  date: '3/16', note: '第 4 週' },
+      { round: 6,  date: '4/13', note: '第 5 週' },
+      { round: 7,  date: '4/27', note: '第 6 週' },
+      { round: 8,  date: '5/18', note: '第 7 週' },
+      { round: 9,  date: '5/25', note: '第 8 週' },
+      { round: 10, date: '6/1',  note: '第 9 週' },
+      { round: 11, date: '6/8',  note: '第 10 週' }
+    ];
+
     // ==================== 獨立資料檔註冊區 ====================
     const ISSUES_DATA = [];
     window.ISSUES_DATA = ISSUES_DATA;
 
     window.registerNhshIssue = function (issueObj) {
       if (!issueObj || typeof issueObj !== 'object' || !issueObj.id) return;
+      // 載入每週資料檔時，自動依該週期次／日期填入 A、B 與 Tech Corner 的負責組別
+      applyAutoRosterToIssue(issueObj);
       const existingIdx = ISSUES_DATA.findIndex(item => item.id === issueObj.id);
       if (existingIdx >= 0) {
         ISSUES_DATA[existingIdx] = issueObj;
@@ -435,12 +482,13 @@
         'const totalRounds = Math.max(1, Math.ceil(WORDS.length / ROUND_SIZE));' +
         'let round = 0, selectedEn = null, selectedZh = null, matchedIds = new Set(), mistakes = 0, seconds = 0, timerId = null, lockClick = false, feedbackMsg = "";' +
         'let roundEn = [], roundZh = [];' +
+        'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
         'function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}' +
         'function startTimer(){if(timerId)clearInterval(timerId);timerId=setInterval(()=>{seconds++;const el=document.getElementById("tm");if(el)el.textContent=seconds+"s";},1000);}' +
         'function setupRound(){const slice=WORDS.slice(round*ROUND_SIZE,(round+1)*ROUND_SIZE);roundEn=shuffle(slice);roundZh=shuffle(slice);selectedEn=null;selectedZh=null;matchedIds=new Set();feedbackMsg="";}' +
         'function restartAll(){round=0;mistakes=0;seconds=0;setupRound();startTimer();render();}' +
         'function pick(side,id){if(lockClick||matchedIds.has(id))return;if(side==="en")selectedEn=(selectedEn===id?null:id);else selectedZh=(selectedZh===id?null:id);if(selectedEn!==null&&selectedZh!==null){if(selectedEn===selectedZh){matchedIds.add(selectedEn);selectedEn=null;selectedZh=null;feedbackMsg="";const curSize=Math.min(ROUND_SIZE,WORDS.length-round*ROUND_SIZE);if(matchedIds.size===curSize){lockClick=true;setTimeout(()=>{lockClick=false;round++;if(round<totalRounds){setupRound();}else{clearInterval(timerId);timerId=null;}render();},380);}}else{mistakes++;feedbackMsg="再試一次，配對不正確喔！";lockClick=true;const eBtn=document.querySelector("[data-en=\\""+selectedEn+"\\"]");const zBtn=document.querySelector("[data-zh=\\""+selectedZh+"\\"]");if(eBtn)eBtn.classList.add("wrong");if(zBtn)zBtn.classList.add("wrong");setTimeout(()=>{selectedEn=null;selectedZh=null;lockClick=false;render();},420);return;}}render();}' +
-        'function render(){const app=document.getElementById("app");if(!WORDS.length){app.innerHTML="<div class=\\"done\\"><p>尚未填入單字資料</p></div>";return;}if(round>=totalRounds){app.innerHTML="<div class=\\"done\\"><h2>🎉 全部 "+WORDS.length+" 字通關完成！</h2><p>總耗時：<strong>"+seconds+" 秒</strong>｜誤配次數：<strong>"+mistakes+" 次</strong><br>你已經掌握本篇核心詞彙了！</p><button class=\\"btn\\" onclick=\\"restartAll()\\">🔄 再挑戰一次</button></div>";return;}const curSize=Math.min(ROUND_SIZE,WORDS.length-round*ROUND_SIZE);app.innerHTML="<div class=\\"top\\"><span class=\\"badge\\">Round "+(round+1)+" / "+totalRounds+"</span><span class=\\"stats\\">已配對 "+matchedIds.size+"/"+curSize+" • 誤配 "+mistakes+" • ⏱ <span id=\\"tm\\">"+seconds+"s</span></span></div><div class=\\"grid\\"><div class=\\"col\\"><div class=\\"col-title\\">English</div>"+roundEn.map(w=>"<button type=\\"button\\" data-en=\\""+w.id+"\\" class=\\"card "+(matchedIds.has(w.id)?"matched":selectedEn===w.id?"selected":"")+"\\" onclick=\\"pick(\x27en\x27,"+w.id+")\\">"+w.en+"</button>").join("")+"</div><div class=\\"col\\"><div class=\\"col-title\\">中文釋義</div>"+roundZh.map(w=>"<button type=\\"button\\" data-zh=\\""+w.id+"\\" class=\\"card "+(matchedIds.has(w.id)?"matched":selectedZh===w.id?"selected":"")+"\\" onclick=\\"pick(\x27zh\x27,"+w.id+")\\">"+w.zh+"</button>").join("")+"</div></div><div class=\\"footer\\"><div class=\\"msg\\">"+feedbackMsg+"</div></div>";}' +
+        'function render(){const app=document.getElementById("app");if(!WORDS.length){app.innerHTML="<div class=\\"done\\"><p>尚未填入單字資料</p></div>";return;}if(round>=totalRounds){app.innerHTML="<div class=\\"done\\"><h2>🎉 全部 "+WORDS.length+" 字通關完成！</h2><p>總耗時：<strong>"+seconds+" 秒</strong>｜誤配次數：<strong>"+mistakes+" 次</strong><br>你已經掌握本篇核心詞彙了！</p><button class=\\"btn\\" onclick=\\"restartAll()\\">🔄 再挑戰一次</button></div>";return;}const curSize=Math.min(ROUND_SIZE,WORDS.length-round*ROUND_SIZE);app.innerHTML="<div class=\\"top\\"><span class=\\"badge\\">Round "+(round+1)+" / "+totalRounds+"</span><span class=\\"stats\\">已配對 "+matchedIds.size+"/"+curSize+" • 誤配 "+mistakes+" • ⏱ <span id=\\"tm\\">"+seconds+"s</span></span></div><div class=\\"grid\\"><div class=\\"col\\"><div class=\\"col-title\\">English</div>"+roundEn.map(w=>"<button type=\\"button\\" data-en=\\""+w.id+"\\" class=\\"card "+(matchedIds.has(w.id)?"matched":selectedEn===w.id?"selected":"")+"\\" onclick=\\"pick(\x27en\x27,"+w.id+")\\">"+esc(w.en)+"</button>").join("")+"</div><div class=\\"col\\"><div class=\\"col-title\\">中文釋義</div>"+roundZh.map(w=>"<button type=\\"button\\" data-zh=\\""+w.id+"\\" class=\\"card "+(matchedIds.has(w.id)?"matched":selectedZh===w.id?"selected":"")+"\\" onclick=\\"pick(\x27zh\x27,"+w.id+")\\">"+esc(w.zh)+"</button>").join("")+"</div></div><div class=\\"footer\\"><div class=\\"msg\\">"+esc(feedbackMsg)+"</div></div>";}' +
         'setupRound();startTimer();render();' +
         '<\/script></body></html>'
       );
@@ -502,10 +550,19 @@
         .replace(/'/g, '&#39;');
     }
 
+    /**
+     * 安全網址與本地相對資源路徑檢查：
+     * 允許 http(s)://、/path、./path、../path 與站內相對路徑（如 images/avatars/g01.png），
+     * 並封鎖 javascript:、data:、vbscript: 與 protocol-relative（//）網址。
+     */
     function safeHref(url) {
       const trimmed = String(url || '').trim();
       if (!trimmed) return '#';
-      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) return escapeHtml(trimmed);
+      if (/^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+      if (/^(\/(?!\/)|\.\/|\.\.\/)/.test(trimmed)) return escapeHtml(trimmed);
+      if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) && !trimmed.startsWith('//')) {
+        return escapeHtml(trimmed);
+      }
       return '#';
     }
 
@@ -706,6 +763,189 @@
       return 'Unknown';
     }
 
+    // ==================== 後台自動計算當週負責組別（不顯示整張輪值表） ====================
+    function getRosterGroupNumber(roundIdx, slotIdx) {
+      return (((slotIdx - roundIdx) % ROSTER_TOTAL_GROUPS) + ROSTER_TOTAL_GROUPS) % ROSTER_TOTAL_GROUPS + 1;
+    }
+
+    function extractMonthDayKey(dateStr) {
+      const s = String(dateStr || '').trim();
+      if (!s) return '';
+      const numMatch = s.match(/(?:\d{4}[\/-])?(\d{1,2})[\/-](\d{1,2})/);
+      if (numMatch) {
+        return `${Number(numMatch[1])}/${Number(numMatch[2])}`;
+      }
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        return `${parsed.getMonth() + 1}/${parsed.getDate()}`;
+      }
+      return '';
+    }
+
+    function resolveIssueRoundIndex(issue) {
+      if (!issue || typeof issue !== 'object') return 0;
+
+      if (Number.isInteger(issue.rosterRound) && issue.rosterRound >= 1) {
+        return (issue.rosterRound - 1) % ROSTER_TOTAL_GROUPS;
+      }
+
+      const mdKey = extractMonthDayKey(issue.date);
+      if (mdKey) {
+        const matchedIdx = ROSTER_ROUNDS.findIndex(r => r.date === mdKey);
+        if (matchedIdx >= 0) return matchedIdx;
+      }
+
+      const idMatch = String(issue.id || '').match(/^w(\d+)$/i);
+      if (idMatch) {
+        return Number(idMatch[1]) % ROSTER_TOTAL_GROUPS;
+      }
+
+      const numMatch = String(issue.issueNumber || '').match(/\d+/);
+      if (numMatch) {
+        const parsed = Number(numMatch[0]);
+        if (parsed === 0) return 0;
+        if (parsed >= 1) return (parsed - 1) % ROSTER_TOTAL_GROUPS;
+      }
+      return 0;
+    }
+
+    function getActiveRosterRoundIndex() {
+      return resolveIssueRoundIndex(ISSUES_DATA[currentIssueIndex]);
+    }
+
+    function formatGroupList(groupNums) {
+      if (!Array.isArray(groupNums) || groupNums.length === 0) return '';
+      const ranges = [];
+      let start = groupNums[0];
+      let prev = groupNums[0];
+      for (let i = 1; i < groupNums.length; i++) {
+        const curr = groupNums[i];
+        if (curr === prev + 1) {
+          prev = curr;
+        } else {
+          ranges.push(start === prev ? `G${start}` : `G${start}–G${prev}`);
+          start = curr;
+          prev = curr;
+        }
+      }
+      ranges.push(start === prev ? `G${start}` : `G${start}–G${prev}`);
+      return ranges.join('、');
+    }
+
+    function resolveGroupProfile(gNum, slot, existingAuthor) {
+      const groupCode = `G${gNum}`;
+      const customProfile = ROSTER_GROUP_PROFILES[gNum] || {};
+      const existingName = existingAuthor && String(existingAuthor.names || '').trim();
+      const useExistingName = existingName && !DEFAULT_GROUP_NAMES.has(existingName);
+
+      const names = useExistingName
+        ? existingName
+        : (customProfile.names || slot.defaultNames);
+
+      const existingAvatar = existingAuthor && String(existingAuthor.avatarUrl || '').trim();
+      const autoAvatarPath = USE_AUTO_GROUP_AVATARS
+        ? `images/avatars/g${String(gNum).padStart(2, '0')}.png`
+        : '';
+
+      return {
+        group: groupCode,
+        role: slot.role,
+        names: names,
+        avatarUrl: existingAvatar || customProfile.avatarUrl || autoAvatarPath
+      };
+    }
+
+    function getDutyAssignmentForRound(roundIdx, existingA, existingB, existingT6) {
+      const safeRoundIdx = ((roundIdx % ROSTER_TOTAL_GROUPS) + ROSTER_TOTAL_GROUPS) % ROSTER_TOTAL_GROUPS;
+      const roundMeta = ROSTER_ROUNDS[safeRoundIdx] || { round: safeRoundIdx + 1, date: '', note: `第 ${safeRoundIdx + 1} 次` };
+
+      const byGroup = {};
+      const recordAuthor = (a) => {
+        if (!a || !a.group) return;
+        const key = String(a.group).trim().toUpperCase();
+        if (!byGroup[key]) byGroup[key] = a;
+      };
+      (Array.isArray(existingA) ? existingA : []).forEach(recordAuthor);
+      (Array.isArray(existingB) ? existingB : []).forEach(recordAuthor);
+      if (existingT6) recordAuthor(existingT6);
+
+      const aGroups = [];
+      const aAuthors = ROSTER_SLOTS.slice(0, 5).map((slot, sIdx) => {
+        const gNum = getRosterGroupNumber(safeRoundIdx, sIdx);
+        aGroups.push(gNum);
+        return resolveGroupProfile(gNum, slot, byGroup[`G${gNum}`]);
+      });
+
+      const bGroups = [];
+      const bAuthors = ROSTER_SLOTS.slice(5, 10).map((slot, offset) => {
+        const gNum = getRosterGroupNumber(safeRoundIdx, 5 + offset);
+        bGroups.push(gNum);
+        return resolveGroupProfile(gNum, slot, byGroup[`G${gNum}`]);
+      });
+
+      const t6Slot = ROSTER_SLOTS[10];
+      const t6Group = getRosterGroupNumber(safeRoundIdx, 10);
+      const t6Author = resolveGroupProfile(t6Group, t6Slot, byGroup[`G${t6Group}`]);
+
+      const aDutyGroupsLabel = formatGroupList(aGroups);
+      const bDutyGroupsLabel = formatGroupList(bGroups);
+
+      return {
+        roundMeta,
+        aGroups,
+        bGroups,
+        t6Group,
+        aAuthors,
+        bAuthors,
+        t6Author,
+        aDutyGroupsLabel,
+        bDutyGroupsLabel,
+        aDutyText: `A 區值日（第 ${roundMeta.round} 次）：${aDutyGroupsLabel}（T1–T5）`,
+        bDutyText: `B 區值日（第 ${roundMeta.round} 次）：${bDutyGroupsLabel}（T1–T5）`,
+        t6DutyText: `科普專欄值日（第 ${roundMeta.round} 次）：G${t6Group}（T6・免解鎖開放閱讀）`
+      };
+    }
+
+    function applyAutoRosterToIssue(issue) {
+      if (!issue || typeof issue !== 'object' || issue.autoRoster === false) return;
+      const roundIdx = resolveIssueRoundIndex(issue);
+      const artA = issue.articles && issue.articles.A;
+      const artB = issue.articles && issue.articles.B;
+      const tc = issue.techCorner;
+
+      const assign = getDutyAssignmentForRound(
+        roundIdx,
+        artA && artA.authors,
+        artB && artB.authors,
+        tc && tc.author
+      );
+
+      issue.rosterRound = assign.roundMeta.round;
+
+      if (artA) {
+        artA.authors = assign.aAuthors;
+        artA.dutyGroups = assign.aDutyText;
+        ROSTER_SLOTS.slice(0, 5).forEach((slot, i) => {
+          if (artA[slot.taskKey]) artA[slot.taskKey].group = `G${assign.aGroups[i]}`;
+        });
+      }
+
+      if (artB) {
+        artB.authors = assign.bAuthors;
+        artB.dutyGroups = assign.bDutyText;
+        ROSTER_SLOTS.slice(5, 10).forEach((slot, i) => {
+          if (artB[slot.taskKey]) artB[slot.taskKey].group = `G${assign.bGroups[i]}`;
+        });
+      }
+
+      if (tc) {
+        tc.group = `G${assign.t6Group}`;
+        tc.author = assign.t6Author;
+      }
+    }
+
+    function renderDutyRoster() {}
+
     // ==================== 內建插圖與醒目編輯群照片元件 ====================
     function renderEditorialSvg(theme) {
       if (theme === 'wedding') {
@@ -780,6 +1020,25 @@
       `;
     }
 
+    function renderIllustrationBox(imageUrl, theme, altText) {
+      const safeUrl = imageUrl ? safeHref(imageUrl) : '';
+      if (safeUrl && safeUrl !== '#') {
+        return `
+          <div class="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-ink bg-newsprintDark">
+            <img src="${safeUrl}" alt="${escapeHtml(altText || '文章插圖')}"
+                 class="h-full w-full object-cover"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden h-full w-full">${renderEditorialSvg(theme)}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-ink bg-newsprintDark">
+          ${renderEditorialSvg(theme)}
+        </div>
+      `;
+    }
+
     function getGroupBadgeColor(groupStr) {
       const colors = ['bg-accentBlue', 'bg-accentRed', 'bg-ink', 'bg-amber-700', 'bg-emerald-800', 'bg-slate-700'];
       const numMatch = String(groupStr || '').match(/\d+/);
@@ -787,17 +1046,22 @@
     }
 
     function renderAvatarCircle(author, sizeClass = 'h-14 w-14', textSizeClass = 'text-sm') {
-      const group = escapeHtml(author.group || 'G?');
-      const colorClass = getGroupBadgeColor(author.group);
-      const avatarUrl = String(author.avatarUrl || '').trim();
+      const safeAuthor = author || {};
+      const group = escapeHtml(safeAuthor.group || 'G?');
+      const colorClass = getGroupBadgeColor(safeAuthor.group);
+      const avatarUrl = String(safeAuthor.avatarUrl || '').trim();
+      const safeUrl = avatarUrl ? safeHref(avatarUrl) : '';
 
-      if (avatarUrl) {
+      if (safeUrl && safeUrl !== '#') {
         return `
           <div class="relative ${sizeClass} shrink-0 overflow-hidden rounded-full border-2 border-ink bg-white shadow-sm">
-            <img src="${safeHref(avatarUrl)}" alt="${group} 編輯群照片"
+            <img src="${safeUrl}" alt="${group} 編輯群照片"
                  class="h-full w-full object-cover"
-                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-            <span class="hidden flex h-full w-full items-center justify-center ${colorClass} ${textSizeClass} font-black text-white">${group}</span>
+                 onerror="this.style.display='none'; this.parentElement.classList.remove('border-ink'); this.parentElement.classList.add('border-dashed','border-stone-400','p-0.5'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" />
+            <div class="hidden h-full w-full flex-col items-center justify-center rounded-full ${colorClass} text-white">
+              <span class="${textSizeClass} font-black leading-none">${group}</span>
+              <span class="mt-0.5 text-[8px] font-medium tracking-wider opacity-85">PHOTO</span>
+            </div>
           </div>
         `;
       }
@@ -812,7 +1076,29 @@
     }
 
     function renderEditorialTeamSection(authors, sectionLabel) {
-      if (!Array.isArray(authors) || authors.length === 0) return '';
+      const issue = ISSUES_DATA[currentIssueIndex];
+      const secKey = String(sectionLabel || '').includes('B') ? 'B' : 'A';
+      const useAuto = issue && issue.autoRoster !== false;
+
+      const displayAuthors = useAuto
+        ? getDutyAssignmentForRound(
+            resolveIssueRoundIndex(issue),
+            issue.articles && issue.articles.A && issue.articles.A.authors,
+            issue.articles && issue.articles.B && issue.articles.B.authors,
+            issue.techCorner && issue.techCorner.author
+          )[secKey === 'B' ? 'bAuthors' : 'aAuthors']
+        : (Array.isArray(authors) ? authors : []);
+
+      if (!displayAuthors.length) return '';
+
+      const roundMeta = issue ? (ROSTER_ROUNDS[resolveIssueRoundIndex(issue)] || { round: resolveIssueRoundIndex(issue) + 1 }) : null;
+      const groupNums = displayAuthors
+        .map(a => Number(String(a.group || '').replace(/\D+/g, '')))
+        .filter(n => n > 0);
+      const badgeLabel = roundMeta
+        ? `第 ${roundMeta.round} 次輪替・${formatGroupList(groupNums)}`
+        : formatGroupList(groupNums);
+
       return `
         <div class="mt-5 rounded-xl border border-stone-300 bg-newsprint p-4">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
@@ -820,13 +1106,13 @@
               <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Editorial Team • Meet the Editors</span>
               <h3 class="font-serifZh text-sm font-black text-ink">本期編輯群照片牆（${escapeHtml(sectionLabel)}）</h3>
             </div>
-            <span class="rounded bg-white px-2 py-0.5 font-mono text-[10px] text-stone-500 border border-stone-200">
-              images/avatars/g01–g11.png
+            <span class="rounded border border-stone-200 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-accentBlue">
+              ${escapeHtml(badgeLabel)}
             </span>
           </div>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-            ${authors.map(a => `
-              <div class="flex flex-col items-center rounded-xl border border-stone-200 bg-white px-2 py-3 text-center shadow-xs transition hover:border-ink">
+            ${displayAuthors.map(a => `
+              <div class="flex flex-col items-center rounded-xl border border-stone-200 bg-white px-2 py-3 text-center shadow-sm transition hover:border-ink">
                 ${renderAvatarCircle(a, 'h-14 w-14', 'text-sm')}
                 <div class="mt-2 text-xs font-bold text-ink">${escapeHtml(a.group || '')}｜${escapeHtml(a.names || '')}</div>
                 <div class="mt-0.5 text-[10px] leading-snug text-stone-500">${escapeHtml(a.role || '')}</div>
@@ -972,9 +1258,6 @@
       return counts;
     }
 
-    /**
-     * 彙整留言清單（支援「全站最新」與「僅看本區」）
-     */
     function getCollectedComments(scope) {
       const result = [];
       const pushFromList = (list, pollKey) => {
@@ -1011,7 +1294,6 @@
       targetKeys.forEach(pk => {
         pushFromList(localAddedComments[pk], pk);
         pushFromList(cloudComments[pk], pk);
-        // 併入預設示範留言
         for (const issue of ISSUES_DATA) {
           const prefix = issue.id + '-';
           if (pk.startsWith(prefix)) {
@@ -1024,7 +1306,6 @@
         }
       });
 
-      // 最新留言永遠排最前（有真實時間戳的留言優先，示範留言依原本順序排在後方）
       result.sort((a, b) => {
         if (b.sortTs !== a.sortTs) return b.sortTs - a.sortTs;
         return a.origOrder - b.origOrder;
@@ -1167,9 +1448,6 @@
       renderGlobalCommentsSection();
     }
 
-    /**
-     * 渲染永遠可見、免解鎖的「國際讀者留言交流牆」（預設顯示最新 5 則）
-     */
     function renderGlobalCommentsSection() {
       const section = document.getElementById('global-comments-section');
       const countBadge = document.getElementById('header-comment-count');
@@ -1223,17 +1501,16 @@
 
             <div class="flex items-center gap-1 rounded-xl border border-stone-300 bg-newsprintDark p-1 text-xs font-bold">
               <button type="button" onclick="setCommentsScope('all')"
-                      class="rounded-lg px-3 py-1.5 transition ${commentsScope === 'all' ? 'bg-ink text-newsprint shadow-xs' : 'text-stone-600 hover:text-ink'}">
+                      class="rounded-lg px-3 py-1.5 transition ${commentsScope === 'all' ? 'bg-ink text-newsprint shadow-sm' : 'text-stone-600 hover:text-ink'}">
                 全站最新
               </button>
               <button type="button" onclick="setCommentsScope('current')"
-                      class="rounded-lg px-3 py-1.5 transition ${commentsScope === 'current' ? 'bg-ink text-newsprint shadow-xs' : 'text-stone-600 hover:text-ink'}">
+                      class="rounded-lg px-3 py-1.5 transition ${commentsScope === 'current' ? 'bg-ink text-newsprint shadow-sm' : 'text-stone-600 hover:text-ink'}">
                 僅看本區
               </button>
             </div>
           </div>
 
-          <!-- 留言輸入表單（永遠可用） -->
           <form onsubmit="submitComment(event)" class="mt-4 rounded-xl border border-stone-300 bg-newsprint/70 p-4">
             <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-stone-600">
               <span>✍️ 留言發表至：<strong class="text-accentBlue">${escapeHtml(currentLabel)}</strong></span>
@@ -1248,14 +1525,13 @@
                        placeholder="Say hi or share your thoughts on AI! 留下一句你的想法..."
                        class="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs text-ink focus:border-ink focus:outline-none sm:text-sm" />
                 <button type="submit" id="comment-submit-btn"
-                        class="shrink-0 rounded-xl bg-ink px-5 py-2.5 text-xs font-bold text-newsprint shadow-xs transition hover:bg-accentRed disabled:opacity-50 sm:text-sm">
+                        class="shrink-0 rounded-xl bg-ink px-5 py-2.5 text-xs font-bold text-newsprint shadow-sm transition hover:bg-accentRed disabled:opacity-50 sm:text-sm">
                   送出
                 </button>
               </div>
             </div>
           </form>
 
-          <!-- 最新 5 則留言列表 -->
           <div class="mt-5">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-bold text-ink">
@@ -1504,7 +1780,7 @@
       const isThisPlaying = activeAudioId === playerId && isAudioPlaying;
       return `
         <div id="mini-audio-bar" data-player-id="${safeId}" data-duration="${safeDur}"
-             class="flex flex-wrap items-center gap-2 rounded-xl border border-stone-300 bg-newsprintDark px-3 py-2 shadow-xs">
+             class="flex flex-wrap items-center gap-2 rounded-xl border border-stone-300 bg-newsprintDark px-3 py-2 shadow-sm">
           <button type="button" id="mini-audio-play-btn"
                   onclick="toggleAudioPlay('${safeId}')"
                   aria-label="播放或暫停朗讀"
@@ -1616,9 +1892,6 @@
       return false;
     }
 
-    /**
-     * 取得答錯時的「安全解析提示」（絕不使用可能洩漏正解的 explanation）
-     */
     function getSafeWrongHint(q, userVal) {
       let blankStatusNote = '';
       if (q.type === 'fill' && Array.isArray(q.blanks)) {
@@ -1887,6 +2160,7 @@
       const dutyEl = document.getElementById('duty-badge');
 
       const tabIds = { A: 'tab-article-a', B: 'tab-article-b', TECH: 'tab-article-tech' };
+      const tabGroupBadgeIds = { A: 'tab-groups-a', B: 'tab-groups-b', TECH: 'tab-groups-tech' };
       Object.entries(tabIds).forEach(([key, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1898,6 +2172,13 @@
       });
 
       if (!issue) {
+        Object.values(tabGroupBadgeIds).forEach(id => {
+          const badge = document.getElementById(id);
+          if (badge) {
+            badge.textContent = '';
+            badge.classList.add('hidden');
+          }
+        });
         const isLoading = dataLoadState.status === 'loading';
         if (sidebarList) {
           sidebarList.innerHTML = `<div class="rounded-xl border border-dashed border-stone-300 bg-newsprint/70 p-3 text-center text-xs text-stone-500">${isLoading ? '正在讀取週次清單...' : '尚未偵測到資料檔'}</div>`;
@@ -1911,6 +2192,26 @@
         return;
       }
 
+      const assign = getDutyAssignmentForRound(
+        resolveIssueRoundIndex(issue),
+        issue.articles && issue.articles.A && issue.articles.A.authors,
+        issue.articles && issue.articles.B && issue.articles.B.authors,
+        issue.techCorner && issue.techCorner.author
+      );
+      const tabGroupTexts = {
+        A: assign.aDutyGroupsLabel,
+        B: assign.bDutyGroupsLabel,
+        TECH: `G${assign.t6Group}`
+      };
+      Object.entries(tabGroupBadgeIds).forEach(([key, id]) => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        badge.textContent = tabGroupTexts[key] || '';
+        badge.className = key === currentArticleKey
+          ? 'whitespace-nowrap rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink'
+          : 'whitespace-nowrap rounded border border-stone-300 bg-white/90 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accentBlue';
+      });
+
       if (sidebarList) {
         sidebarList.innerHTML = ISSUES_DATA.map((item, idx) => {
           const isActive = idx === currentIssueIndex;
@@ -1922,7 +2223,7 @@
                 ${idx === 0 ? `<span class="rounded px-1.5 py-0.5 text-[9px] uppercase ${isActive ? 'bg-accentRed text-white' : 'bg-amber-100 text-amber-800'}">NEW</span>` : ''}
               </div>
               <div class="mt-0.5 line-clamp-1 text-xs font-medium ${isActive ? 'text-stone-200' : 'text-stone-600'}">${escapeHtml(item.theme || '')}</div>
-              <div class="mt-0.5 text-[10px] ${isActive ? 'text-stone-400' : 'text-stone-400'}">${escapeHtml(item.date || '')}</div>
+              <div class="mt-0.5 text-[10px] text-stone-400">${escapeHtml(item.date || '')}</div>
             </button>
           `;
         }).join('');
@@ -1934,28 +2235,28 @@
 
       if (dutyEl) {
         if (currentArticleKey === 'TECH') {
-          const grp = (issue.techCorner && issue.techCorner.group) || 'T6';
-          dutyEl.textContent = `科普專欄值日：${grp}（免解鎖開放閱讀）`;
+          dutyEl.textContent = assign.t6DutyText;
+        } else if (currentArticleKey === 'B') {
+          dutyEl.textContent = assign.bDutyText;
         } else {
-          const art = issue.articles && issue.articles[currentArticleKey];
-          dutyEl.textContent = (art && art.dutyGroups) || `Section ${currentArticleKey}`;
+          dutyEl.textContent = assign.aDutyText;
         }
       }
     }
 
     // ==================== 渲染子區塊元件 ====================
     function highlightParagraphText(paragraph, highlightWords, active) {
-      let html = escapeHtml(paragraph);
+      const html = escapeHtml(paragraph);
       if (!active || !Array.isArray(highlightWords) || highlightWords.length === 0) return html;
-      const sorted = highlightWords.slice().sort((a, b) => String(b).length - String(a).length);
-      sorted.forEach(rawWord => {
-        const w = escapeHtml(rawWord);
-        if (!w) return;
-        const escapedRe = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp(`(${escapedRe})`, 'gi');
-        html = html.replace(re, '<mark class="vocab-highlight">$1</mark>');
-      });
-      return html;
+      const patterns = highlightWords
+        .map(w => escapeHtml(w).trim())
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length)
+        .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!patterns.length) return html;
+      // 使用單一聯合正規表示式一次替換，避免後續短字誤傷已插入的 <mark> 標籤屬性
+      const re = new RegExp(`(${patterns.join('|')})`, 'gi');
+      return html.replace(re, '<mark class="vocab-highlight">$1</mark>');
     }
 
     function renderVideoEmbedCard(rawUrl, isVertical, label, caption) {
@@ -1979,9 +2280,6 @@
       `;
     }
 
-    /**
-     * T4 專用互動投票區（留言已移至主欄下方永遠可見的 Global Guestbook）
-     */
     function buildPollOnlyHtml(pollKey, t4) {
       const options = Array.isArray(t4.pollOptions) ? t4.pollOptions : [];
       const counts = getMergedPollCounts(pollKey, options);
@@ -2023,7 +2321,7 @@
               留言交流牆已移至下方公開版面，免解鎖就能看到最新 5 則全球讀者留言！
             </p>
             <button type="button" onclick="scrollToGuestbook()"
-                    class="mt-3 rounded-xl bg-accentRed px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-ink">
+                    class="mt-3 rounded-xl bg-accentRed px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-ink">
               前往下方留言牆 ↓
             </button>
           </div>
@@ -2050,7 +2348,6 @@
       });
 
       const allCorrectNow = checked && quiz.length > 0 && correctCount === quiz.length;
-      // 唯有全對或教師密碼解鎖後，才公開完整標準答案與詳細解析
       const revealFullAnswers = isUnlocked || allCorrectNow;
 
       const itemsHtml = questionResults.map(({ q, userVal, ok }, qIdx) => {
@@ -2221,90 +2518,101 @@
       const t4 = art.t4 || {};
       const t5 = art.t5 || {};
       const vocabList = Array.isArray(t3.vocabList) ? t3.vocabList : [];
+      const extGameUrl = t3.externalGameUrl ? safeHref(t3.externalGameUrl) : '#';
 
       return `
-        <div id="stage-2-section" class="fade-in mt-10 space-y-6">
-          <div class="flex items-center gap-3 border-t-4 border-double border-ink pt-5">
-            <span class="rounded bg-emerald-700 px-2.5 py-1 text-[11px] font-bold tracking-widest text-white uppercase">Stage 2 Unlocked</span>
-            <h2 class="font-serifZh text-2xl font-black text-ink">第二關：單字遊戲 × 觀點對談 × 校園短劇</h2>
+        <div id="stage-2-section" class="mt-8 space-y-8 scroll-mt-6 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-emerald-700 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
+            <span>🎉 第二關已解鎖！歡迎挑戰單字遊戲、觀點對談投票與校園短劇</span>
+            <span class="rounded bg-emerald-700 px-2 py-0.5 text-[10px] text-white uppercase">Stage 2 Unlocked</span>
           </div>
 
-          <!-- T3：15 個單字庫 ＋ Gemini Canvas 單字小遊戲 -->
+          <!-- T3：15 個單字庫＋Gemini Canvas 單字小遊戲 -->
           <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-3">
+            <div class="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-stone-300 pb-3">
               <div>
-                <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 3 • ${escapeHtml(t3.group || 'T3')}</span>
-                <h3 class="mt-1 font-serifZh text-xl font-black text-ink">核心單字庫（${vocabList.length} 字）＆ 單字配對小遊戲</h3>
+                <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 3 • ${escapeHtml(t3.group || '詞彙小組')}</span>
+                <h3 class="mt-1 font-serifZh text-xl font-black text-ink">核心 15 單字庫＆自製單字小遊戲</h3>
+                <p class="mt-0.5 text-xs text-stone-600">標示 ★ 為大考中心高階六級重點詞彙，可直接於下方挑戰三回合配對！</p>
               </div>
-              <div class="flex flex-wrap gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 ${t3.customGameHtml ? `
                   <button type="button" onclick="openGameModal()"
-                          class="rounded-xl bg-ink px-3.5 py-2 text-xs font-bold text-newsprint hover:bg-accentRed">
-                    ⛶ 放大全螢幕遊玩
+                          class="rounded-xl bg-ink px-3.5 py-2 text-xs font-bold text-newsprint shadow-sm transition hover:bg-accentRed">
+                    放大遊玩 ⤢
                   </button>
                 ` : ''}
-                ${t3.externalGameUrl ? `
-                  <a href="${safeHref(t3.externalGameUrl)}" target="_blank" rel="noopener noreferrer"
-                     class="rounded-xl border border-stone-300 bg-newsprint px-3.5 py-2 text-xs font-bold text-ink hover:border-ink">
-                    外部字卡 ↗
+                ${extGameUrl !== '#' ? `
+                  <a href="${extGameUrl}" target="_blank" rel="noopener noreferrer"
+                     class="rounded-xl border border-stone-300 bg-newsprint px-3.5 py-2 text-xs font-bold text-accentBlue hover:border-ink">
+                    延伸字卡練習 ↗
                   </a>
                 ` : ''}
               </div>
             </div>
 
-            <div class="grid gap-5 lg:grid-cols-12">
-              <div class="lg:col-span-5">
-                <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-                  ${vocabList.map(v => `
-                    <div class="flex items-center justify-between gap-2 rounded-lg border ${v.level6 ? 'border-amber-300 bg-amber-50/70' : 'border-stone-200 bg-newsprint/60'} px-3 py-1.5 text-xs">
-                      <span class="truncate">
-                        <strong class="text-ink">${escapeHtml(v.word)}</strong>
-                        <span class="ml-1 font-mono text-[10px] text-stone-500">${escapeHtml(v.pos || '')}</span>
-                        ${v.level6 ? '<span class="ml-1 rounded bg-amber-500 px-1 py-0.2 text-[9px] font-bold text-white">★六級</span>' : ''}
-                      </span>
-                      <span class="shrink-0 text-stone-700">${escapeHtml(v.zh || '')}</span>
+            ${vocabList.length > 0 ? `
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                ${vocabList.map((v, idx) => `
+                  <div class="flex items-center justify-between gap-2 rounded-xl border ${v.level6 ? 'border-amber-400 bg-amber-50/70' : 'border-stone-200 bg-newsprint/60'} px-3 py-2 text-xs">
+                    <div class="min-w-0">
+                      <span class="mr-1 font-mono text-[10px] text-stone-400">${String(idx + 1).padStart(2, '0')}</span>
+                      <span class="font-bold text-ink">${escapeHtml(v.word || '')}</span>
+                      <span class="ml-1 font-mono text-[10px] text-stone-500">${escapeHtml(v.pos || '')}</span>
+                      ${v.level6 ? '<span class="ml-1 rounded bg-amber-500 px-1 py-0.5 text-[9px] font-bold text-white">★6</span>' : ''}
                     </div>
-                  `).join('')}
-                </div>
+                    <span class="shrink-0 font-medium text-stone-700">${escapeHtml(v.zh || '')}</span>
+                  </div>
+                `).join('')}
               </div>
+            ` : '<p class="text-xs text-stone-500">尚未填入本週 15 字清單。</p>'}
 
-              <div class="lg:col-span-7">
-                <div class="mb-2 flex items-center justify-between text-xs font-bold text-stone-600">
-                  <span>🎮 ${escapeHtml(t3.customGameTitle || 'Gemini Canvas 互動單字遊戲')}</span>
-                  <span class="text-[10px] text-stone-500">每回合 5 組 • 共 3 回合</span>
+            ${t3.customGameHtml ? `
+              <div class="mt-5 overflow-hidden rounded-2xl border-2 border-ink bg-newsprintDark shadow-inner">
+                <div class="flex items-center justify-between border-b border-stone-300 bg-newsprintDark px-4 py-2 text-xs font-bold text-ink">
+                  <span>🎮 ${escapeHtml(t3.customGameTitle || 'Gemini Canvas 單字小遊戲')}</span>
+                  <span class="font-mono text-[10px] text-stone-500">Sandbox Safe Mode</span>
                 </div>
-                ${t3.customGameHtml
-                  ? `<iframe id="inline-game-iframe" class="h-[380px] w-full rounded-xl border-2 border-ink bg-newsprint" sandbox="allow-scripts allow-forms allow-popups" title="單字配對小遊戲"></iframe>`
-                  : `<div class="flex h-[260px] items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-newsprint text-xs text-stone-500">尚未嵌入小遊戲程式碼</div>`}
+                <iframe
+                  id="inline-game-iframe"
+                  class="h-[440px] w-full bg-white sm:h-[460px]"
+                  sandbox="allow-scripts allow-forms allow-popups"
+                  title="${escapeHtml(t3.customGameTitle || '學生自製單字小遊戲')}">
+                </iframe>
               </div>
-            </div>
+            ` : ''}
           </section>
 
-          <!-- T4：觀點對談 & 雙語投票（公開留言牆移至下方免解鎖區） -->
+          <!-- T4：觀點對談＆讀者互動投票區 -->
           <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
-            <div class="mb-3 border-b border-stone-300 pb-3">
-              <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 4 • ${escapeHtml(t4.group || 'T4')}</span>
-              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">觀點對談 ＆ 讀者投票</h3>
-              ${t4.assignedTopic ? `<p class="mt-1 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950">${escapeHtml(t4.assignedTopic)}</p>` : ''}
+            <div class="mb-4 border-b border-stone-300 pb-3">
+              <span class="rounded bg-accentRed px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 4 • ${escapeHtml(t4.group || '對談小組')}</span>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">觀點對談＆讀者互動投票</h3>
+              ${t4.assignedTopic ? `<p class="mt-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900">${escapeHtml(t4.assignedTopic)}</p>` : ''}
             </div>
 
-            ${renderVideoEmbedCard(t4.youtubeUrl, false, '觀點對談影片', t4.videoCaption)}
-            ${t4.videoCaption ? `<p class="mt-2 text-xs text-stone-600">🎬 ${escapeHtml(t4.videoCaption)}</p>` : ''}
+            ${renderVideoEmbedCard(t4.youtubeUrl, false, 'T4 觀點對談影片', t4.videoCaption)}
+            ${t4.videoCaption ? `<p class="mt-2.5 text-xs text-stone-600">📌 ${escapeHtml(t4.videoCaption)}</p>` : ''}
 
             <div id="t4-interactive-area">${buildPollOnlyHtml(pollKey, t4)}</div>
           </section>
 
           <!-- T5：60 秒校園情境短劇 -->
           <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4 border-b border-stone-300 pb-3">
+              <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Task 5 • ${escapeHtml(t5.group || '戲劇小組')}</span>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">60 秒校園情境短劇（Shorts）</h3>
+            </div>
+
             <div class="grid gap-6 md:grid-cols-12 md:items-center">
               <div class="md:col-span-5">
-                ${renderVideoEmbedCard(t5.youtubeUrl, true, '60 秒校園短劇 Shorts', t5.teaser)}
+                ${renderVideoEmbedCard(t5.youtubeUrl, true, 'T5 60 秒校園情境短劇', t5.teaser)}
               </div>
-              <div class="md:col-span-7">
-                <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Task 5 • ${escapeHtml(t5.group || 'T5')} • 60s Skit</span>
-                <h3 class="mt-2 font-serifEn text-2xl font-bold leading-tight text-ink">${escapeHtml(t5.titleEn || '')}</h3>
-                <h4 class="mt-1 font-serifZh text-lg font-bold text-accentRed">${escapeHtml(t5.titleZh || '')}</h4>
-                <p class="mt-3 rounded-xl border border-stone-200 bg-newsprint p-4 text-sm leading-relaxed text-stone-700">
+              <div class="space-y-3 md:col-span-7">
+                <span class="inline-block rounded bg-newsprintDark px-2.5 py-1 text-[10px] font-bold tracking-widest text-accentRed uppercase">Vertical 9:16 One-Take Skit</span>
+                <h4 class="font-serifEn text-2xl font-black leading-tight text-ink">${escapeHtml(t5.titleEn || '')}</h4>
+                <p class="font-serifZh text-base font-bold text-stone-700">${escapeHtml(t5.titleZh || '')}</p>
+                <p class="rounded-xl border border-stone-200 bg-newsprint p-4 text-sm leading-relaxed text-stone-700">
                   ${escapeHtml(t5.teaser || '')}
                 </p>
               </div>
@@ -2314,275 +2622,159 @@
       `;
     }
 
-    // ==================== 渲染 Tech Corner（T6 獨立科普專欄，免解鎖） ====================
-    function renderTechCorner() {
-      const issue = ISSUES_DATA[currentIssueIndex];
-      const tc = issue && issue.techCorner;
-      const main = document.getElementById('newspaper-content');
-      if (!main) return;
-
-      if (!tc) {
-        main.innerHTML = `<div class="rounded-2xl border border-stone-300 bg-white p-8 text-center text-sm text-stone-500">本週尚未新增 Tech Corner（T6）科普專欄資料。</div>`;
-        return;
-      }
-
-      const playerId = `${issue.id}-TECH`;
-      const imgUrl = String(tc.imageUrl || '').trim();
-      const imageVisual = imgUrl
-        ? `<img src="${safeHref(imgUrl)}" alt="${escapeHtml(tc.term || 'AI 科普比喻圖')}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden h-full w-full">${renderEditorialSvg(tc.imageTheme || 'chef')}</div>`
-        : renderEditorialSvg(tc.imageTheme || 'chef');
-
-      const archiveItems = ISSUES_DATA.map((item, idx) => {
-        if (!item.techCorner) return '';
-        const isHere = idx === currentIssueIndex;
-        return `
-          <button type="button" onclick="jumpToTechCorner(${idx})"
-                  class="rounded-xl border px-3 py-2 text-left text-xs transition ${isHere ? 'border-ink bg-ink text-newsprint' : 'border-stone-300 bg-newsprint hover:border-ink'}">
-            <div class="text-[10px] font-bold opacity-75">${escapeHtml(item.weekLabel)} • ${escapeHtml(item.techCorner.group || 'T6')}</div>
-            <div class="mt-0.5 font-bold">${escapeHtml(item.techCorner.term || '')}</div>
-          </button>
-        `;
-      }).join('');
-
-      main.innerHTML = `
-        <article class="fade-in space-y-6">
-          <div class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-8">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-3">
-              <span class="rounded bg-accentBlue px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">${escapeHtml(tc.category || 'TECH CORNER • ELI5')}</span>
-              <span class="rounded bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">✦ 免解鎖科普專欄</span>
-            </div>
-
-            <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <h2 class="font-serifEn text-3xl font-black text-ink sm:text-4xl">${escapeHtml(tc.term || '')}</h2>
-                <p class="mt-2 font-serifZh text-lg font-bold text-accentRed sm:text-xl">${escapeHtml(tc.metaphorTitle || '')}</p>
-              </div>
-              ${tc.author ? `
-                <div class="flex shrink-0 items-center gap-3 rounded-2xl border border-stone-300 bg-newsprint px-4 py-3">
-                  ${renderAvatarCircle(tc.author, 'h-14 w-14', 'text-sm')}
-                  <div>
-                    <div class="text-[10px] font-bold tracking-wider text-accentRed uppercase">T6 Editor</div>
-                    <div class="text-xs font-bold text-ink">${escapeHtml(tc.author.group || '')}｜${escapeHtml(tc.author.names || '')}</div>
-                    <div class="text-[10px] text-stone-500">${escapeHtml(tc.author.role || '')}</div>
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-
-            <div class="mt-4">
-              ${renderMiniAudioBar(playerId, tc.audioUrl, tc.audioDuration || '00:55', 'T6 科普白話配音')}
-            </div>
-
-            <div class="mt-6 grid gap-6 lg:grid-cols-12">
-              <div class="lg:col-span-6">
-                <div class="overflow-hidden rounded-xl border-2 border-ink bg-newsprintDark aspect-[16/9]">
-                  ${imageVisual}
-                </div>
-                <p class="mt-2 text-xs font-semibold text-ink">${escapeHtml(tc.imageCaptionEn || '')}</p>
-                <p class="mt-0.5 text-xs text-stone-600">${escapeHtml(tc.imageCaptionZh || '')}</p>
-                ${tc.imagePrompt ? `
-                  <div class="mt-3 rounded-xl border border-stone-300 bg-newsprint p-3">
-                    <div class="mb-1 flex items-center justify-between">
-                      <span class="text-[10px] font-bold tracking-wider text-stone-500 uppercase">AI Image Prompt</span>
-                      <button type="button" onclick="copyPromptByTarget('t6')" class="rounded border border-stone-300 bg-white px-2 py-0.5 text-[10px] font-bold text-ink hover:bg-ink hover:text-white">複製 Prompt</button>
-                    </div>
-                    <p class="font-mono text-[11px] leading-relaxed text-stone-700">${escapeHtml(tc.imagePrompt)}</p>
-                  </div>
-                ` : ''}
-              </div>
-
-              <div class="flex flex-col justify-center space-y-3 lg:col-span-6">
-                <h3 class="font-serifZh text-base font-bold text-ink">3 句中英白話懶人包</h3>
-                ${(tc.bullets || []).map((b, i) => `
-                  <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
-                    <div class="flex items-start gap-2.5">
-                      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-xs font-bold text-newsprint">${i + 1}</span>
-                      <div>
-                        <p class="text-sm font-semibold leading-snug text-ink">${escapeHtml(b.en || '')}</p>
-                        <p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(b.zh || '')}</p>
-                      </div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-
-          <section class="rounded-2xl border border-stone-300 bg-white/90 p-5 shadow-sm">
-            <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Glossary Archive</span>
-            <h3 class="mt-0.5 font-serifZh text-base font-bold text-ink">AI 詞彙小百科（跨週次累積索引）</h3>
-            <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-              ${archiveItems}
-            </div>
-          </section>
-        </article>
-      `;
-      updateAudioBarDOM();
-    }
-
-    // ==================== 渲染 Section A / B 主體 ====================
-    function renderNewspaperBody() {
-      const main = document.getElementById('newspaper-content');
-      if (!main) return;
-
-      if (dataLoadState.status === 'loading') {
-        main.innerHTML = renderDataLoadingCard();
-        return;
-      }
-      if (!ISSUES_DATA.length || !ISSUES_DATA[currentIssueIndex]) {
-        main.innerHTML = renderDataSetupCard();
-        return;
-      }
-      if (currentArticleKey === 'TECH') {
-        renderTechCorner();
-        return;
-      }
-
-      const issue = ISSUES_DATA[currentIssueIndex];
-      const art = issue.articles && issue.articles[currentArticleKey];
-      if (!art) {
-        main.innerHTML = `<div class="rounded-2xl border border-stone-300 bg-white p-8 text-center text-sm text-stone-500">本週尚未新增 Section ${escapeHtml(currentArticleKey)} 內容。</div>`;
-        return;
-      }
-
-      const pollKey = getCurrentPollKey();
+    function renderArticleSection(pollKey, art) {
       const fa = art.featuredArticle || {};
       const t1 = art.t1 || {};
       const t2 = art.t2 || {};
-      const highlightOn = Boolean(showVocabHints[pollKey]);
+      const hintsOn = Boolean(showVocabHints[pollKey]);
       const isUnlocked = Boolean(unlockedArticles[pollKey]);
-      const playerId = `${pollKey}-t2`;
+      const reflectionWords = String(t1.reflectionEn || '').trim().split(/\s+/).filter(Boolean).length;
 
-      const illuUrl = String(t2.illustrationUrl || '').trim();
-      const illuVisual = illuUrl
-        ? `<img src="${safeHref(illuUrl)}" alt="${escapeHtml(t2.illustrationCaptionZh || art.headlineZh || '文章插圖')}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><div class="hidden h-full w-full">${renderEditorialSvg(t2.illustrationTheme)}</div>`
-        : renderEditorialSvg(t2.illustrationTheme);
-
-      main.innerHTML = `
-        <article class="fade-in space-y-6">
-          <!-- 頭條主視覺卡片 -->
-          <div class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-8">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-2.5 text-[11px] font-bold tracking-widest text-accentRed uppercase">
-              <span>${escapeHtml(art.category || `SECTION ${currentArticleKey}`)}</span>
-              <span class="rounded bg-newsprintDark px-2 py-0.5 text-[10px] font-semibold text-stone-700">${escapeHtml(fa.levelNote || 'CEFR B1')}</span>
+      return `
+        <div class="space-y-8 fade-in">
+          <!-- 頭條標題 ＋ 編輯群照片牆 -->
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-7">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <span class="rounded bg-ink px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">${escapeHtml(art.category || `SECTION ${currentArticleKey}`)}</span>
+              <span class="font-mono text-[11px] font-semibold text-stone-500">${escapeHtml(art.dutyGroups || '')}</span>
             </div>
-
-            <h2 class="mt-4 font-serifEn text-2xl font-black leading-tight text-ink sm:text-4xl">
+            <h2 class="font-serifEn text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
               ${escapeHtml(art.headlineEn || '')}
             </h2>
-            <p class="mt-2 font-serifZh text-lg font-bold text-stone-700 sm:text-xl">
+            <p class="mt-2 font-serifZh text-lg font-bold leading-snug text-stone-700 sm:text-xl">
               ${escapeHtml(art.headlineZh || '')}
             </p>
 
-            <!-- 本期編輯群照片牆（醒目 5 欄大頭照展示） -->
             ${renderEditorialTeamSection(art.authors, `Section ${currentArticleKey}`)}
+          </section>
 
-            <!-- 迷你純聲音朗讀條（放在閱讀主文正上方） -->
-            <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div class="min-w-0 flex-1">
-                ${renderMiniAudioBar(playerId, t2.audioUrl, t2.audioDuration || '02:00', `${t2.group || 'T2'} 文章有聲朗讀`)}
+          <!-- 第一關主文（含迷你純聲音朗讀條＋T2 AI 原創插圖） -->
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-7">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-3">
+              <div>
+                <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Featured Article • Stage 1</span>
+                <h3 class="mt-1 font-serifZh text-xl font-black text-ink">本期閱讀主文</h3>
+                <p class="mt-0.5 text-xs text-stone-500">
+                  約 ${escapeHtml(fa.wordCount || '')} 字｜${escapeHtml(fa.levelNote || 'CEFR B1')}
+                </p>
               </div>
               <button type="button" onclick="toggleVocabHighlights()"
-                      class="shrink-0 rounded-xl border ${highlightOn ? 'border-amber-600 bg-amber-100 text-amber-900' : 'border-stone-300 bg-white text-stone-700 hover:border-ink'} px-3 py-2 text-xs font-bold transition">
-                ${highlightOn ? '✨ 隱藏六級字提示' : '💡 顯示六級字／片語'}
+                      class="rounded-xl border border-amber-400 ${hintsOn ? 'bg-amber-400 text-ink' : 'bg-amber-50 text-amber-900 hover:bg-amber-100'} px-3.5 py-2 text-xs font-bold transition">
+                ${hintsOn ? '✨ 隱藏六級字／片語標示' : '💡 顯示六級字／片語'}
               </button>
             </div>
 
-            <!-- Featured Article 閱讀主文 -->
-            <div class="mt-6 space-y-4 text-[15px] leading-relaxed text-stone-800 sm:text-base">
-              ${(fa.paragraphs || []).map((p, idx) => `
-                <p class="${idx === 0 ? 'drop-cap' : ''}">${highlightParagraphText(p, fa.highlightWords, highlightOn)}</p>
-              `).join('')}
+            <!-- 迷你純音檔播放條（放於文章正上方，方便邊聽邊調語速邊讀） -->
+            <div class="mb-5">
+              ${renderMiniAudioBar(`${pollKey}-audio`, t2.audioUrl, t2.audioDuration, `T2 ${t2.group ? t2.group + ' ' : ''}文章朗讀`)}
             </div>
 
-            <!-- References 來源與教學改寫宣告 -->
-            ${Array.isArray(fa.references) && fa.references.length ? `
-              <div class="mt-6 rounded-xl border border-stone-200 bg-newsprint p-4 text-xs text-stone-600">
-                <div class="font-bold text-ink">References &amp; Attribution <span class="ml-1 font-normal text-stone-500">(${fa.wordCount || '--'} words • Adapted for educational purposes)</span></div>
-                <ul class="mt-1.5 list-inside list-disc space-y-1">
-                  ${fa.references.map(r => `
-                    <li>
-                      <a href="${safeHref(r.url)}" target="_blank" rel="noopener noreferrer" class="text-accentBlue underline decoration-stone-300 underline-offset-2 hover:text-accentRed">
-                        ${escapeHtml(r.title)} ↗
-                      </a>
-                    </li>
-                  `).join('')}
-                </ul>
-              </div>
-            ` : ''}
+            <div class="grid gap-6 lg:grid-cols-12">
+              <div class="space-y-4 lg:col-span-7">
+                ${(fa.paragraphs || []).map((p, idx) => `
+                  <p class="text-[15px] leading-[1.85] text-stone-800 ${idx === 0 ? 'drop-cap' : ''}">
+                    ${highlightParagraphText(p, fa.highlightWords, hintsOn)}
+                  </p>
+                `).join('')}
 
-            <!-- T2 AI 原創文章插圖（取代原新聞截圖） -->
-            <div class="mt-6 grid gap-4 border-t border-stone-200 pt-6 md:grid-cols-12 md:items-center">
-              <div class="md:col-span-7">
-                <div class="overflow-hidden rounded-xl border-2 border-ink bg-newsprintDark aspect-[16/9]">
-                  ${illuVisual}
-                </div>
-              </div>
-              <div class="space-y-2 md:col-span-5">
-                <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Task 2 • ${escapeHtml(t2.group || 'T2')} • AI Editorial Art</span>
-                <p class="text-xs font-semibold leading-relaxed text-ink">${escapeHtml(t2.illustrationCaptionEn || '')}</p>
-                <p class="text-xs leading-relaxed text-stone-600">${escapeHtml(t2.illustrationCaptionZh || '')}</p>
-                ${t2.illustrationPrompt ? `
-                  <div class="rounded-xl border border-stone-300 bg-newsprint p-3">
-                    <div class="mb-1 flex items-center justify-between">
-                      <span class="text-[10px] font-bold text-stone-500 uppercase">生圖 Prompt</span>
-                      <button type="button" onclick="copyPromptByTarget('t2')" class="rounded border border-stone-300 bg-white px-2 py-0.5 text-[10px] font-bold text-ink hover:bg-ink hover:text-white">複製</button>
-                    </div>
-                    <p class="line-clamp-3 font-mono text-[10px] leading-relaxed text-stone-600">${escapeHtml(t2.illustrationPrompt)}</p>
+                ${Array.isArray(fa.references) && fa.references.length > 0 ? `
+                  <div class="mt-6 rounded-xl border border-stone-200 bg-newsprint p-4">
+                    <div class="text-[10px] font-bold tracking-widest text-stone-500 uppercase">References &amp; Attribution • Adapted for Educational Purposes</div>
+                    <ul class="mt-2 space-y-1.5 text-xs">
+                      ${fa.references.map(ref => `
+                        <li>
+                          <a href="${safeHref(ref.url)}" target="_blank" rel="noopener noreferrer"
+                             class="font-medium text-accentBlue underline decoration-stone-300 underline-offset-2 hover:text-accentRed">
+                            ${escapeHtml(ref.title || ref.url)} ↗
+                          </a>
+                        </li>
+                      `).join('')}
+                    </ul>
                   </div>
                 ` : ''}
               </div>
-            </div>
-          </div>
 
-          <!-- T1：雙語摘要、英文心得（~50 words）、長句拆解 -->
-          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-6">
+              <!-- T2 AI 原創文章插圖（取代新聞截圖） -->
+              <aside class="lg:col-span-5">
+                <div class="rounded-2xl border border-stone-300 bg-newsprint p-4 lg:sticky lg:top-6">
+                  <div class="mb-2 flex items-center justify-between text-[10px] font-bold uppercase">
+                    <span class="text-accentRed tracking-widest">Task 2 • ${escapeHtml(t2.group || '影音小組')}</span>
+                    <span class="text-stone-500">AI Illustration</span>
+                  </div>
+                  ${renderIllustrationBox(t2.illustrationUrl, t2.illustrationTheme, t2.illustrationCaptionZh || art.headlineZh)}
+                  ${t2.illustrationCaptionEn ? `<p class="mt-3 text-xs font-semibold leading-relaxed text-ink">${escapeHtml(t2.illustrationCaptionEn)}</p>` : ''}
+                  ${t2.illustrationCaptionZh ? `<p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(t2.illustrationCaptionZh)}</p>` : ''}
+                  ${t2.illustrationPrompt ? `
+                    <details class="mt-3 rounded-lg border border-stone-200 bg-white p-2.5 text-[11px]">
+                      <summary class="cursor-pointer font-bold text-accentBlue">查看公開 AI 生圖 Prompt</summary>
+                      <p class="mt-2 font-mono leading-relaxed text-stone-600">${escapeHtml(t2.illustrationPrompt)}</p>
+                      <button type="button" onclick="copyPromptByTarget('t2')"
+                              class="mt-2 rounded bg-ink px-2.5 py-1 text-[10px] font-bold text-newsprint hover:bg-accentRed">
+                        📋 複製 Prompt
+                      </button>
+                    </details>
+                  ` : ''}
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- T1：雙語摘要、英文心得（~50 words）與長句結構拆解 -->
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-7">
             <div class="mb-4 border-b border-stone-300 pb-3">
-              <span class="rounded bg-accentBlue px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Task 1 • ${escapeHtml(t1.group || 'T1')}</span>
-              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">雙語摘要、英文心得與長句拆解</h3>
+              <span class="rounded bg-ink px-2 py-0.5 text-[10px] font-bold tracking-widest text-newsprint uppercase">Task 1 • ${escapeHtml(t1.group || '主編小組')}</span>
+              <h3 class="mt-1 font-serifZh text-xl font-black text-ink">雙語摘要、英文心得＆長句結構拆解</h3>
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">
               <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
-                <div class="mb-1 text-[10px] font-bold tracking-widest text-accentBlue uppercase">English Summary</div>
-                <p class="text-xs leading-relaxed text-stone-800 sm:text-sm">${escapeHtml(t1.summaryEn || '')}</p>
+                <span class="text-[10px] font-bold tracking-widest text-accentBlue uppercase">English Summary</span>
+                <p class="mt-2 text-sm leading-relaxed text-stone-800">${escapeHtml(t1.summaryEn || '')}</p>
               </div>
               <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
-                <div class="mb-1 text-[10px] font-bold tracking-widest text-accentRed uppercase">中文重點摘要</div>
-                <p class="text-xs leading-relaxed text-stone-800 sm:text-sm">${escapeHtml(t1.summaryZh || '')}</p>
+                <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">中文重點摘要</span>
+                <p class="mt-2 text-sm leading-relaxed text-stone-800">${escapeHtml(t1.summaryZh || '')}</p>
               </div>
             </div>
 
             ${t1.reflectionEn ? `
               <div class="mt-4 rounded-xl border-l-4 border-accentRed bg-amber-50/70 p-4">
-                <div class="mb-1 text-[10px] font-bold tracking-widest text-accentRed uppercase">Group Reflection (EN ~50 words)</div>
-                <p class="text-xs italic leading-relaxed text-stone-800 sm:text-sm">“${escapeHtml(t1.reflectionEn)}”</p>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Team Reflection (EN)</span>
+                  <span class="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-stone-600 border border-stone-200">${reflectionWords} words</span>
+                </div>
+                <p class="mt-2 text-sm italic leading-relaxed text-stone-800">“${escapeHtml(t1.reflectionEn)}”</p>
               </div>
             ` : ''}
 
-            ${(t1.sentenceBreakdown || []).map(sb => `
-              <div class="mt-4 rounded-xl border border-stone-300 bg-white p-4">
-                <div class="text-[10px] font-bold tracking-widest text-ink uppercase">Long Sentence Breakdown 長句拆解</div>
-                <p class="mt-1 font-serifEn text-sm font-bold text-ink sm:text-base">“${escapeHtml(sb.original || '')}”</p>
-                <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                  ${(sb.chunks || []).map(ch => `
-                    <div class="rounded-lg border border-stone-200 bg-newsprint p-2.5 text-xs">
-                      <div class="font-bold text-accentBlue">${escapeHtml(ch.text || '')}</div>
-                      <div class="mt-0.5 text-stone-600">${escapeHtml(ch.note || '')}</div>
+            ${Array.isArray(t1.sentenceBreakdown) && t1.sentenceBreakdown.length > 0 ? `
+              <div class="mt-5 space-y-4">
+                <h4 class="font-serifZh text-base font-black text-ink">🔍 核心長句拆解（Syntax Breakdown）</h4>
+                ${t1.sentenceBreakdown.map(sb => `
+                  <div class="rounded-xl border border-stone-300 bg-newsprintDark/50 p-4">
+                    <p class="font-serifEn text-base font-bold leading-relaxed text-ink">“${escapeHtml(sb.original || '')}”</p>
+                    <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                      ${(sb.chunks || []).map((ch, cIdx) => `
+                        <div class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs">
+                          <span class="font-mono text-[10px] font-bold text-accentBlue">Part ${cIdx + 1}</span>
+                          <div class="mt-0.5 font-bold text-ink">${escapeHtml(ch.text || '')}</div>
+                          <div class="mt-0.5 text-stone-600">${escapeHtml(ch.note || '')}</div>
+                        </div>
+                      `).join('')}
                     </div>
-                  `).join('')}
-                </div>
-                ${sb.tip ? `<p class="mt-2.5 text-xs font-medium text-amber-900">💡 ${escapeHtml(sb.tip)}</p>` : ''}
+                    ${sb.tip ? `<p class="mt-3 rounded-lg bg-amber-100/80 px-3 py-2 text-xs font-medium text-amber-950">💡 ${escapeHtml(sb.tip)}</p>` : ''}
+                  </div>
+                `).join('')}
               </div>
-            `).join('')}
+            ` : ''}
 
-            ${Array.isArray(t1.relatedLinks) && t1.relatedLinks.length ? `
-              <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+            ${Array.isArray(t1.relatedLinks) && t1.relatedLinks.length > 0 ? `
+              <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-200 pt-4 text-xs">
                 <span class="font-bold text-stone-600">延伸閱讀：</span>
-                ${t1.relatedLinks.map(l => `
-                  <a href="${safeHref(l.url)}" target="_blank" rel="noopener noreferrer"
+                ${t1.relatedLinks.map(link => `
+                  <a href="${safeHref(link.url)}" target="_blank" rel="noopener noreferrer"
                      class="rounded-full border border-stone-300 bg-newsprint px-3 py-1 font-medium text-accentBlue hover:border-ink hover:text-accentRed">
-                    ${escapeHtml(l.title)} ↗
+                    ${escapeHtml(link.title || link.url)} ↗
                   </a>
                 `).join('')}
               </div>
@@ -2592,13 +2784,173 @@
           <!-- 第一關通關測驗 -->
           ${renderQuizCard(pollKey, art)}
 
-          <!-- 第二關：未解鎖顯示鎖定條，已解鎖顯示完整 T3–T5 -->
+          <!-- 第二關：解鎖後才顯示 T3–T5 -->
           ${isUnlocked ? renderStageTwo(pollKey, art) : renderLockedStageTwoBanner()}
-        </article>
+        </div>
       `;
+    }
 
+    function renderTechCornerSection(issue) {
+      const tc = issue.techCorner;
+      if (!tc) {
+        return `<div class="rounded-2xl border border-stone-300 bg-white p-8 text-center text-sm text-stone-600">本期尚未收錄 Tech Corner 科普專欄內容。</div>`;
+      }
+
+      const tcAuthor = tc.author || { group: tc.group || 'G11', role: 'T6 科普特派組', names: 'AI 白話小隊', avatarUrl: '' };
+
+      return `
+        <div class="space-y-8 fade-in">
+          <section class="rounded-2xl border-2 border-ink bg-white p-5 shadow-sm sm:p-7">
+            <div class="flex flex-col gap-4 border-b border-stone-300 pb-5 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded bg-accentBlue px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">${escapeHtml(tc.category || 'TECH CORNER • ELI5')}</span>
+                  <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">免解鎖開放閱讀</span>
+                </div>
+                <h2 class="mt-2 font-serifEn text-3xl font-black text-ink sm:text-4xl">${escapeHtml(tc.term || '')}</h2>
+                <p class="mt-2 font-serifZh text-lg font-bold text-accentRed">💡 ${escapeHtml(tc.metaphorTitle || '')}</p>
+              </div>
+
+              <!-- 放大的科普特派組頭像卡片 -->
+              <div class="flex shrink-0 items-center gap-3 rounded-2xl border border-stone-300 bg-newsprint px-4 py-3 shadow-sm">
+                ${renderAvatarCircle(tcAuthor, 'h-16 w-16', 'text-base')}
+                <div>
+                  <div class="text-[10px] font-bold tracking-widest text-accentRed uppercase">Explainer Team</div>
+                  <div class="text-sm font-black text-ink">${escapeHtml(tcAuthor.group || '')}｜${escapeHtml(tcAuthor.names || '')}</div>
+                  <div class="text-[11px] text-stone-600">${escapeHtml(tcAuthor.role || 'T6 科普特派組')}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 迷你純聲音科普解說播放條 -->
+            <div class="mt-5">
+              ${renderMiniAudioBar(`${issue.id}-TECH`, tc.audioUrl, tc.audioDuration, `T6 ${tc.group ? tc.group + ' ' : ''}白話科普配音`)}
+            </div>
+
+            <div class="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start">
+              <div class="lg:col-span-6">
+                ${renderIllustrationBox(tc.imageUrl, tc.imageTheme || 'chef', tc.imageCaptionZh || tc.term)}
+                ${tc.imageCaptionEn ? `<p class="mt-3 text-xs font-semibold leading-relaxed text-ink">${escapeHtml(tc.imageCaptionEn)}</p>` : ''}
+                ${tc.imageCaptionZh ? `<p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(tc.imageCaptionZh)}</p>` : ''}
+                ${tc.imagePrompt ? `
+                  <details class="mt-3 rounded-lg border border-stone-200 bg-newsprint p-2.5 text-[11px]">
+                    <summary class="cursor-pointer font-bold text-accentBlue">查看公開 AI 生圖 Prompt</summary>
+                    <p class="mt-2 font-mono leading-relaxed text-stone-600">${escapeHtml(tc.imagePrompt)}</p>
+                    <button type="button" onclick="copyPromptByTarget('t6')"
+                            class="mt-2 rounded bg-ink px-2.5 py-1 text-[10px] font-bold text-newsprint hover:bg-accentRed">
+                      📋 複製 Prompt
+                    </button>
+                  </details>
+                ` : ''}
+              </div>
+
+              <div class="space-y-3 lg:col-span-6">
+                <h3 class="font-serifZh text-lg font-black text-ink">3 句中英白話懶人包</h3>
+                ${(tc.bullets || []).map((b, i) => `
+                  <div class="rounded-xl border border-stone-200 bg-newsprint p-4">
+                    <div class="flex items-start gap-3">
+                      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-xs font-bold text-newsprint">${i + 1}</span>
+                      <div>
+                        <p class="text-sm font-bold leading-relaxed text-ink">${escapeHtml(b.en || '')}</p>
+                        <p class="mt-1 text-xs leading-relaxed text-stone-600">${escapeHtml(b.zh || '')}</p>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- 跨週次 AI 詞彙小百科索引 -->
+          <section class="rounded-2xl border border-stone-300 bg-newsprintDark/60 p-5">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <h3 class="font-serifZh text-base font-black text-ink">📚 AI 詞彙小百科索引（跨週次累積）</h3>
+              <span class="font-mono text-[11px] font-bold text-stone-600">${ISSUES_DATA.filter(x => x.techCorner).length} Terms</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${ISSUES_DATA.map((item, idx) => {
+                if (!item.techCorner) return '';
+                const active = idx === currentIssueIndex;
+                return `
+                  <button type="button" onclick="jumpToTechCorner(${idx})"
+                          class="rounded-xl border px-3 py-2 text-left text-xs transition ${active ? 'border-ink bg-ink text-newsprint font-bold shadow-sm' : 'border-stone-300 bg-white text-ink hover:border-ink'}">
+                    <span class="block text-[10px] opacity-70">${escapeHtml(item.issueNumber)} • ${escapeHtml(item.techCorner.group || '')}</span>
+                    <span>${escapeHtml(item.techCorner.term || '')}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderDataDiagnosticCard() {
+      const isLoading = dataLoadState.status === 'loading';
+      if (isLoading) {
+        return `
+          <div class="rounded-2xl border-2 border-stone-300 bg-white p-10 text-center">
+            <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-stone-200 border-t-accentRed"></div>
+            <h2 class="mt-4 font-serifZh text-lg font-bold text-ink">正在載入本期雙語有聲時報...</h2>
+            <p class="mt-1 text-xs text-stone-500">讀取 data/manifest.js 與獨立週次資料檔中</p>
+          </div>
+        `;
+      }
+
+      const failedHtml = dataLoadState.failedFiles.length > 0
+        ? `<p class="mt-2 rounded-lg bg-rose-50 px-3 py-2 font-mono text-xs text-rose-800">無法讀取：${escapeHtml(dataLoadState.failedFiles.join('、'))}</p>`
+        : '';
+
+      return `
+        <div class="rounded-2xl border-2 border-dashed border-stone-400 bg-white p-6 shadow-sm sm:p-8">
+          <span class="rounded bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-amber-900 uppercase">Modular Data Check</span>
+          <h2 class="mt-2 font-serifZh text-xl font-black text-ink">獨立資料檔架構檢核（尚未載入週次資料）</h2>
+          <p class="mt-2 text-xs leading-relaxed text-stone-600">
+            ${escapeHtml(dataLoadState.error || '請確認本網頁同一層資料夾內已放置 data/manifest.js 與至少一份週次資料檔（如 data/w00.js）。')}
+          </p>
+          ${failedHtml}
+          <div class="mt-4 rounded-xl border border-stone-200 bg-newsprint p-4 font-mono text-xs leading-relaxed text-stone-700">
+            ├── index.html<br/>
+            ├── nhsh-logo.png<br/>
+            └── data/<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;├── manifest.js<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;└── w00.js
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" onclick="loadExternalIssuesData()"
+                    class="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-newsprint hover:bg-accentRed">
+              🔄 重新載入資料
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNewspaperBody() {
+      const main = document.getElementById('newspaper-content');
+      if (!main) return;
+
+      const issue = ISSUES_DATA[currentIssueIndex];
+      if (!issue) {
+        main.innerHTML = renderDataDiagnosticCard();
+        return;
+      }
+
+      if (currentArticleKey === 'TECH') {
+        main.innerHTML = renderTechCornerSection(issue);
+        updateAudioBarDOM();
+        return;
+      }
+
+      const art = issue.articles && issue.articles[currentArticleKey];
+      if (!art) {
+        main.innerHTML = `<div class="rounded-2xl border border-stone-300 bg-white p-8 text-center text-sm text-stone-600">此分頁（Section ${escapeHtml(currentArticleKey)}）尚未填入內容。</div>`;
+        return;
+      }
+
+      main.innerHTML = renderArticleSection(getCurrentPollKey(), art);
       updateAudioBarDOM();
-      if (isUnlocked) {
+      if (unlockedArticles[getCurrentPollKey()]) {
         mountGameIframes();
       }
     }
@@ -2609,165 +2961,109 @@
       renderGlobalCommentsSection();
     }
 
-    // ==================== 獨立資料檔動態載入器 ====================
-    function loadScriptTag(src) {
-      return new Promise(resolve => {
+    // ==================== 獨立資料檔載入器（依 manifest.js 順序載入） ====================
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = src;
-        script.async = false;
-        script.setAttribute('data-nhsh-loader', '1');
-        script.onload = () => resolve({ ok: true, src });
-        script.onerror = () => resolve({ ok: false, src });
+        script.async = true;
+        script.dataset.nhshData = '1';
+        script.onload = () => resolve(src);
+        script.onerror = () => reject(new Error(`載入失敗：${src}`));
         document.head.appendChild(script);
       });
     }
 
     async function loadExternalIssuesData() {
-      try {
-        document.querySelectorAll('script[data-nhsh-loader="1"]').forEach(el => el.remove());
-        ISSUES_DATA.length = 0;
-        window.NHSH_ISSUE_FILES = undefined;
-        window.NHSH_DATA_VERSION = '';
-        dataLoadState.status = 'loading';
-        dataLoadState.error = '';
-        dataLoadState.failedFiles = [];
-
-        const manifestRes = await loadScriptTag(`data/manifest.js?t=${Date.now()}`);
-        if (!manifestRes.ok || !Array.isArray(window.NHSH_ISSUE_FILES)) {
-          dataLoadState.status = 'error';
-          dataLoadState.error = '尚未偵測到 data/manifest.js（或檔案內容格式有誤）。';
-          return;
-        }
-
-        const rawList = window.NHSH_ISSUE_FILES
-          .map(p => String(p || '').trim())
-          .filter(p => p && p.endsWith('.js') && !/^(https?:)?\/\//i.test(p));
-
-        if (rawList.length === 0) {
-          dataLoadState.status = 'error';
-          dataLoadState.error = 'data/manifest.js 目前尚未填入任何週次資料檔（例如 data/w00.js）。';
-          return;
-        }
-
-        const verQuery = window.NHSH_DATA_VERSION
-          ? `?v=${encodeURIComponent(String(window.NHSH_DATA_VERSION))}`
-          : '';
-
-        const results = await Promise.all(rawList.map(path => loadScriptTag(`${path}${verQuery}`)));
-        results.forEach((r, idx) => {
-          if (!r.ok) dataLoadState.failedFiles.push(rawList[idx]);
-        });
-
-        if (ISSUES_DATA.length === 0) {
-          dataLoadState.status = 'error';
-          dataLoadState.error = 'manifest.js 列出的週次檔案皆未能載入，請確認 data/w00.js 是否已上傳且檔名大小寫一致。';
-        } else {
-          dataLoadState.status = 'ready';
-          if (dataLoadState.failedFiles.length > 0) {
-            showToast(`部分週次載入失敗：${dataLoadState.failedFiles.join(', ')}`, '⚠️');
-          }
-        }
-      } catch (err) {
-        dataLoadState.status = 'error';
-        dataLoadState.error = '載入資料檔時發生預期外錯誤：' + String(err.message || err);
-      }
-    }
-
-    async function retryLoadIssuesData() {
-      currentIssueIndex = 0;
-      currentArticleKey = 'A';
-      await loadExternalIssuesData();
+      dataLoadState.status = 'loading';
+      dataLoadState.error = '';
+      dataLoadState.failedFiles = [];
       renderAll();
-      if (ISSUES_DATA.length > 0) {
-        loadCloudInteractions();
-        startTrackingCurrentView();
-        showToast(`已成功載入 ${ISSUES_DATA.length} 期週報資料！`, '✅');
-      } else {
-        showToast('仍找不到 data/manifest.js 或週次資料檔', '⚠️');
-      }
-    }
 
-    function renderDataLoadingCard() {
-      return `
-        <div class="rounded-2xl border border-stone-300 bg-white p-10 text-center shadow-sm">
-          <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-stone-200 border-t-accentRed"></div>
-          <h3 class="mt-4 font-serifZh text-lg font-bold text-ink">正在載入最新一期 The NHSH Times...</h3>
-          <p class="mt-1 text-xs text-stone-500">Reading weekly index from <code>data/manifest.js</code></p>
-        </div>
-      `;
-    }
+      // 清除先前重新載入前掛載的資料腳本標籤
+      document.querySelectorAll('script[data-nhsh-data="1"]').forEach(el => el.remove());
 
-    function renderDataSetupCard() {
-      const failedHtml = dataLoadState.failedFiles.length > 0
-        ? `<div class="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">
-             無法載入的檔案：${dataLoadState.failedFiles.map(f => `<code>${escapeHtml(f)}</code>`).join('、')}
-           </div>`
-        : '';
-
-      return `
-        <div class="rounded-2xl border-2 border-ink bg-white p-6 shadow-sm sm:p-8">
-          <span class="rounded bg-accentBlue px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">Modular Data Mode</span>
-          <h2 class="mt-2 font-serifZh text-2xl font-black text-ink">獨立資料檔架構已就緒</h2>
-          <p class="mt-2 text-sm leading-relaxed text-stone-700">
-            ${escapeHtml(dataLoadState.error || '目前在這個預覽視窗中找不到外部 data/ 資料夾。')}
-            若你現在是在單檔預覽環境檢視，屬於正常現象！上傳至 GitHub Pages（或放進本機同一資料夾）時，請依下列結構擺放：
-          </p>
-          ${failedHtml}
-          <pre class="mt-4 overflow-x-auto rounded-xl border border-stone-300 bg-newsprintDark p-4 font-mono text-xs leading-relaxed text-ink">你的 GitHub 專案根目錄/
-├── index.html            ← 貼上這份完整更新後的程式碼
-├── nhsh-logo.png         ← 內湖高中校徽原圖
-├── data/
-│   ├── manifest.js       ← 週次清單（最新一週寫在最前面）
-│   └── w00.js            ← 測試版 / 第 1 期獨立資料檔
-├── audio/                ← w00-a.mp3, w00-b.mp3, w00-tech.mp3...
-└── images/
-    ├── avatars/          ← g01.png ~ g11.png（開學上傳一次共用）
-    └── covers/           ← w00-a-cover.jpg, w00-tech.jpg...</pre>
-          <div class="mt-5 flex flex-wrap items-center gap-3">
-            <button type="button" onclick="retryLoadIssuesData()"
-              class="rounded-xl bg-ink px-4 py-2 text-xs font-bold text-newsprint hover:bg-accentBlue">
-              🔄 重新偵測 data/ 資料夾
-            </button>
-            <span class="text-xs text-stone-500">之後每週新增週報，只需要多上傳 1 個 <code>data/wXX.js</code> 並在 <code>manifest.js</code> 最前面加 1 行！</span>
-          </div>
-        </div>
-      `;
-    }
-
-    // ==================== 全域事件監聽與啟動 ====================
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flushDwellTime(true);
-    });
-
-    window.addEventListener('pagehide', () => {
-      flushDwellTime(true);
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeGameModal();
-        closeTeacherModal();
-      }
-    });
-
-    window.onload = async function () {
       try {
-        loadLocalVotedMap();
-        renderAll();
-        const countryPromise = detectReaderCountry();
-        await loadExternalIssuesData();
-        renderAll();
-        if (ISSUES_DATA.length > 0) {
-          loadCloudInteractions();
-          await countryPromise;
-          startTrackingCurrentView();
-        }
+        await loadScriptOnce(`data/manifest.js?t=${Date.now()}`);
       } catch (err) {
         dataLoadState.status = 'error';
-        dataLoadState.error = '頁面初始化失敗：' + String(err.message || err);
+        dataLoadState.error = '找不到 data/manifest.js。若你目前在單檔預覽視窗，這是正常現象；上傳至 GitHub Pages 並建好 data/ 資料夾後就會自動顯示完整內容！';
+        dataLoadState.failedFiles.push('data/manifest.js');
+        renderAll();
+        return;
+      }
+
+      const fileList = Array.isArray(window.NHSH_ISSUE_FILES) ? window.NHSH_ISSUE_FILES : [];
+      const version = String(window.NHSH_DATA_VERSION || '').trim();
+
+      if (!fileList.length) {
+        dataLoadState.status = 'error';
+        dataLoadState.error = 'data/manifest.js 中的 window.NHSH_ISSUE_FILES 目前是空的，請至少填入一份資料檔（如 \'data/w00.js\'）。';
+        renderAll();
+        return;
+      }
+
+      ISSUES_DATA.length = 0;
+      const cacheQuery = version ? `?v=${encodeURIComponent(version)}` : `?t=${Date.now()}`;
+
+      // 依序載入，確保週次目錄完全依照 manifest.js 由新到舊排序
+      for (const filePath of fileList) {
+        const cleanPath = String(filePath || '').trim();
+        if (!cleanPath) continue;
+        try {
+          await loadScriptOnce(`${cleanPath}${cacheQuery}`);
+        } catch (err) {
+          dataLoadState.failedFiles.push(cleanPath);
+        }
+      }
+
+      if (ISSUES_DATA.length > 0) {
+        dataLoadState.status = 'ready';
+        if (currentIssueIndex >= ISSUES_DATA.length) currentIssueIndex = 0;
+        renderAll();
+        startTrackingCurrentView();
+        if (dataLoadState.failedFiles.length > 0) {
+          showToast(`部分週次檔無法讀取：${dataLoadState.failedFiles.join('、')}`, '⚠️');
+        }
+      } else {
+        dataLoadState.status = 'error';
+        dataLoadState.error = '雖然找到 data/manifest.js，但未能成功載入任何週次資料檔。';
         renderAll();
       }
-    };
+    }
+
+    // ==================== 啟動應用程式 ====================
+    function initApp() {
+      loadLocalVotedMap();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          flushDwellTime(true);
+        } else if (document.visibilityState === 'visible' && hasSentLeaveForCurrentView) {
+          viewStartTime = Date.now();
+          hasSentLeaveForCurrentView = false;
+        }
+      });
+      window.addEventListener('pagehide', () => flushDwellTime(true));
+      window.addEventListener('beforeunload', () => flushDwellTime(true));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeGameModal();
+          closeTeacherModal();
+        }
+      });
+
+      renderAll();
+      detectReaderCountry();
+      loadCloudInteractions();
+      loadExternalIssuesData();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
