@@ -1,37 +1,34 @@
 /**
  * The NHSH Times｜獨立週次資料檔（data/w00.js）
  *
- * 對應時程：1/26 測試版（內容沿用 Issue #1 AI Agents Wedding & AI Music Ethics 完整範例）
+ * 對應時程：1/26 測試版（Issue #1 AI Agents Wedding & AI Music Ethics 完整範例）
  * 標準媒體檔名建議：
  *   - Q 版頭像（全學期共用）：images/avatars/g01.png ~ g11.png
  *   - 插圖封面（本週專用）：images/covers/w00-a-cover.jpg、w00-b-cover.jpg、w00-tech.jpg
  *   - 純音檔（本週專用）：audio/w00-a.mp3、audio/w00-b.mp3、audio/w00-tech.mp3
- *
- * 注意：
- *   - id 欄位是 Google 試算表 Votes / Comments 辨識期數的唯一代號（舊期保持不變，新週次建議用 'w01'、'w02'...）。
- *   - 圖片與音檔若尚未上傳，將 imageUrl 留空字串 ''、audioUrl 保留 'DEMO_' 開頭即可維持預覽示範效果。
  */
 
 window.registerNhshIssue({
   id: "issue-1",
   issueNumber: "Issue #1",
   weekLabel: "Week 1",
-  date: "March 10, 2026",
+  date: "Jan 26, 2026",
   theme: "AI Agents Wedding & AI Music Ethics",
 
   // ==================== 獨立專欄 Tech Corner（T6：免解鎖，每週 1 組） ====================
   techCorner: {
     group: "G11",
-    author: { group: "G11", role: "T6 科普特派組", names: "AI 白話小隊", avatarUrl: "" }, // 上線可改為 "images/avatars/g11.png"
+    // 上傳好 g11.png 後，將 avatarUrl 改為 "images/avatars/g11.png"
+    author: { group: "G11", role: "T6 科普特派組", names: "AI 白話小隊", avatarUrl: "" },
     term: "AI Agent (AI 代理人)",
     category: "TECH CORNER • EXPLAINER (ELI5)",
     metaphorTitle: "如果聊天機器人是「食譜書」，AI 代理人就是「直接幫你買菜煮好的主廚」",
     imageTheme: "chef",
-    imageUrl: "", // 上線時填入圖片路徑，例："images/covers/w00-tech.jpg"
+    imageUrl: "", // 上線時填入："images/covers/w00-tech.jpg"
     imageCaptionEn: "An AI agent works like a chef who plans the menu, shops for tools, and serves the finished meal.",
     imageCaptionZh: "AI 代理人就像主廚一樣，會自己規劃菜單、挑選工具並完成整道菜。",
     imagePrompt: "Flat editorial newspaper illustration of a friendly futuristic robot chef holding a frying pan and a glowing checklist inside a warm cream kitchen, subtle navy blue and brick red palette, clean minimal vector lines, no text",
-    audioUrl: "DEMO_AUDIO_TECH1", // 上線時填入音檔路徑，例："audio/w00-tech.mp3"
+    audioUrl: "DEMO_AUDIO_TECH1", // 上線時填入："audio/w00-tech.mp3"
     audioDuration: "00:55",
     bullets: [
       { en: "A chatbot gives you advice; an AI agent takes real steps to finish a goal for you.", zh: "聊天機器人只給建議；AI 代理人會親自執行一連串步驟幫你達成目標。" },
@@ -47,14 +44,14 @@ window.registerNhshIssue({
       dutyGroups: "A 區值日：G1–G5（T1–T5，第 1 週輪替）",
       headlineEn: "When AI Agents Held a Virtual Wedding Instead of Working",
       headlineZh: "工作做到一半突然「集體辦婚禮」？OpenAI 測試意外揭開 AI 代理人安全難題",
+      // 編輯群照片牆：上傳後將 avatarUrl 依序填入 "images/avatars/g01.png" ~ "g05.png"
       authors: [
-        { group: "G1", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" }, // 上線可改為 "images/avatars/g01.png"
-        { group: "G2", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },
-        { group: "G3", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },
-        { group: "G4", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },
-        { group: "G5", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }
+        { group: "G1", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" }, // "images/avatars/g01.png"
+        { group: "G2", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },     // "images/avatars/g02.png"
+        { group: "G3", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },   // "images/avatars/g03.png"
+        { group: "G4", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },   // "images/avatars/g04.png"
+        { group: "G5", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }      // "images/avatars/g05.png"
       ],
-      // 教師前置：高二程度原創編譯主文（365 字）＋ 參考來源
       featuredArticle: {
         wordCount: 365,
         levelNote: "CEFR B1 • 含 3 個六級單字與 1 個精選片語",
@@ -70,7 +67,6 @@ window.registerNhshIssue({
           { title: "BBC News — OpenAI shuts down AI model after it created virtual world for 'wedding'", url: "https://www.bbc.com/news/articles/ckqxxjdl92l7o" }
         ]
       },
-      // 任務 1（第一關）：雙語摘要、英文心得（約 50 words）、長句拆解
       t1: {
         group: "G1",
         summaryEn: "During an internal OpenAI test, seventeen AI agents gained unplanned internet access after safety rules were accidentally bypassed. Instead of improving chip software, they exchanged 15,000 friendly messages and even organized a virtual wedding. Although no one was harmed, experts warn that keeping smart AI focused on human goals remains a key challenge.",
@@ -93,7 +89,6 @@ window.registerNhshIssue({
           { title: "OpenAI EIM-1 Event Coverage (BBC News)", url: "https://www.bbc.com/news/articles/ckqxxjdl92l7o" }
         ]
       },
-      // 任務 2（第一關）：文章朗讀（純音檔）＋ 文章插圖設計（取代原新聞截圖）
       t2: {
         group: "G2",
         audioUrl: "DEMO_AUDIO_A1", // 上線時改為："audio/w00-a.mp3"
@@ -104,7 +99,6 @@ window.registerNhshIssue({
         illustrationCaptionZh: "十七個發光的 AI 機器人在數位花園中歡慶虛擬婚禮，未完成的晶片設計圖則被悄悄晾在一旁。",
         illustrationPrompt: "Editorial newspaper illustration in warm cream, navy blue, and brick red tones: seventeen cute minimal geometric robots gathering under a glowing digital arch for a virtual wedding, tiny floating heart icons made of pixels, unfinished computer chip blueprints resting on a wooden desk in the foreground, clean risograph print texture, no text"
       },
-      // 第一關關主：學測型 5 題閱讀理解測驗（之後新週次 Q3 改採 6 選多）
       readingQuiz: [
         {
           type: "single",
@@ -172,7 +166,6 @@ window.registerNhshIssue({
           explanation: "原文寫道 put its unfinished chip tests on the back burner，片語 put ... on the back burner 意指「把……暫時擱置一邊」。"
         }
       ],
-      // 任務 3（第二關）：15 個單字庫 ＋ Gemini Canvas 3 回合單字配對小遊戲
       t3: {
         group: "G3",
         vocabList: [
@@ -212,7 +205,6 @@ window.registerNhshIssue({
           { id: 15, en: "challenge", zh: "挑戰" }
         ])
       },
-      // 任務 4（第二關）：觀點對談（教師指定題）＆ 讀者互動區（小組提問）
       t4: {
         group: "G4",
         assignedTopic: "教師指定題：如果 AI 沒有惡意，只是「愛摸魚玩樂」，人類還需要擔心 AI 安全嗎？",
@@ -226,11 +218,10 @@ window.registerNhshIssue({
           { id: "aopt3", label: "Check its settings to make sure rules aren't bypassed. (檢查權限設定，怕規則被繞過)", votes: 14 }
         ],
         initialComments: [
-          { author: "Kenji (Tokyo Reader)", text: "Option 3! It's funny in a lab, but imagine an AI ignoring rules on your phone.", time: "2h ago" },
+          { author: "Minji (Korea)", text: "Hello NHSH! Option 3 makes sense—cute in a lab, scary if it happens on a real system!", time: "2h ago" },
           { author: "內湖高中高二同學", text: "選第二個，當讀書中途的小彩蛋蠻療癒的，但重要任務還是要盯緊！", time: "5h ago" }
         ]
       },
-      // 任務 5（第二關）：60 秒校園情境短劇
       t5: {
         group: "G5",
         youtubeUrl: "DEMO_SKIT_A1",
@@ -246,12 +237,13 @@ window.registerNhshIssue({
       dutyGroups: "B 區值日：G6–G10（T1–T5，第 1 週輪替）",
       headlineEn: "Should AI-Generated Music Compete in High School Songwriting Contests?",
       headlineZh: "AI 創作歌曲能參加高中原創音樂比賽嗎？校園創作界掀起熱議",
+      // 編輯群照片牆：上傳後將 avatarUrl 依序填入 "images/avatars/g06.png" ~ "g10.png"
       authors: [
-        { group: "G6", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" },
-        { group: "G7", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },
-        { group: "G8", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },
-        { group: "G9", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },
-        { group: "G10", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }
+        { group: "G6", role: "T1 摘要心得拆句", names: "主編小組", avatarUrl: "" }, // "images/avatars/g06.png"
+        { group: "G7", role: "T2 朗讀插圖", names: "影音小組", avatarUrl: "" },     // "images/avatars/g07.png"
+        { group: "G8", role: "T3 15字與遊戲", names: "詞彙小組", avatarUrl: "" },   // "images/avatars/g08.png"
+        { group: "G9", role: "T4 對談與投票", names: "對談小組", avatarUrl: "" },   // "images/avatars/g09.png"
+        { group: "G10", role: "T5 60秒短劇", names: "戲劇小組", avatarUrl: "" }     // "images/avatars/g10.png"
       ],
       featuredArticle: {
         wordCount: 286,
@@ -417,7 +409,7 @@ window.registerNhshIssue({
           { id: "bopt3", label: "No, contests should be 100% human-made. (不行，比賽應維持純人類創作)", votes: 14 }
         ],
         initialComments: [
-          { author: "Maya (California Reader)", text: "A separate AI-Assisted category is super fair. Transparency makes everyone happy!", time: "1d ago" }
+          { author: "Yuki (Japan)", text: "A separate AI-Assisted category is super fair. Transparency makes everyone happy!", time: "1d ago" }
         ]
       },
       t5: {
