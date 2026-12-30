@@ -232,6 +232,14 @@
           </p>
         </div>
 
+        <!-- 官方素養框架底座對齊標註 -->
+        <div class="mt-3 rounded-xl border border-stone-300 bg-white/80 p-2.5 text-[10.5px] leading-relaxed text-stone-700">
+          <span class="block font-bold tracking-wider text-accentRed uppercase">Framework Alignment</span>
+          <p class="mt-0.5">
+            本報素養架構對齊<strong>教育部《中小學 AI 之學習應用手冊——高中生智慧駕馭 AI》</strong>與 <strong>UNESCO <em>AI Competency Framework for Students</em></strong>。
+          </p>
+        </div>
+
         <div class="mt-3 border-t border-stone-300 pt-2.5 text-[11px] font-medium text-accentBlue">
           ✦ Read AI • Speak Global • Think Critically
         </div>
@@ -299,6 +307,9 @@
       <div>
         <p class="font-serifEn text-base font-bold text-ink">The NHSH Times — Taipei Municipal Neihu High School</p>
         <p class="mt-1 text-stone-700">本電子報由內湖高中高二 AI 專班學生每週共同採編錄製，歡迎世界各地的學伴與讀者交流指教！</p>
+        <p class="mt-1.5 text-[11px] leading-relaxed text-stone-600">
+          Framework Alignment: Aligned with Taiwan MOE <strong class="text-ink">《中小學 AI 之學習應用手冊——高中生智慧駕馭 AI》</strong> &amp; <strong class="text-ink">UNESCO <em>AI Competency Framework for Students</em></strong>.
+        </p>
       </div>
     </div>
   </footer>
@@ -1314,7 +1325,6 @@
       const itemsHtml = quiz.map((q, idx) => {
         const picked = bucket[idx]; // true | false | undefined
         const isCorrect = checked && picked === q.answer;
-        const isWrong = checked && picked !== q.answer;
         const cardBorder = !checked
           ? 'border-stone-200 bg-newsprint/50'
           : (isCorrect ? 'border-emerald-400 bg-emerald-50/60' : 'border-rose-400 bg-rose-50/60');
