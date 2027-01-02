@@ -15,7 +15,7 @@ window.registerNhshIssue({
   date: "Jan 26, 2026",
   theme: "AI Agents Wedding & AI Music Ethics",
 
-  // ==================== 獨立專欄 Tech Corner（T6：免錄音、免解鎖，四格漫畫＋5 題是非題） ====================
+  // ==================== 獨立專欄 Tech Corner（T6：免錄音、免解鎖，四格漫畫＋精選 5 題是非題） ====================
   techCorner: {
     group: "G11",
     // 上傳好 images/avatars/g01.png ~ g11.png 後，網頁會依輪值順序自動抓頭像
@@ -25,31 +25,46 @@ window.registerNhshIssue({
     metaphorTitle: "聊天機器人只會「給建議」，AI 代理人會「拿工具、查結果、設好安全鎖」",
     comicTheme: "agent_comic",
     comicUrl: "", // 上線時填入："images/covers/w00-tech-comic.jpg"（無字圖＋Canva 貼文字最防錯字！）
-    comicCaptionEn: "Read the 4 panels above to see how an AI agent differs from a normal chatbot—then test yourself with 5 True/False questions below!",
-    comicCaptionZh: "點擊漫畫可放大閱讀；讀完四格後即可回答下方 5 題英文是非題（免解鎖）。",
+    comicCaptionEn: "The 4 panels above highlight 1–2 key myths about AI agents. Check the ranked sources below and test yourself with 5 curated True/False questions!",
+    comicCaptionZh: "點擊漫畫可放大閱讀；本漫畫聚焦核心迷思，其餘細節可由下方排序參考來源補齊，並直接挑戰精選 5 題英文是非題（免解鎖）。",
     comicPrompt: "A 2x2 four-panel comic strip illustration in warm cream, navy blue, and brick red newspaper editorial style, clean minimal vector lines, consistent cute high school student and friendly robot characters: Panel 1 (chatbot only replies with text), Panel 2 (AI agent uses calendar and web tools), Panel 3 (plan-act-check-fix loop correcting a mistake), Panel 4 (software laptop badge plus green safety shield for minimal permissions). Strictly NO text, NO words, NO speech bubbles inside the image.",
-    // 5–10 分鐘三源交叉查證紀錄（官方／百科 vs. 對話式 AI vs. 影音／實測）
+    // 三源交叉查證閱讀導覽（免強制網址，網頁依星等由高到低自動排序：最佳入門 ★★★★★ → 進階補充 ★★★★☆ → 延伸參考 ★★★☆☆）
     sources: [
       {
-        type: "① 官方／百科",
-        title: "IBM Think — What Are AI Agents?",
-        url: "https://www.ibm.com/think/topics/ai-agents",
-        note: "確認 Agent 具備規劃、呼叫外部工具與多步驟執行能力。"
+        type: "② 5 分鐘內精選影片",
+        stars: 5,
+        rankLabel: "最佳入門",
+        title: "What Are AI Agents? (Explained in 4 Minutes)｜示範影片標題",
+        duration: "03:54",
+        url: "", // 學生免交網址；填留空即顯示乾淨標題，若需要可加 searchQuery 供一鍵搜尋
+        searchQuery: "What Are AI Agents explained",
+        pickReason: "3 部快篩短片中唯一直接對比 Chatbot 與 Agent 流程圖，節奏明快且英文用字最好懂。"
       },
       {
-        type: "② 對話式 AI",
-        title: "Gemini — Agent vs. Chatbot Comparison",
+        type: "① 官方手冊／百科",
+        stars: 4,
+        rankLabel: "進階補充",
+        title: "教育部《高中生智慧駕馭 AI》手冊 — 人工智慧代理人（AI Agent）",
+        pageRef: "伍-七 p.92 / PDF p.100–104",
+        url: "", // 亦可改放 IBM Think 等百科連結："https://www.ibm.com/think/topics/ai-agents"
+        note: "清楚說明 AI 如何從「一問一答對話工具」進化成能規劃步驟、呼叫外部工具並執行多階段任務的代理人（另可搭配 IBM Think — What Are AI Agents? 延伸閱讀）。"
+      },
+      {
+        type: "③ AI 討論摘要",
+        stars: 3,
+        rankLabel: "延伸參考",
+        title: "Gemini 追問實測筆記：AI Agent 與一般機器人的安全界線",
         url: "",
-        note: "比較「推薦旅遊清單」與「主動查房價＋寫進行事曆」的差異。"
-      },
-      {
-        type: "③ 影音／實測",
-        title: "Stanford HAI — AI News & Safety Insights",
-        url: "https://hai.stanford.edu/news",
-        note: "搭配 OpenAI 測試案例，驗證為何需要最小權限原則。"
+        summaryZh: "一般聊天機器人只給文字建議，AI 代理人則能呼叫工具完成多步驟任務並自行檢查修正。但因為它不需要實體身體就能操作帳號與網路，所以務必設定清楚的最小權限與安全鎖，避免任務跑偏。",
+        summaryEn: "Unlike normal chatbots that only give text advice, AI agents use tools to finish multi-step goals and check their own mistakes. Because software agents can act online without a robot body, clear safety limits are essential. (Adapted from editor's note.)",
+        followUpQuestions: [
+          "AI Agent 和平常使用的 ChatGPT／Gemini 對話框，最關鍵的差別是什麼？",
+          "「最小權限原則」用高中生聽得懂的例子怎麼解釋？",
+          "如果 AI Agent 沒有惡意，但任務中途跑偏了，為什麼還是很危險？"
+        ]
       }
     ],
-    // 讀者讀完漫畫即可直接作答的 5 題英文 True / False（3T / 2F，免解鎖）
+    // 課堂盲測 10 題 → 網頁精選 5 題英文 True / False（3T / 2F，免解鎖）
     comicQuiz: [
       {
         statement: "1. A normal chatbot only gives text advice and cannot use tools to take action.",
